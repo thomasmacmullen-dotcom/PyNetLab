@@ -1,0 +1,366 @@
+"""Main PyNetLab desktop window."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QAction, QBrush, QColor, QKeySequence, QPainter, QPen, QTransform
+from PySide6.QtWidgets import (
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGraphicsScene,
+    QGraphicsView,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QToolBar,
+    QVBoxLayout,
+    QWidget,
+)
+
+from .graphics import CableItem, DeviceItem
+from .models import Topology
+from .storage import load_topology, save_topology
+
+
+class NetworkScene(QGraphicsScene):
+    connection_requested = Signal(str, str)
+    status_message = Signal(str)
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.connect_mode = False
+        self.pending_source: str | None = None
+        self.setSceneRect(-1200, -900, 2400, 1800)
+        self.setBackgroundBrush(QBrush(QColor("#F7F9FC")))
+
+    def set_connect_mode(self, enabled: bool) -> None:
+        self.connect_mode = enabled
+        self.pending_source = None
+        self.status_message.emit(
+            "Connect mode: select the first device, then the second device."
+            if enabled
+            else "Select and drag devices to arrange your topology."
+        )
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt API name
+        if self.connect_mode and event.button() == Qt.MouseButton.LeftButton:
+            item = self.itemAt(event.scenePos(), QTransform())
+            if isinstance(item, DeviceItem):
+                self.clearSelection()
+                item.setSelected(True)
+                if self.pending_source is None:
+                    self.pending_source = item.device.id
+                    self.status_message.emit(f"First device: {item.device.name}. Select a second device.")
+                elif self.pending_source == item.device.id:
+                    self.status_message.emit("Choose a different device for the other end of the cable.")
+                else:
+                    self.connection_requested.emit(self.pending_source, item.device.id)
+                    self.pending_source = None
+            else:
+                self.status_message.emit("Click directly on a device to connect it.")
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+
+class NetworkView(QGraphicsView):
+    def __init__(self, scene: QGraphicsScene, parent=None) -> None:
+        super().__init__(scene, parent)
+        self.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        self.setDragMode(QGraphicsView.DragMode.RubberBandDrag)
+        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.FullViewportUpdate)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
+        self.setBackgroundBrush(QColor("#F7F9FC"))
+        self.setMinimumSize(520, 420)
+
+    def drawBackground(self, painter: QPainter, rect) -> None:  # noqa: N802 - Qt API name
+        super().drawBackground(painter, rect)
+        grid = 25
+        left = int(rect.left()) - (int(rect.left()) % grid)
+        top = int(rect.top()) - (int(rect.top()) % grid)
+        lines = []
+        x = left
+        while x < rect.right():
+            lines.append((x, rect.top(), x, rect.bottom()))
+            x += grid
+        y = top
+        while y < rect.bottom():
+            lines.append((rect.left(), y, rect.right(), y))
+            y += grid
+        painter.setPen(QPen(QColor("#E8EDF3"), 1))
+        for x1, y1, x2, y2 in lines:
+            painter.drawLine(int(x1), int(y1), int(x2), int(y2))
+
+
+class MainWindow(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("PyNetLab 0.1 — Network Topology Designer")
+        self.resize(1280, 800)
+        self.topology = Topology()
+        self.current_file: Path | None = None
+        self.node_items: dict[str, DeviceItem] = {}
+        self.cable_items: dict[str, CableItem] = {}
+        self._placement_offset = 0
+
+        self.scene = NetworkScene(self)
+        self.view = NetworkView(self.scene, self)
+        self.scene.selectionChanged.connect(self._selection_changed)
+        self.scene.connection_requested.connect(self._create_connection)
+        self.scene.status_message.connect(self.statusBar().showMessage)
+
+        self._build_toolbar()
+        self._build_central_widget()
+        self.statusBar().showMessage("Ready. Add devices from the left palette.")
+
+    def _build_toolbar(self) -> None:
+        toolbar = QToolBar("Main toolbar", self)
+        toolbar.setMovable(False)
+        self.addToolBar(toolbar)
+
+        file_menu = self.menuBar().addMenu("&File")
+
+        new_action = QAction("New", self)
+        new_action.setShortcut(QKeySequence.StandardKey.New)
+        new_action.triggered.connect(self._new_project)
+        toolbar.addAction(new_action)
+        file_menu.addAction(new_action)
+
+        open_action = QAction("Open", self)
+        open_action.setShortcut(QKeySequence.StandardKey.Open)
+        open_action.triggered.connect(self._open_project)
+        toolbar.addAction(open_action)
+        file_menu.addAction(open_action)
+
+        save_action = QAction("Save", self)
+        save_action.setShortcut(QKeySequence.StandardKey.Save)
+        save_action.triggered.connect(self._save_project)
+        toolbar.addAction(save_action)
+        file_menu.addAction(save_action)
+
+        toolbar.addSeparator()
+        self.connect_button = QPushButton("Connect devices")
+        self.connect_button.setCheckable(True)
+        self.connect_button.toggled.connect(self.scene.set_connect_mode)
+        toolbar.addWidget(self.connect_button)
+
+    def _build_central_widget(self) -> None:
+        central = QWidget(self)
+        layout = QHBoxLayout(central)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(10)
+
+        palette = self._build_palette()
+        palette.setFixedWidth(180)
+        layout.addWidget(palette)
+        layout.addWidget(self.view, 1)
+        inspector = self._build_inspector()
+        inspector.setFixedWidth(255)
+        layout.addWidget(inspector)
+        self.setCentralWidget(central)
+
+    def _build_palette(self) -> QWidget:
+        panel = QFrame(self)
+        panel.setFrameShape(QFrame.Shape.StyledPanel)
+        panel.setStyleSheet("QFrame { background: #FFFFFF; border: 1px solid #D8E0E8; border-radius: 7px; }")
+        layout = QVBoxLayout(panel)
+        title = QLabel("DEVICE PALETTE")
+        title.setStyleSheet("font-weight: 700; color: #33485D; padding: 5px;")
+        layout.addWidget(title)
+        description = QLabel("Add a device, then drag it into position on the workspace.")
+        description.setWordWrap(True)
+        description.setStyleSheet("color: #647487; font-size: 11px; padding: 3px 5px 8px 5px;")
+        layout.addWidget(description)
+
+        for kind, label in (("pc", "＋  Add PC"), ("switch", "＋  Add Switch"), ("router", "＋  Add Router")):
+            button = QPushButton(label)
+            button.setMinimumHeight(38)
+            button.clicked.connect(lambda checked=False, device_kind=kind: self._add_device(device_kind))
+            layout.addWidget(button)
+
+        note = QLabel("Tip: Select a device to edit its properties. Use Connect devices to draw cables.")
+        note.setWordWrap(True)
+        note.setStyleSheet("color: #647487; font-size: 11px; padding: 12px 5px;")
+        layout.addWidget(note)
+        layout.addStretch(1)
+        return panel
+
+    def _build_inspector(self) -> QWidget:
+        panel = QFrame(self)
+        panel.setFrameShape(QFrame.Shape.StyledPanel)
+        panel.setStyleSheet("QFrame { background: #FFFFFF; border: 1px solid #D8E0E8; border-radius: 7px; }")
+        layout = QVBoxLayout(panel)
+        title = QLabel("DEVICE PROPERTIES")
+        title.setStyleSheet("font-weight: 700; color: #33485D; padding: 5px;")
+        layout.addWidget(title)
+        self.selected_label = QLabel("No device selected")
+        self.selected_label.setStyleSheet("color: #647487; padding: 3px 5px 10px 5px;")
+        layout.addWidget(self.selected_label)
+
+        form = QFormLayout()
+        self.name_edit = QLineEdit()
+        self.ip_edit = QLineEdit()
+        self.mask_edit = QLineEdit()
+        self.gateway_edit = QLineEdit()
+        for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit):
+            field.setClearButtonEnabled(True)
+        form.addRow("Name", self.name_edit)
+        form.addRow("IP address", self.ip_edit)
+        form.addRow("Subnet mask", self.mask_edit)
+        form.addRow("Gateway", self.gateway_edit)
+        layout.addLayout(form)
+
+        self.apply_button = QPushButton("Apply changes")
+        self.apply_button.clicked.connect(self._apply_properties)
+        layout.addWidget(self.apply_button)
+        layout.addStretch(1)
+        self._set_property_fields_enabled(False)
+        return panel
+
+    def _set_property_fields_enabled(self, enabled: bool) -> None:
+        for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
+            field.setEnabled(enabled)
+
+    def _add_device(self, device_type: str) -> None:
+        center = self.view.mapToScene(self.view.viewport().rect().center())
+        offset = self._placement_offset
+        self._placement_offset = (self._placement_offset + 28) % 224
+        device = self.topology.add_device(device_type, center.x() - 71 + offset, center.y() - 38 + offset)
+        self._add_device_item(device)
+        self.scene.clearSelection()
+        self.node_items[device.id].setSelected(True)
+        self.statusBar().showMessage(f"Added {device.name}. Drag it to position it on the workspace.", 4000)
+
+    def _add_device_item(self, device) -> DeviceItem:
+        item = DeviceItem(device)
+        self.scene.addItem(item)
+        item.moved.connect(self._device_moved)
+        self.node_items[device.id] = item
+        return item
+
+    def _device_moved(self, device_id: str, x: float, y: float) -> None:
+        self.topology.move_device(device_id, x, y)
+
+    def _create_connection(self, source_id: str, target_id: str) -> None:
+        try:
+            cable = self.topology.connect(source_id, target_id)
+            item = CableItem(self.node_items[source_id], self.node_items[target_id])
+            self.scene.addItem(item)
+            self.cable_items[cable.id] = item
+            source = self.topology.get_device(source_id)
+            target = self.topology.get_device(target_id)
+            self.statusBar().showMessage(f"Connected {source.name} to {target.name}.", 4000)
+        except (KeyError, ValueError) as exc:
+            self.statusBar().showMessage(str(exc), 5000)
+
+    def _selection_changed(self) -> None:
+        selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
+        if len(selected) != 1:
+            self.selected_label.setText("No device selected" if not selected else "Multiple devices selected")
+            self._set_property_fields_enabled(False)
+            return
+        device = selected[0].device
+        self.selected_label.setText(f"{device.device_type.title()} · {device.id[:8]}")
+        self.name_edit.setText(device.name)
+        self.ip_edit.setText(device.ip_address)
+        self.mask_edit.setText(device.subnet_mask)
+        self.gateway_edit.setText(device.default_gateway)
+        self._set_property_fields_enabled(True)
+
+    def _apply_properties(self) -> None:
+        selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
+        if len(selected) != 1:
+            return
+        item = selected[0]
+        try:
+            self.topology.update_device(
+                item.device.id,
+                name=self.name_edit.text(),
+                ip_address=self.ip_edit.text(),
+                subnet_mask=self.mask_edit.text(),
+                default_gateway=self.gateway_edit.text(),
+            )
+            item.refresh()
+            self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
+            self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
+        except ValueError as exc:
+            QMessageBox.warning(self, "Invalid device properties", str(exc))
+
+    def _rebuild_scene(self) -> None:
+        self.scene.clear()
+        self.node_items.clear()
+        self.cable_items.clear()
+        for device in self.topology.devices:
+            self._add_device_item(device)
+        for cable in self.topology.cables:
+            source = self.node_items[cable.source_id]
+            target = self.node_items[cable.target_id]
+            item = CableItem(source, target)
+            self.scene.addItem(item)
+            self.cable_items[cable.id] = item
+        self._selection_changed()
+
+    def _new_project(self) -> None:
+        if self.topology.devices or self.topology.cables:
+            answer = QMessageBox.question(
+                self,
+                "New topology",
+                "Start a new topology? Unsaved changes will be lost.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self.topology = Topology()
+        self.current_file = None
+        self._placement_offset = 0
+        self._rebuild_scene()
+        self.setWindowTitle("PyNetLab 0.1 — Network Topology Designer")
+        self.statusBar().showMessage("New topology created.")
+
+    def _save_project(self) -> None:
+        file_path = self.current_file
+        if file_path is None:
+            selected_path, _ = QFileDialog.getSaveFileName(
+                self,
+                "Save PyNetLab Project",
+                "network_topology.pynetlab.json",
+                "PyNetLab Projects (*.pynetlab.json *.json)",
+            )
+            if not selected_path:
+                return
+            file_path = Path(selected_path)
+        try:
+            save_topology(self.topology, file_path)
+            self.current_file = file_path
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.1")
+            self.statusBar().showMessage(f"Saved {file_path}.", 5000)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self, "Could not save project", str(exc))
+
+    def _open_project(self) -> None:
+        selected_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Open PyNetLab Project",
+            "",
+            "PyNetLab Projects (*.pynetlab.json *.json)",
+        )
+        if not selected_path:
+            return
+        try:
+            loaded = load_topology(selected_path)
+            self.topology = loaded
+            self.current_file = Path(selected_path)
+            self._rebuild_scene()
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.1")
+            self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(self, "Could not open project", str(exc))

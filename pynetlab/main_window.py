@@ -10,6 +10,10 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QFrame,
+    QDockWidget,
+    QComboBox,
+    QCheckBox,
+    QTextEdit,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -27,6 +31,8 @@ from PySide6.QtWidgets import (
 from .graphics import CableItem, DeviceItem
 from .models import Topology
 from .storage import load_topology, save_topology
+from .networking import NetworkSimulator
+from .commands import CommandProcessor
 
 
 class NetworkScene(QGraphicsScene):
@@ -103,9 +109,10 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.1 — Network Topology Designer")
+        self.setWindowTitle("PyNetLab 0.2 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
+        self.simulator = NetworkSimulator(self.topology)
         self.current_file: Path | None = None
         self.node_items: dict[str, DeviceItem] = {}
         self.cable_items: dict[str, CableItem] = {}
@@ -119,6 +126,7 @@ class MainWindow(QMainWindow):
 
         self._build_toolbar()
         self._build_central_widget()
+        self._build_console_dock()
         self.statusBar().showMessage("Ready. Add devices from the left palette.")
 
     def _build_toolbar(self) -> None:
@@ -166,6 +174,73 @@ class MainWindow(QMainWindow):
         inspector.setFixedWidth(255)
         layout.addWidget(inspector)
         self.setCentralWidget(central)
+
+    def _build_console_dock(self) -> None:
+        dock = QDockWidget("Simulation Console", self)
+        dock.setObjectName("SimulationConsoleDock")
+        dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
+        panel = QWidget(dock)
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(8, 6, 8, 8)
+        controls = QHBoxLayout()
+        controls.addWidget(QLabel("Run as:"))
+        self.console_device = QComboBox()
+        self.console_device.setMinimumWidth(150)
+        controls.addWidget(self.console_device)
+        self.command_edit = QLineEdit()
+        self.command_edit.setPlaceholderText("Enter a simulated command, e.g. ping 192.168.1.11")
+        self.command_edit.returnPressed.connect(self._run_command)
+        controls.addWidget(self.command_edit, 1)
+        run_button = QPushButton("Run")
+        run_button.clicked.connect(self._run_command)
+        controls.addWidget(run_button)
+        self.trace_checkbox = QCheckBox("Show packet trace")
+        self.trace_checkbox.setChecked(True)
+        controls.addWidget(self.trace_checkbox)
+        layout.addLayout(controls)
+        self.console_output = QTextEdit()
+        self.console_output.setReadOnly(True)
+        self.console_output.setMinimumHeight(125)
+        self.console_output.setMaximumHeight(210)
+        self.console_output.setStyleSheet("QTextEdit { background: #101923; color: #D7E5F2; font-family: Consolas, monospace; font-size: 10pt; }")
+        self.console_output.setPlainText("PyNetLab simulated workstation console\nType 'help' for available commands.\n")
+        layout.addWidget(self.console_output)
+        dock.setWidget(panel)
+        self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
+        self._refresh_console_devices()
+
+    def _refresh_console_devices(self) -> None:
+        if not hasattr(self, "console_device"):
+            return
+        previous = self.console_device.currentData()
+        self.console_device.clear()
+        for device in self.topology.devices:
+            if device.device_type == "pc":
+                self.console_device.addItem(device.name, device.id)
+        index = self.console_device.findData(previous)
+        if index >= 0:
+            self.console_device.setCurrentIndex(index)
+        if self.console_device.count() == 0:
+            self.console_device.addItem("No PCs available", "")
+
+    def _run_command(self) -> None:
+        device_id = self.console_device.currentData()
+        command = self.command_edit.text().strip()
+        if not command:
+            return
+        self.console_output.append(f"\n{self.console_device.currentText()}> {command}")
+        if not device_id:
+            self.console_output.append("Add a PC to the topology before running workstation commands.")
+            self.command_edit.clear()
+            return
+        output, trace = CommandProcessor(self.simulator).execute(device_id, command)
+        if output:
+            self.console_output.append("\n".join(output))
+        if trace and self.trace_checkbox.isChecked():
+            self.console_output.append("\n--- Packet / switching trace ---")
+            self.console_output.append("\n".join(trace))
+        self.command_edit.clear()
+        self.console_output.ensureCursorVisible()
 
     def _build_palette(self) -> QWidget:
         panel = QFrame(self)
@@ -235,6 +310,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = (self._placement_offset + 28) % 224
         device = self.topology.add_device(device_type, center.x() - 71 + offset, center.y() - 38 + offset)
         self._add_device_item(device)
+        self._refresh_console_devices()
         self.scene.clearSelection()
         self.node_items[device.id].setSelected(True)
         self.statusBar().showMessage(f"Added {device.name}. Drag it to position it on the workspace.", 4000)
@@ -289,6 +365,8 @@ class MainWindow(QMainWindow):
                 default_gateway=self.gateway_edit.text(),
             )
             item.refresh()
+            self.simulator = NetworkSimulator(self.topology)
+            self._refresh_console_devices()
             self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
             self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
         except ValueError as exc:
@@ -320,10 +398,12 @@ class MainWindow(QMainWindow):
             if answer != QMessageBox.StandardButton.Yes:
                 return
         self.topology = Topology()
+        self.simulator = NetworkSimulator(self.topology)
         self.current_file = None
         self._placement_offset = 0
         self._rebuild_scene()
-        self.setWindowTitle("PyNetLab 0.1 — Network Topology Designer")
+        self._refresh_console_devices()
+        self.setWindowTitle("PyNetLab 0.2 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -341,7 +421,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.1")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.2")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -358,9 +438,11 @@ class MainWindow(QMainWindow):
         try:
             loaded = load_topology(selected_path)
             self.topology = loaded
+            self.simulator = NetworkSimulator(self.topology)
             self.current_file = Path(selected_path)
             self._rebuild_scene()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.1")
+            self._refresh_console_devices()
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.2")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

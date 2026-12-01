@@ -28,6 +28,7 @@ class Cable:
     id: str
     source_id: str
     target_id: str
+    enabled: bool = True
 
 
 @dataclass
@@ -41,10 +42,13 @@ class Topology:
         if kind not in SUPPORTED_DEVICE_TYPES:
             raise ValueError(f"Unsupported device type: {device_type}")
 
-        number = 1 + sum(device.device_type == kind for device in self.devices)
+        number = 1
+        label_prefix = {"pc": "PC", "switch": "Switch", "router": "Router"}[kind]
+        while any(d.name == f"{label_prefix} {number}" or (kind == "pc" and d.ip_address == f"192.168.1.{9 + number}") for d in self.devices):
+            number += 1
         label = {"pc": "PC", "switch": "Switch", "router": "Router"}[kind]
         defaults = {
-            "pc": (f"192.168.1.{9 + number}", "255.255.255.0", "192.168.1.1"),
+            "pc": ((f"192.168.1.{9 + number}" if number <= 245 else ""), "255.255.255.0", "192.168.1.1"),
             "switch": ("", "255.255.255.0", ""),
             "router": ("192.168.1.1", "255.255.255.0", ""),
         }
@@ -98,6 +102,14 @@ class Topology:
         cable = Cable(id=str(uuid4()), source_id=source_id, target_id=target_id)
         self.cables.append(cable)
         return cable
+
+    def remove_device(self, device_id: str) -> None:
+        self.get_device(device_id)
+        self.cables[:] = [c for c in self.cables if device_id not in (c.source_id, c.target_id)]
+        self.devices[:] = [d for d in self.devices if d.id != device_id]
+
+    def remove_cable(self, cable_id: str) -> None:
+        self.cables[:] = [c for c in self.cables if c.id != cable_id]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -153,9 +165,12 @@ class Topology:
                     id=str(raw["id"]),
                     source_id=str(raw["source_id"]),
                     target_id=str(raw["target_id"]),
+                    enabled=raw.get("enabled", True),
                 )
             except (KeyError, TypeError, ValueError) as exc:
                 raise ValueError(f"Invalid cable entry: {exc}") from exc
+            if not isinstance(cable.enabled, bool):
+                raise ValueError("Cable enabled must be a boolean")
             pair = frozenset((cable.source_id, cable.target_id))
             if not cable.id or cable.id in seen_cable_ids:
                 raise ValueError("Cable IDs must be non-empty and unique")

@@ -18,7 +18,13 @@ class CommandProcessor:
             return [], []
         verb = parts[0].lower()
         if verb in {"help", "?"}:
-            return ["Available commands:", "  ping <IPv4 address>", "  ipconfig", "  arp -a", "  help"], []
+            return ["Available commands:", "  ping <IPv4 address>", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+        if verb == "reset" and len(parts) == 1:
+            self.simulator.reset()
+            return ["Simulation tables cleared."], []
+        if verb == "arp" and parts[1:] == ["-d"]:
+            self.simulator.arp_cache.pop(device_id, None)
+            return ["ARP cache cleared."], []
         if verb == "ipconfig":
             try:
                 return self.simulator.ipconfig(device_id), []

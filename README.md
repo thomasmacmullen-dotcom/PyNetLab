@@ -1,18 +1,28 @@
-# PyNetLab 0.1 — Network Topology Designer
+# PyNetLab 0.2 — Network Simulator
 
-PyNetLab is a small Python desktop application for visually building and saving network topologies. Version 0.1 is the visual foundation: it includes PCs, switches, routers, movable device nodes, cable connections, editable device properties, and JSON project files.
+PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.2 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**
 
-**This version does not simulate packets or implement real networking.** IP addresses and gateways are currently editable labels/properties only. Packet behavior, switching, routing, ARP, and command-line tools are planned for later versions.
+## What's new in 0.2
 
-## Features
+- Simulated `ping <IPv4 address>` between PCs on the same IPv4 subnet
+- ARP request/reply and per-PC ARP cache
+- Stable locally-administered MAC addresses for simulated devices
+- Switch MAC learning and unicast/broadcast trace messages
+- `ipconfig`, `arp -a`, and `help` commands
+- Select which PC is issuing commands
+- Optional packet/switching trace in the Simulation Console
+- Networking engine remains separate from the PySide6 GUI
 
-- PySide6 desktop interface with a device palette, topology workspace, and properties inspector
-- Add PC, Switch, and Router nodes
-- Drag nodes around the grid-based workspace
-- Connect two devices using the **Connect devices** tool
-- Edit device name, IP address, subnet mask, and default gateway
-- Save and reopen `.pynetlab.json` project files
-- Separate topology model and JSON storage modules from the Qt user interface
+## Supported simulation scope
+
+The first simulator milestone intentionally supports a small LAN:
+
+- PC-to-PC ping on the same IPv4 subnet
+- A direct PC-to-PC cable or a path through one or more switches
+- ARP cache behavior and basic switch MAC learning
+- Up to 10 echo requests per command
+
+Not implemented yet: router forwarding, VLANs, DHCP, DNS, TCP/UDP applications, realistic timing, collision domains, or real packet capture. A router in the path or a destination on another subnet is reported as unsupported rather than silently treated as reachable.
 
 ## Requirements
 
@@ -22,95 +32,89 @@ PyNetLab is a small Python desktop application for visually building and saving 
 
 ## Windows setup
 
-1. Download and extract the `pynetlab_v0_1.zip` archive.
-2. Open **PowerShell** in the extracted `pynetlab_v0_1` folder (the folder containing `run.py`).
-3. Create a virtual environment:
+1. Extract the `pynetlab_v0_2.zip` archive.
+2. Open **PowerShell** in the extracted `pynetlab_v0_2` folder (the folder containing `run.py`).
+3. Create and activate a virtual environment:
 
    ```powershell
    py -3 -m venv .venv
-   ```
-
-4. Activate it:
-
-   ```powershell
    .\.venv\Scripts\Activate.ps1
    ```
 
-   If PowerShell blocks activation, you can instead invoke the environment's Python directly in the following steps, or use Command Prompt and run `.venv\Scripts\activate.bat`.
+   If PowerShell blocks activation, use Command Prompt and run `.venv\Scripts\activate.bat`, or invoke `.venv\Scripts\python.exe` directly.
 
-5. Install the dependency:
+4. Install dependencies:
 
    ```powershell
    python -m pip install --upgrade pip
    python -m pip install -r requirements.txt
    ```
 
-6. Launch PyNetLab:
+5. Launch the application:
 
    ```powershell
    python run.py
    ```
 
-## Quick start
+## First ping lab
 
-1. Click **Add PC**, **Add Switch**, or **Add Router** in the left-hand palette.
-2. Drag the new device nodes to arrange your topology.
-3. Click **Connect devices** in the toolbar.
-4. Click the first device, then click the second device. A cable appears between them. Repeat to make additional connections.
-5. Click **Connect devices** again to leave connection mode.
-6. Select one device. Edit its name or network properties in the right-hand inspector, then click **Apply changes**.
-7. Use **Save** or **File → Save** (or `Ctrl+S`) to save the topology. Use **Open** (or `Ctrl+O`) to reopen it later.
+1. Add two PCs and one switch.
+2. Use **Connect devices** and connect `PC 1` to `Switch 1`, then `Switch 1` to `PC 2`.
+3. Select PC 1 and set its IP address to `192.168.1.10`, subnet mask to `255.255.255.0`.
+4. Select PC 2 and set its IP address to `192.168.1.20`, subnet mask to `255.255.255.0`.
+5. In the bottom **Simulation Console**, choose PC 1 in **Run as**.
+6. Enter `ping 192.168.1.20` and click **Run** (or press Enter).
+7. Keep **Show packet trace** checked to inspect ARP, switch learning, and ICMP Echo Request/Reply events.
+8. Run the ping again. The trace should report an ARP cache hit instead of repeating ARP discovery.
+9. Try `ipconfig`, `arp -a`, and `help`.
 
-New devices receive simple example values where useful. These are placeholders, not validated or functioning network configurations.
+The first two PCs receive example addresses automatically, but explicitly setting the values above makes the lab repeatable.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `ping 192.168.1.20` | Simulate four ICMP echo requests by default |
+| `ipconfig` | Show the selected PC's IPv4 settings and simulated MAC address |
+| `arp -a` | Display the selected PC's simulated ARP cache |
+| `help` | List available commands |
 
 ## Project structure
 
 ```text
-pynetlab_v0_1/
+pynetlab_v0_2/
 ├── README.md
 ├── requirements.txt
 ├── run.py
 ├── pynetlab/
 │   ├── __init__.py
 │   ├── app.py
-│   ├── graphics.py
-│   ├── main_window.py
-│   ├── models.py
-│   └── storage.py
+│   ├── commands.py       # simulated workstation command interpreter
+│   ├── graphics.py       # Qt device and cable graphics
+│   ├── main_window.py    # desktop GUI and Simulation Console
+│   ├── models.py         # Qt-independent topology data structures
+│   ├── networking.py     # Qt-independent ARP/ICMP/L2 simulation
+│   └── storage.py        # JSON project persistence
 └── tests/
+    ├── test_gui_smoke.py
     ├── test_models.py
-    └── test_gui_smoke.py
+    └── test_networking.py
 ```
-
-- `models.py`: Qt-independent device, cable, and topology data model
-- `storage.py`: JSON save/load and basic project validation
-- `graphics.py`: movable device nodes and cable graphics
-- `main_window.py`: palette, workspace, connection workflow, and properties inspector
-- `app.py` / `run.py`: application startup
 
 ## Tests
 
-Run the model and persistence tests (no GUI dependency needed):
+Run all non-GUI model, persistence, and simulation tests:
 
 ```powershell
-python -m unittest discover -s tests -p "test_models.py" -v
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-After installing PySide6, run the optional offscreen GUI smoke test too:
+The GUI smoke test requires PySide6 and a graphical desktop session. On Windows, run it from the activated virtual environment. The networking engine tests do not require PySide6.
 
-```powershell
-$env:QT_QPA_PLATFORM = "offscreen"
-python -m unittest discover -s tests -p "test_gui_smoke.py" -v
-```
+## Architecture notes
 
-## Current limitations
-
-- No packet simulation, protocol implementation, or real network access
-- No cable deletion or device deletion UI yet
-- No interface/port-level modeling, VLANs, or routing tables yet
-- IP fields are not validated as IPv4 addresses in this first release
-- Project files use format version 1; keep a backup before manually editing JSON
-
-## Suggested next milestone: 0.2
-
-Implement a small, deterministic simulation engine independent of the GUI: IPv4 address/subnet utilities, virtual interfaces, ARP cache behavior, ICMP echo requests/replies, and a step-by-step packet event log. Keep packet animation as a view of engine events rather than embedding networking rules in graphics code.
+- `models.py` stores devices and cables and remains independent of Qt.
+- `networking.py` simulates addressing, ARP, switch MAC learning, and ICMP without opening sockets or sending packets.
+- `commands.py` translates console input into simulator calls.
+- `main_window.py` provides the PySide6 desktop interface.
+- `storage.py` retains the Version 0.1 JSON topology format, so existing `.pynetlab.json` projects remain compatible.

@@ -1,8 +1,17 @@
-# PyNetLab 0.2 — Network Simulator
+# PyNetLab 0.3 — Network Simulator
 
-PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.2 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**
+PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.3 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**
 
-## What's new in 0.2
+## What's new in 0.3
+
+- Frame-driven switching with cable IDs as logical ports, MAC learning, filtering and flooding.
+- Select cables or devices and delete them; select cables and toggle link state.
+- Select a switch and click MAC table to inspect learned entries.
+- `arp -d` clears the selected PC cache; `reset` clears all learned tables.
+- Existing project files load with links enabled by default.
+- Cyclic switch domains are rejected until STP is implemented.
+
+## Features retained from 0.2
 
 - Simulated `ping <IPv4 address>` between PCs on the same IPv4 subnet
 - ARP request/reply and per-PC ARP cache
@@ -32,8 +41,8 @@ Not implemented yet: router forwarding, VLANs, DHCP, DNS, TCP/UDP applications, 
 
 ## Windows setup
 
-1. Extract the `pynetlab_v0_2.zip` archive.
-2. Open **PowerShell** in the extracted `pynetlab_v0_2` folder (the folder containing `run.py`).
+1. Clone the repository (`git clone https://github.com/thomasmacmullen-dotcom/PyNetLab.git`) or download the branch ZIP from GitHub.
+2. Open **PowerShell** in the extracted repository folder (the folder containing `run.py`).
 3. Create and activate a virtual environment:
 
    ```powershell
@@ -82,7 +91,7 @@ The first two PCs receive example addresses automatically, but explicitly settin
 ## Project structure
 
 ```text
-pynetlab_v0_2/
+pynetlab_v0_3/
 ├── README.md
 ├── requirements.txt
 ├── run.py
@@ -95,7 +104,7 @@ pynetlab_v0_2/
 │   ├── models.py         # Qt-independent topology data structures
 │   ├── networking.py     # Qt-independent ARP/ICMP/L2 simulation
 │   └── storage.py        # JSON project persistence
-└── tests/
+└── test/
     ├── test_gui_smoke.py
     ├── test_models.py
     └── test_networking.py
@@ -103,10 +112,10 @@ pynetlab_v0_2/
 
 ## Tests
 
-Run all non-GUI model, persistence, and simulation tests:
+Run all tests (including the GUI smoke test; install dependencies first):
 
 ```powershell
-python -m unittest discover -s tests -p "test_*.py" -v
+python -m unittest discover -s test -p "test_*.py" -v
 ```
 
 The GUI smoke test requires PySide6 and a graphical desktop session. On Windows, run it from the activated virtual environment. The networking engine tests do not require PySide6.

@@ -94,7 +94,8 @@ class CableItem(QGraphicsPathItem):
         self.target = target
         self.setZValue(-1)
         self.setPen(QPen(QColor("#60758A"), 3.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
+        self.setAcceptedMouseButtons(Qt.MouseButton.LeftButton)
         source.add_cable(self)
         target.add_cable(self)
         self.update_path()

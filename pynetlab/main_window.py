@@ -109,7 +109,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.2 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.3 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -154,6 +154,16 @@ class MainWindow(QMainWindow):
         toolbar.addAction(save_action)
         file_menu.addAction(save_action)
 
+        delete_action = QAction("Delete selected", self)
+        delete_action.setShortcut(QKeySequence("Delete"))
+        delete_action.triggered.connect(self._delete_selected)
+        toolbar.addAction(delete_action)
+        link_action = QAction("Toggle link", self)
+        link_action.triggered.connect(self._toggle_link)
+        toolbar.addAction(link_action)
+        table_action = QAction("MAC table", self)
+        table_action.triggered.connect(self._show_mac_table)
+        toolbar.addAction(table_action)
         toolbar.addSeparator()
         self.connect_button = QPushButton("Connect devices")
         self.connect_button.setCheckable(True)
@@ -331,11 +341,45 @@ class MainWindow(QMainWindow):
             item = CableItem(self.node_items[source_id], self.node_items[target_id])
             self.scene.addItem(item)
             self.cable_items[cable.id] = item
+            self.simulator.reset()
             source = self.topology.get_device(source_id)
             target = self.topology.get_device(target_id)
             self.statusBar().showMessage(f"Connected {source.name} to {target.name}.", 4000)
         except (KeyError, ValueError) as exc:
             self.statusBar().showMessage(str(exc), 5000)
+
+    def _delete_selected(self) -> None:
+        selected = self.scene.selectedItems()
+        device_ids = [i.device.id for i in selected if isinstance(i, DeviceItem)]
+        cable_ids = [cid for cid, item in self.cable_items.items() if item in selected]
+        for cid in cable_ids:
+            self.topology.remove_cable(cid)
+        for did in device_ids:
+            self.topology.remove_device(did)
+        if device_ids or cable_ids:
+            self.simulator.reset()
+            self._rebuild_scene()
+            self._refresh_console_devices()
+
+    def _toggle_link(self) -> None:
+        selected = self.scene.selectedItems()
+        for cable in self.topology.cables:
+            if self.cable_items.get(cable.id) in selected:
+                cable.enabled = not cable.enabled
+                self._style_cable(cable)
+        self.simulator.reset()
+
+    def _style_cable(self, cable) -> None:
+        item = self.cable_items[cable.id]
+        item.setPen(QPen(QColor("#60758A" if cable.enabled else "#C0392B"), 3.0,
+                         Qt.PenStyle.SolidLine if cable.enabled else Qt.PenStyle.DashLine))
+
+    def _show_mac_table(self) -> None:
+        selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
+        if len(selected) != 1 or selected[0].device.device_type != "switch":
+            self.statusBar().showMessage("Select one switch to inspect its MAC table.", 4000)
+            return
+        self.console_output.append("\n".join(self.simulator.mac_table(selected[0].device.id)))
 
     def _selection_changed(self) -> None:
         selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
@@ -357,6 +401,7 @@ class MainWindow(QMainWindow):
             return
         item = selected[0]
         try:
+            previous = (item.device.ip_address, item.device.subnet_mask, item.device.default_gateway)
             self.topology.update_device(
                 item.device.id,
                 name=self.name_edit.text(),
@@ -365,7 +410,8 @@ class MainWindow(QMainWindow):
                 default_gateway=self.gateway_edit.text(),
             )
             item.refresh()
-            self.simulator = NetworkSimulator(self.topology)
+            if previous != (item.device.ip_address, item.device.subnet_mask, item.device.default_gateway):
+                self.simulator.reset()
             self._refresh_console_devices()
             self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
             self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
@@ -384,6 +430,7 @@ class MainWindow(QMainWindow):
             item = CableItem(source, target)
             self.scene.addItem(item)
             self.cable_items[cable.id] = item
+            self._style_cable(cable)
         self._selection_changed()
 
     def _new_project(self) -> None:
@@ -403,7 +450,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.2 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.3 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -421,7 +468,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.2")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.3")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -442,7 +489,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.2")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.3")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

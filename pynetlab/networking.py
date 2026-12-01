@@ -11,6 +11,16 @@ from hashlib import sha256
 
 from .models import Device, Topology
 
+BROADCAST = "ff:ff:ff:ff:ff:ff"
+
+
+@dataclass(frozen=True)
+class EthernetFrame:
+    source_mac: str
+    destination_mac: str
+    payload: str
+
+
 
 @dataclass
 class SimulationResult:
@@ -57,30 +67,73 @@ class NetworkSimulator:
             raise ValueError(f"More than one PC is configured with {wanted}; resolve the duplicate IP address.")
         return matches[0]
 
-    def _path(self, source_id: str, target_id: str) -> list[Device]:
-        adjacency: dict[str, list[str]] = {d.id: [] for d in self.topology.devices}
+    def reset(self) -> None:
+        self.arp_cache.clear()
+        self.mac_tables.clear()
+
+    def mac_table(self, device_id: str) -> list[str]:
+        device = self.topology.get_device(device_id)
+        if device.device_type != "switch":
+            raise ValueError("Select a switch.")
+        table = self.mac_tables.get(device_id, {})
+        return [f"{device.name} MAC table", "MAC address          Port (cable ID)",
+                *[f"{mac:<21}{port}" for mac, port in sorted(table.items())]]
+
+    def _send(self, source: Device, frame: EthernetFrame, trace: list[str]) -> set[str]:
+        """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
+        Reject cyclic switch domains until STP is implemented.
+        """
+        ports = {d.id: [] for d in self.topology.devices}
         for cable in self.topology.cables:
-            adjacency.setdefault(cable.source_id, []).append(cable.target_id)
-            adjacency.setdefault(cable.target_id, []).append(cable.source_id)
-        queue = deque([source_id])
-        previous: dict[str, str | None] = {source_id: None}
+            if cable.enabled:
+                ports[cable.source_id].append((cable.id, cable.target_id))
+                ports[cable.target_id].append((cable.id, cable.source_id))
+        # Check the reachable switch domain for loops before delivering any frame.
+        seen = set()
+        def visit(node, incoming):
+            if node in seen:
+                raise ValueError("Switch loop detected; STP is not implemented.")
+            seen.add(node)
+            for port, neighbor in ports[node]:
+                if port != incoming and self.topology.get_device(neighbor).device_type == "switch":
+                    visit(neighbor, port)
+        for port, neighbor in ports[source.id]:
+            if self.topology.get_device(neighbor).device_type == "switch":
+                if neighbor not in seen:
+                    visit(neighbor, port)
+        queue = deque((neighbor, port) for port, neighbor in ports[source.id])
+        delivered = set()
+        processed = set()
         while queue:
-            current = queue.popleft()
-            if current == target_id:
-                break
-            for neighbor in adjacency.get(current, []):
-                if neighbor not in previous:
-                    previous[neighbor] = current
-                    queue.append(neighbor)
-        if target_id not in previous:
-            raise ValueError("Destination is unreachable: no cable path connects the two PCs.")
-        ids: list[str] = []
-        current: str | None = target_id
-        while current is not None:
-            ids.append(current)
-            current = previous[current]
-        ids.reverse()
-        return [self.topology.get_device(device_id) for device_id in ids]
+            node, incoming = queue.popleft()
+            if (node, incoming) in processed:
+                continue
+            processed.add((node, incoming))
+            device = self.topology.get_device(node)
+            if device.device_type == "pc":
+                if frame.destination_mac in (BROADCAST, self.mac_for(device)):
+                    delivered.add(node)
+                    trace.append(f"{device.name}: receives {frame.payload}.")
+                continue
+            if device.device_type != "switch":
+                trace.append(f"{device.name}: router forwarding unsupported.")
+                continue
+            table = self.mac_tables.setdefault(node, {})
+            table[frame.source_mac] = incoming
+            trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]}.")
+            active = dict(ports[node])
+            destination = table.get(frame.destination_mac)
+            if frame.destination_mac == BROADCAST or destination not in active:
+                trace.append(f"{device.name}: floods {frame.payload}.")
+                outgoing = [(p, d) for p, d in ports[node] if p != incoming]
+            elif destination == incoming:
+                trace.append(f"{device.name}: filters frame on incoming port.")
+                outgoing = []
+            else:
+                trace.append(f"{device.name}: forwards unicast frame on port {destination[:8]}.")
+                outgoing = [(destination, active[destination])]
+            queue.extend((d, p) for p, d in outgoing)
+        return delivered
 
     def ping(self, source_id: str, destination_ip: str, count: int = 4) -> SimulationResult:
         trace: list[str] = []
@@ -93,50 +146,41 @@ class NetworkSimulator:
                 raise ValueError("Source and destination are the same PC.")
             source_ip, source_net = self._interface(source)
             target_ip, target_net = self._interface(target)
-            if source_net != target_net:
-                raise ValueError(
-                    f"{target.name} is outside {source.name}'s local subnet. Router forwarding is planned for a later version."
-                )
-            path = self._path(source.id, target.id)
-            if any(device.device_type == "router" for device in path):
-                raise ValueError("This path crosses a router. Inter-network routing is not implemented in 0.2.")
-            switches = [d for d in path if d.device_type == "switch"]
-            if any(d.device_type not in {"pc", "switch"} for d in path):
-                raise ValueError("This topology contains an unsupported device in the packet path.")
-
+            if target_ip not in source_net or source_ip not in target_net:
+                raise ValueError("Destination is outside the local subnet in at least one direction; routing is unsupported.")
             source_mac = self.mac_for(source)
             target_mac = self.mac_for(target)
-            trace.append(f"Topology path: {' -> '.join(d.name for d in path)}")
-            trace.append(f"{source.name} checks its ARP cache for {target_ip}.")
             cache = self.arp_cache.setdefault(source.id, {})
-            if target_ip not in cache:
+            target_key = str(target_ip)
+            trace.append(f"{source.name} checks its ARP cache for {target_ip}.")
+            if target_key not in cache:
                 trace.append(f"ARP: {source.name} broadcasts: Who has {target_ip}? Tell {source_ip}.")
-                for switch in switches:
-                    table = self.mac_tables.setdefault(switch.id, {})
-                    table[source_mac] = "port toward " + source.name
-                    trace.append(f"{switch.name}: learns {source_mac} on the port toward {source.name}; floods ARP broadcast.")
-                trace.append(f"ARP: {target.name} recognizes {target_ip} and replies with {target_mac}.")
-                for switch in reversed(switches):
-                    self.mac_tables.setdefault(switch.id, {})[target_mac] = "port toward " + target.name
-                    trace.append(f"{switch.name}: learns {target_mac} on the port toward {target.name}; forwards ARP reply.")
-                cache[target_ip] = target_mac
-                trace.append(f"{source.name}: caches {target_ip} -> {target_mac}.")
+                recipients = self._send(source, EthernetFrame(source_mac, BROADCAST, "ARP request"), trace)
+                if target.id not in recipients:
+                    raise ValueError("Destination is unreachable: ARP request did not reach the host.")
+                self.arp_cache.setdefault(target.id, {})[str(source_ip)] = source_mac
+                trace.append(f"ARP: {target.name} replies with {target_mac}.")
+                if source.id not in self._send(target, EthernetFrame(target_mac, source_mac, "ARP reply"), trace):
+                    raise ValueError("ARP reply did not reach the source.")
+                cache[target_key] = target_mac
             else:
-                trace.append(f"ARP cache hit: {target_ip} -> {cache[target_ip]}.")
-
+                trace.append(f"ARP cache hit: {target_ip} -> {cache[target_key]}.")
             sent = max(1, min(int(count), 10))
+            received = 0
             lines = [f"Pinging {target_ip} from {source_ip} with 32 bytes of data:"]
             for sequence in range(1, sent + 1):
-                trace.append(f"ICMP: {source.name} sends Echo Request (type 8, code 0) to {target.name}.")
-                for switch in switches:
-                    table = self.mac_tables.setdefault(switch.id, {})
-                    table[source_mac] = "port toward " + source.name
-                    trace.append(f"{switch.name}: forwards unicast frame toward {target.name} using its MAC table.")
-                trace.append(f"ICMP: {target.name} sends Echo Reply (type 0, code 0) to {source.name}.")
-                lines.append(f"Reply from {target_ip}: bytes=32 time<1ms TTL=128")
-            lines.extend(["", f"Ping statistics for {target_ip}:", f"    Packets: Sent = {sent}, Received = {sent}, Lost = 0 (0% loss)"])
-            trace.append(f"Simulation complete: {sent}/{sent} ICMP replies delivered.")
-            return SimulationResult(True, lines, trace)
+                request = self._send(source, EthernetFrame(source_mac, cache[target_key], "ICMP Echo Request"), trace)
+                if target.id in request:
+                    reply = self._send(target, EthernetFrame(target_mac, source_mac, "ICMP Echo Reply"), trace)
+                    if source.id in reply:
+                        received += 1
+                        lines.append(f"Reply from {target_ip}: bytes=32 (simulated) TTL=128")
+                        continue
+                lines.append("Request timed out.")
+            lost = sent - received
+            lines.extend(["", f"Ping statistics for {target_ip}:", f"    Packets: Sent = {sent}, Received = {received}, Lost = {lost} ({lost * 100 // sent}% loss)"])
+            trace.append(f"Simulation complete: {received}/{sent} ICMP replies delivered.")
+            return SimulationResult(received == sent, lines, trace)
         except (KeyError, ValueError) as exc:
             return SimulationResult(False, [f"Ping failed: {exc}"], trace)
 

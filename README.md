@@ -1,8 +1,18 @@
-# PyNetLab 0.3 — Network Simulator
+# PyNetLab 0.4 — Network Simulator
 
 PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.3 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**
 
-## What's new in 0.3
+## What's new in 0.4
+
+- Visual playback of recorded Ethernet transmissions, receives, switch decisions and failures.
+- Color-coded moving markers on actual cables, event timeline, click-to-inspect, play/pause/step/restart/stop and speed adjustment.
+- Packet inspector shows simulated Ethernet, ARP, IPv4 and ICMP fields.
+- Enable Visual playback, run a ping, then use Play or Step in the Packet playback dock.
+- Playback replays completed simulations; learned tables already reflect the completed command. Broadcast branches are shown sequentially, not as a timing-accurate simultaneous transmission.
+- Editing a topology or issuing another command clears playback. No real packets are sent.
+- Project format remains unchanged.
+
+## Features from 0.3
 
 - Frame-driven switching with cable IDs as logical ports, MAC learning, filtering and flooding.
 - Select cables or devices and delete them; select cables and toggle link state.

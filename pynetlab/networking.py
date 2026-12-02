@@ -19,6 +19,19 @@ class EthernetFrame:
     source_mac: str
     destination_mac: str
     payload: str
+    source_ip: str = ""
+    destination_ip: str = ""
+    sequence: int | None = None
+
+
+@dataclass(frozen=True)
+class SimulationEvent:
+    kind: str
+    message: str
+    source_id: str = ""
+    target_id: str = ""
+    cable_id: str = ""
+    frame: EthernetFrame | None = None
 
 
 
@@ -27,6 +40,7 @@ class SimulationResult:
     success: bool
     lines: list[str] = field(default_factory=list)
     trace: list[str] = field(default_factory=list)
+    events: list[SimulationEvent] = field(default_factory=list)
 
 
 class NetworkSimulator:
@@ -34,6 +48,7 @@ class NetworkSimulator:
 
     def __init__(self, topology: Topology) -> None:
         self.topology = topology
+        self.events: list[SimulationEvent] = []
         self.arp_cache: dict[str, dict[str, str]] = {}
         self.mac_tables: dict[str, dict[str, str]] = {}
 
@@ -101,22 +116,29 @@ class NetworkSimulator:
             if self.topology.get_device(neighbor).device_type == "switch":
                 if neighbor not in seen:
                     visit(neighbor, port)
-        queue = deque((neighbor, port) for port, neighbor in ports[source.id])
+        queue = deque((source.id, neighbor, port) for port, neighbor in ports[source.id])
+        if not queue:
+            self.events.append(SimulationEvent("drop", "No active outgoing link.", source.id, source.id, frame=frame))
         delivered = set()
         processed = set()
         while queue:
-            node, incoming = queue.popleft()
+            sender, node, incoming = queue.popleft()
             if (node, incoming) in processed:
                 continue
             processed.add((node, incoming))
             device = self.topology.get_device(node)
+            self.events.append(SimulationEvent("transmit", f"{self.topology.get_device(sender).name} -> {device.name}: {frame.payload}", sender, node, incoming, frame))
             if device.device_type == "pc":
                 if frame.destination_mac in (BROADCAST, self.mac_for(device)):
                     delivered.add(node)
                     trace.append(f"{device.name}: receives {frame.payload}.")
+                    self.events.append(SimulationEvent("receive", trace[-1], sender, node, incoming, frame))
+                else:
+                    self.events.append(SimulationEvent("filter", f"{device.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
             if device.device_type != "switch":
                 trace.append(f"{device.name}: router forwarding unsupported.")
+                self.events.append(SimulationEvent("drop", trace[-1], sender, node, incoming, frame))
                 continue
             table = self.mac_tables.setdefault(node, {})
             table[frame.source_mac] = incoming
@@ -132,11 +154,13 @@ class NetworkSimulator:
             else:
                 trace.append(f"{device.name}: forwards unicast frame on port {destination[:8]}.")
                 outgoing = [(destination, active[destination])]
-            queue.extend((d, p) for p, d in outgoing)
+            self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame))
+            queue.extend((node, d, p) for p, d in outgoing)
         return delivered
 
     def ping(self, source_id: str, destination_ip: str, count: int = 4) -> SimulationResult:
         trace: list[str] = []
+        self.events = []
         try:
             source = self.topology.get_device(source_id)
             if source.device_type != "pc":
@@ -155,12 +179,12 @@ class NetworkSimulator:
             trace.append(f"{source.name} checks its ARP cache for {target_ip}.")
             if target_key not in cache:
                 trace.append(f"ARP: {source.name} broadcasts: Who has {target_ip}? Tell {source_ip}.")
-                recipients = self._send(source, EthernetFrame(source_mac, BROADCAST, "ARP request"), trace)
+                recipients = self._send(source, EthernetFrame(source_mac, BROADCAST, "ARP request", str(source_ip), str(target_ip)), trace)
                 if target.id not in recipients:
                     raise ValueError("Destination is unreachable: ARP request did not reach the host.")
                 self.arp_cache.setdefault(target.id, {})[str(source_ip)] = source_mac
                 trace.append(f"ARP: {target.name} replies with {target_mac}.")
-                if source.id not in self._send(target, EthernetFrame(target_mac, source_mac, "ARP reply"), trace):
+                if source.id not in self._send(target, EthernetFrame(target_mac, source_mac, "ARP reply", str(target_ip), str(source_ip)), trace):
                     raise ValueError("ARP reply did not reach the source.")
                 cache[target_key] = target_mac
             else:
@@ -169,20 +193,23 @@ class NetworkSimulator:
             received = 0
             lines = [f"Pinging {target_ip} from {source_ip} with 32 bytes of data:"]
             for sequence in range(1, sent + 1):
-                request = self._send(source, EthernetFrame(source_mac, cache[target_key], "ICMP Echo Request"), trace)
+                request = self._send(source, EthernetFrame(source_mac, cache[target_key], "ICMP Echo Request", str(source_ip), str(target_ip), sequence), trace)
                 if target.id in request:
-                    reply = self._send(target, EthernetFrame(target_mac, source_mac, "ICMP Echo Reply"), trace)
+                    reply = self._send(target, EthernetFrame(target_mac, source_mac, "ICMP Echo Reply", str(target_ip), str(source_ip), sequence), trace)
                     if source.id in reply:
                         received += 1
                         lines.append(f"Reply from {target_ip}: bytes=32 (simulated) TTL=128")
                         continue
                 lines.append("Request timed out.")
+                self.events.append(SimulationEvent("drop", f"ICMP sequence {sequence}: request timed out (end-to-end result).", source.id, source.id))
             lost = sent - received
             lines.extend(["", f"Ping statistics for {target_ip}:", f"    Packets: Sent = {sent}, Received = {received}, Lost = {lost} ({lost * 100 // sent}% loss)"])
             trace.append(f"Simulation complete: {received}/{sent} ICMP replies delivered.")
-            return SimulationResult(received == sent, lines, trace)
+            self.events.append(SimulationEvent("complete", trace[-1], target_id=source.id))
+            return SimulationResult(received == sent, lines, trace, list(self.events))
         except (KeyError, ValueError) as exc:
-            return SimulationResult(False, [f"Ping failed: {exc}"], trace)
+            self.events.append(SimulationEvent("drop", str(exc), target_id=source_id))
+            return SimulationResult(False, [f"Ping failed: {exc}"], trace, list(self.events))
 
     def ipconfig(self, device_id: str) -> list[str]:
         device = self.topology.get_device(device_id)

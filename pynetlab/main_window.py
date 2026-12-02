@@ -33,6 +33,7 @@ from .models import Topology
 from .storage import load_topology, save_topology
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
+from .playback import PlaybackDock
 
 
 class NetworkScene(QGraphicsScene):
@@ -109,7 +110,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.3 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.4 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -127,6 +128,9 @@ class MainWindow(QMainWindow):
         self._build_toolbar()
         self._build_central_widget()
         self._build_console_dock()
+        self.playback = PlaybackDock(self)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.playback)
+        self.playback.hide()
         self.statusBar().showMessage("Ready. Add devices from the left palette.")
 
     def _build_toolbar(self) -> None:
@@ -207,6 +211,9 @@ class MainWindow(QMainWindow):
         self.trace_checkbox = QCheckBox("Show packet trace")
         self.trace_checkbox.setChecked(True)
         controls.addWidget(self.trace_checkbox)
+        self.visual_checkbox = QCheckBox("Visual playback")
+        self.visual_checkbox.setChecked(True)
+        controls.addWidget(self.visual_checkbox)
         layout.addLayout(controls)
         self.console_output = QTextEdit()
         self.console_output.setReadOnly(True)
@@ -243,7 +250,11 @@ class MainWindow(QMainWindow):
             self.console_output.append("Add a PC to the topology before running workstation commands.")
             self.command_edit.clear()
             return
+        self.playback.clear()
         output, trace = CommandProcessor(self.simulator).execute(device_id, command)
+        if self.simulator.events and self.visual_checkbox.isChecked():
+            self.playback.show()
+            self.playback.load(self.simulator.events)
         if output:
             self.console_output.append("\n".join(output))
         if trace and self.trace_checkbox.isChecked():
@@ -315,6 +326,8 @@ class MainWindow(QMainWindow):
             field.setEnabled(enabled)
 
     def _add_device(self, device_type: str) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         center = self.view.mapToScene(self.view.viewport().rect().center())
         offset = self._placement_offset
         self._placement_offset = (self._placement_offset + 28) % 224
@@ -336,6 +349,8 @@ class MainWindow(QMainWindow):
         self.topology.move_device(device_id, x, y)
 
     def _create_connection(self, source_id: str, target_id: str) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         try:
             cable = self.topology.connect(source_id, target_id)
             item = CableItem(self.node_items[source_id], self.node_items[target_id])
@@ -349,6 +364,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(str(exc), 5000)
 
     def _delete_selected(self) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         selected = self.scene.selectedItems()
         device_ids = [i.device.id for i in selected if isinstance(i, DeviceItem)]
         cable_ids = [cid for cid, item in self.cable_items.items() if item in selected]
@@ -362,6 +379,8 @@ class MainWindow(QMainWindow):
             self._refresh_console_devices()
 
     def _toggle_link(self) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         selected = self.scene.selectedItems()
         for cable in self.topology.cables:
             if self.cable_items.get(cable.id) in selected:
@@ -396,6 +415,8 @@ class MainWindow(QMainWindow):
         self._set_property_fields_enabled(True)
 
     def _apply_properties(self) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
         if len(selected) != 1:
             return
@@ -419,6 +440,8 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Invalid device properties", str(exc))
 
     def _rebuild_scene(self) -> None:
+        if hasattr(self, "playback"):
+            self.playback.clear()
         self.scene.clear()
         self.node_items.clear()
         self.cable_items.clear()
@@ -450,7 +473,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.3 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.4 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -468,7 +491,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.3")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.4")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -489,7 +512,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.3")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.4")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

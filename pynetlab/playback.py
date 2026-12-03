@@ -1,0 +1,169 @@
+"""Replay recorded simulator events; no network state is changed by playback."""
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QColor, QBrush, QPen
+from PySide6.QtWidgets import (QDockWidget, QWidget, QVBoxLayout, QHBoxLayout,
+                               QPushButton, QLabel, QSlider, QListWidget, QPlainTextEdit)
+
+COLORS = {"ARP request": "#D97706", "ARP reply": "#D97706",
+          "ICMP Echo Request": "#2563EB", "ICMP Echo Reply": "#16A34A"}
+
+class PlaybackDock(QDockWidget):
+    def __init__(self, window):
+        super().__init__("Packet playback", window)
+        self.window = window
+        self.events = []
+        self.index = -1
+        self.progress = 0.0
+        self.marker = None
+        self.timer = QTimer(self)
+        self.timer.setInterval(25)
+        self.timer.timeout.connect(self.tick)
+        panel = QWidget(self)
+        layout = QVBoxLayout(panel)
+        layout.addWidget(QLabel("Recorded events (replay only)"))
+        controls = QHBoxLayout()
+        for label, callback in (("Play", self.play), ("Pause", self.timer.stop),
+                                ("Step", self.step), ("Restart", self.restart),
+                                ("Stop", self.restart)):
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            controls.addWidget(button)
+        layout.addLayout(controls)
+        layout.addWidget(QLabel("Speed: slow to fast"))
+        self.speed = QSlider(Qt.Orientation.Horizontal)
+        self.speed.setRange(1, 8)
+        self.speed.setValue(3)
+        layout.addWidget(self.speed)
+        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop"))
+        self.timeline = QListWidget()
+        self.timeline.currentRowChanged.connect(self.select_event)
+        layout.addWidget(self.timeline)
+        self.details = QPlainTextEdit()
+        self.details.setReadOnly(True)
+        self.details.setMinimumHeight(130)
+        layout.addWidget(self.details)
+        self.setWidget(panel)
+
+    def remove_marker(self):
+        if self.marker is not None:
+            self.window.scene.removeItem(self.marker)
+            self.marker = None
+
+    def clear(self):
+        self.timer.stop()
+        self.remove_marker()
+        self.events = []
+        self.index = -1
+        self.progress = 0.0
+        self.timeline.clear()
+        self.details.clear()
+
+    def load(self, events):
+        self.clear()
+        self.events = list(events)
+        for i, event in enumerate(self.events, 1):
+            self.timeline.addItem(f"{i:03d} [{event.kind}] {event.message}")
+        self.restart()
+
+    def restart(self):
+        self.timer.stop()
+        self.remove_marker()
+        self.index = -1
+        self.progress = 0.0
+        self.timeline.blockSignals(True)
+        self.timeline.setCurrentRow(-1)
+        self.timeline.blockSignals(False)
+        self.details.setPlainText("Press Play or Step to replay the recorded events.")
+
+    def play(self):
+        if not self.events:
+            return
+        if self.index == len(self.events) - 1 and self.progress >= 1:
+            self.restart()
+        if self.index < 0:
+            self.advance()
+        self.timer.start()
+
+    def step(self):
+        self.timer.stop()
+        if self.index >= 0 and self.progress < 1:
+            self.progress = 1
+            self.draw()
+        else:
+            self.advance()
+            self.progress = 1
+            self.draw()
+
+    def select_event(self, index):
+        self.timer.stop()
+        if 0 <= index < len(self.events):
+            self.show_event(index)
+            self.progress = 1
+            self.draw()
+
+    def advance(self):
+        if self.index + 1 >= len(self.events):
+            self.timer.stop()
+            return
+        self.show_event(self.index + 1)
+
+    def show_event(self, index):
+        self.remove_marker()
+        self.index = index
+        self.progress = 0
+        event = self.events[index]
+        self.timeline.blockSignals(True)
+        self.timeline.setCurrentRow(index)
+        self.timeline.blockSignals(False)
+        self.timeline.scrollToItem(self.timeline.currentItem())
+        lines = [event.kind.upper(), event.message]
+        frame = event.frame
+        if frame:
+            lines += ["", "Ethernet", f"Source MAC: {frame.source_mac}",
+                      f"Destination MAC: {frame.destination_mac}"]
+            if frame.payload.startswith("ARP"):
+                lines += ["EtherType: 0x0806", "ARP",
+                          f"Operation: {1 if frame.payload == 'ARP request' else 2}",
+                          f"Sender IP: {frame.source_ip}", f"Target IP: {frame.destination_ip}"]
+            else:
+                lines += ["EtherType: 0x0800", "IPv4 (simulated)",
+                          f"Source IP: {frame.source_ip}", f"Destination IP: {frame.destination_ip}",
+                          "Protocol: 1 (ICMP)", "ICMP",
+                          f"Type: {8 if frame.payload == 'ICMP Echo Request' else 0}",
+                          "Code: 0", f"Sequence: {frame.sequence}"]
+        self.details.setPlainText("\n".join(lines))
+        self.draw()
+
+    def tick(self):
+        if self.index < 0:
+            self.advance()
+            return
+        self.progress = min(1.0, self.progress + 0.025 * self.speed.value())
+        self.draw()
+        if self.progress >= 1:
+            self.advance()
+
+    def draw(self):
+        if not 0 <= self.index < len(self.events):
+            return
+        event = self.events[self.index]
+        cable = self.window.cable_items.get(event.cable_id)
+        node = self.window.node_items.get(event.target_id)
+        if event.kind == "transmit" and cable is not None:
+            forward = cable.source.device.id == event.source_id
+            point = cable.path().pointAtPercent(self.progress if forward else 1-self.progress)
+        elif node is not None:
+            point = node.mapToScene(node.boundingRect().center())
+        else:
+            return
+        color = "#DC2626" if event.kind == "drop" else COLORS.get(event.frame.payload if event.frame else "", "#64748B")
+        if self.marker is None:
+            self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
+            self.marker.setZValue(10)
+            self.marker.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.marker.setPos(point)
+
+    def closeEvent(self, event):
+        self.timer.stop()
+        self.remove_marker()
+        super().closeEvent(event)

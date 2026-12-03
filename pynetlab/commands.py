@@ -10,6 +10,7 @@ class CommandProcessor:
         self.simulator = simulator
 
     def execute(self, device_id: str, command: str) -> tuple[list[str], list[str]]:
+        self.simulator.events = []
         try:
             parts = shlex.split(command)
         except ValueError as exc:

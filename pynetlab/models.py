@@ -34,6 +34,32 @@ def make_interface(device_id: str, name: str, ip: str = "", mask: str = "255.255
 
 
 
+@dataclass(frozen=True)
+class StaticRoute:
+    destination: str
+    next_hop: str
+    interface_id: str
+    metric: int = 1
+
+
+def make_static_route(device, destination, next_hop, interface_id, metric=1):
+    if device.device_type != "router":
+        raise ValueError("Static routes require a router.")
+    network = IPv4Network(destination, strict=False)
+    hop = IPv4Address(next_hop)
+    port = device.interface(interface_id)
+    if not port.ip_address:
+        raise ValueError("Configure the outgoing interface first.")
+    local = IPv4Network(f"{port.ip_address}/{port.subnet_mask}", strict=False)
+    if hop not in local or hop == IPv4Address(port.ip_address) or hop.is_multicast or hop.is_unspecified:
+        raise ValueError("Next hop must be a different, on-link IPv4 address.")
+    if local.prefixlen < 31 and hop in (local.network_address, local.broadcast_address):
+        raise ValueError("Next hop cannot be the subnet network or broadcast address.")
+    if isinstance(metric, bool) or not isinstance(metric, int) or not 1 <= metric <= 65535:
+        raise ValueError("Metric must be an integer from 1 to 65535.")
+    return StaticRoute(str(network), str(hop), interface_id, metric)
+
+
 @dataclass
 class Device:
     id: str
@@ -45,6 +71,7 @@ class Device:
     subnet_mask: str = "255.255.255.0"
     default_gateway: str = ""
     interfaces: list[NetworkInterface] = field(default_factory=list)
+    static_routes: list[StaticRoute] = field(default_factory=list)
 
     def __post_init__(self):
         if not self.interfaces:
@@ -143,6 +170,24 @@ class Topology:
         interface.ip_address, interface.subnet_mask, interface.enabled = ip, mask, enabled
         if interface is device.interfaces[0] and device.device_type != "switch":
             device.ip_address, device.subnet_mask = ip, mask
+
+    def add_static_route(self, device_id, destination, next_hop, interface_id, metric=1):
+        device = self.get_device(device_id)
+        route = make_static_route(device, destination, next_hop, interface_id, metric)
+        if any(r.destination == route.destination and r.next_hop == route.next_hop and r.interface_id == route.interface_id for r in device.static_routes):
+            raise ValueError("That static route already exists.")
+        device.static_routes.append(route)
+        return route
+
+    def remove_static_route(self, device_id, destination, next_hop, interface_id):
+        device = self.get_device(device_id)
+        network = str(IPv4Network(destination, strict=False))
+        hop = str(IPv4Address(next_hop))
+        for route in device.static_routes:
+            if (route.destination, route.next_hop, route.interface_id) == (network, hop, interface_id):
+                device.static_routes.remove(route)
+                return
+        raise ValueError("Static route not found.")
 
     def available_interfaces(self, device_id: str) -> list[NetworkInterface]:
         used = {c.source_interface_id for c in self.cables} | {c.target_interface_id for c in self.cables}
@@ -255,6 +300,23 @@ class Topology:
                 if device.device_type != "switch":
                     device.ip_address = device.interfaces[0].ip_address
                     device.subnet_mask = device.interfaces[0].subnet_mask
+            raw_routes = raw.get("static_routes", [])
+            if not isinstance(raw_routes, list) or (raw_routes and device.device_type != "router"):
+                raise ValueError("Invalid static routes")
+            for entry in raw_routes:
+                try:
+                    route = StaticRoute(**entry)
+                    network = str(IPv4Network(route.destination, strict=False))
+                    hop = str(IPv4Address(route.next_hop))
+                    device.interface(route.interface_id)
+                    if isinstance(route.metric, bool) or not isinstance(route.metric, int) or not 1 <= route.metric <= 65535:
+                        raise ValueError("Invalid metric")
+                    route = StaticRoute(network, hop, route.interface_id, route.metric)
+                    if any((x.destination,x.next_hop,x.interface_id)==(route.destination,route.next_hop,route.interface_id) for x in device.static_routes):
+                        raise ValueError("Duplicate static route")
+                    device.static_routes.append(route)
+                except (TypeError, ValueError, KeyError) as exc:
+                    raise ValueError(f"Invalid static route: {exc}") from exc
             seen_ids.add(device.id)
             topology.devices.append(device)
 

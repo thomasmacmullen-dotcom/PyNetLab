@@ -1,3 +1,7 @@
+# PyNetLab 0.5 Alpha 3: Static Routing
+
+Configure routes using the router properties dialog or router console. Syntax: `ip route <CIDR> <next-hop> <interface> [metric]`; remove with `no ip route <CIDR> <next-hop> <interface>`. Connected routes win equal-prefix ties; static ties use metric then deterministic interface/next-hop ordering. Invalid or administratively disabled static routes are inactive. Default routes use 0.0.0.0/0. Project format 2 accepts older files without static_routes. Traceroute, router-originated ping and simulated ICMP error packets remain deferred.
+
 # PyNetLab 0.5 Alpha 2: Connected IPv4 Routing
 
 Configure two router interfaces on different subnets and set each PC's default gateway to its local router interface. Ping between PCs, then inspect route, TTL and re-encapsulation events. Static routes, router-originated ping and actual ICMP error packets are deferred. Project format remains 2.

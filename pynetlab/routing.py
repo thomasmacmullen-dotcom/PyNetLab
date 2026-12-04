@@ -1,5 +1,6 @@
 """Connected IPv4 forwarding over recorded Ethernet delivery; no real packets."""
 from ipaddress import IPv4Address, ip_network
+from .models import make_static_route
 
 class ConnectedRouting:
     def connected_routes(self, router):
@@ -9,6 +10,33 @@ class ConnectedRouting:
                 network = ip_network(f"{port.ip_address}/{port.subnet_mask}", strict=False)
                 routes.append((network, port))
         return sorted(routes, key=lambda route: -route[0].prefixlen)
+
+    def routing_entries(self, router):
+        entries = [(network, port, None, 0, "C") for network, port in self.connected_routes(router)]
+        for route in router.static_routes:
+            try:
+                make_static_route(router, route.destination, route.next_hop, route.interface_id, route.metric)
+                port = router.interface(route.interface_id)
+                if port.enabled:
+                    entries.append((ip_network(route.destination), port, route.next_hop, route.metric, "S"))
+            except ValueError:
+                continue
+        return sorted(entries, key=lambda e: (-e[0].prefixlen, e[4] != "C", e[3], e[1].name, e[2] or ""))
+
+    def lookup_route(self, router, destination):
+        address = IPv4Address(destination)
+        return next((e for e in self.routing_entries(router) if address in e[0]), None)
+
+    def routing_table(self, router):
+        lines = [f"{router.name} routing table", "C = connected, S = static, S* = default"]
+        active = self.routing_entries(router)
+        for net, port, hop, metric, kind in active:
+            code = "S*" if kind == "S" and net.prefixlen == 0 else kind
+            lines.append(f"{code} {net} via {hop or 'directly connected'}, {port.name}, metric {metric}")
+        for route in router.static_routes:
+            if not any(k=="S" and str(net)==route.destination and p.id==route.interface_id and hop==route.next_hop for net,p,hop,metric,k in active):
+                lines.append(f"Inactive S {route.destination} via {route.next_hop}, {router.interface(route.interface_id).name}")
+        return lines
 
     def _resolve(self, device, port, address, trace, Frame):
         ip = device.ip_address if device.device_type == "pc" else port.ip_address
@@ -72,24 +100,24 @@ class ConnectedRouting:
                     raise ValueError("Next hop is not the destination or a router.")
                 return ttl
             device = next_device
-            routes = [(network, p) for network, p in self.connected_routes(device) if destination in network]
-            if not routes:
-                raise ValueError(f"{device.name}: no connected route to {destination}.")
+            route = self.lookup_route(device, destination)
+            if route is None:
+                raise ValueError(f"{device.name}: no route to {destination}.")
             if ttl <= 1:
                 raise ValueError(f"{device.name}: TTL expired.")
-            network, port = routes[0]
-            message = f"{device.name}: route {destination} via {network}, {port.name}."
+            network, port, hop, metric, kind = route
+            next_ip = hop or str(destination)
+            message = f"{device.name}: longest-prefix match {destination} -> {network} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)
             self.events.append(Event("route", message, target_id=device.id, frame=frame))
             ttl -= 1
             message = f"{device.name}: TTL {ttl+1} -> {ttl}."
             trace.append(message)
             self.events.append(Event("ttl", message, target_id=device.id))
-            message = f"{device.name}: re-encapsulate IPv4 on {port.name}; resolve {destination}."
+            message = f"{device.name}: re-encapsulate IPv4 on {port.name}; resolve {next_ip}."
             trace.append(message)
             self.events.append(Event("encapsulate", message, target_id=device.id))
-            next_ip = str(destination)
-
+ 
     def routed_ping(self, source, target, count, trace, Frame, Event, Result):
         sent = max(1, min(int(count), 10))
         received = 0

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5 Alpha 3 (development)
+
+Static and default routes, persistent routing tables, longest prefix matching, metric tie-breaking, route editor, router console and multi-router regression tests.
+
+
 ## 0.5 Alpha 2 (development)
 
 Connected IPv4 routes, gateway ARP, per-interface router ARP caches, TTL decrement, routed ping and playback events. Static routes and ICMP error packets are deferred.

@@ -62,3 +62,69 @@ class InterfaceDialog(QDialog):
             QMessageBox.warning(self, "Invalid interface", str(exc))
             return
         self.accept()
+
+class RouteDialog(QDialog):
+    """Edit a staged route list; Cancel leaves the topology untouched."""
+    def __init__(self, topology, router, simulator, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QListWidget, QPushButton, QHBoxLayout, QSpinBox
+        from .models import make_static_route
+        self.router = router
+        self.pending = list(router.static_routes)
+        self.setWindowTitle(f"{router.name} routing table")
+        self.resize(650, 430)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Connected routes (generated automatically)"))
+        connected = QListWidget()
+        for net, port in simulator.connected_routes(router):
+            connected.addItem(f"C {net} via {port.name}")
+        layout.addWidget(connected)
+        layout.addWidget(QLabel("Configured static routes"))
+        self.routes = QListWidget()
+        layout.addWidget(self.routes)
+        form = QFormLayout()
+        self.destination, self.hop = QLineEdit(), QLineEdit()
+        self.destination.setPlaceholderText("0.0.0.0/0 or 192.168.2.0/24")
+        self.port = QComboBox()
+        for p in router.interfaces:
+            self.port.addItem(p.name, p.id)
+        self.metric = QSpinBox()
+        self.metric.setRange(1,65535)
+        form.addRow("Destination (CIDR)", self.destination)
+        form.addRow("Next-hop IPv4", self.hop)
+        form.addRow("Outgoing interface", self.port)
+        form.addRow("Metric", self.metric)
+        layout.addLayout(form)
+        def refresh():
+            self.routes.clear()
+            for r in self.pending:
+                self.routes.addItem(f"{r.destination} via {r.next_hop}, {router.interface(r.interface_id).name}, metric {r.metric}")
+        def add():
+            try:
+                route = make_static_route(router,self.destination.text().strip(),self.hop.text().strip(),self.port.currentData(),self.metric.value())
+                if any((r.destination,r.next_hop,r.interface_id)==(route.destination,route.next_hop,route.interface_id) for r in self.pending):
+                    raise ValueError("Route already exists.")
+                self.pending.append(route)
+                refresh()
+            except ValueError as exc:
+                QMessageBox.warning(self,"Invalid route",str(exc))
+        def remove():
+            i = self.routes.currentRow()
+            if i >= 0:
+                self.pending.pop(i)
+                refresh()
+        row = QHBoxLayout()
+        for label, callback in (("Add route",add),("Remove selected",remove)):
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            row.addWidget(button)
+        layout.addLayout(row)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.save_routes)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        refresh()
+
+    def save_routes(self):
+        self.router.static_routes = list(self.pending)
+        self.accept()

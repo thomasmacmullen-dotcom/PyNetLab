@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QDockWidget, QWidget, QVBoxLayout, QHBoxLayout,
                                QPushButton, QLabel, QSlider, QListWidget, QPlainTextEdit)
 
 COLORS = {"ARP request": "#D97706", "ARP reply": "#D97706",
-          "ICMP Echo Request": "#2563EB", "ICMP Echo Reply": "#16A34A"}
+          "ICMP Echo Request": "#2563EB", "ICMP Echo Reply": "#16A34A", "ICMP Time Exceeded": "#DC2626", "ICMP Destination Unreachable": "#DC2626"}
 
 class PlaybackDock(QDockWidget):
     def __init__(self, window):
@@ -34,7 +34,7 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop"))
+        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop | Purple: routing | Cyan: TTL"))
         self.timeline = QListWidget()
         self.timeline.currentRowChanged.connect(self.select_event)
         layout.addWidget(self.timeline)
@@ -128,9 +128,11 @@ class PlaybackDock(QDockWidget):
             else:
                 lines += ["EtherType: 0x0800", "IPv4 (simulated)",
                           f"Source IP: {frame.source_ip}", f"Destination IP: {frame.destination_ip}",
-                          "Protocol: 1 (ICMP)", "ICMP",
-                          f"Type: {8 if frame.payload == 'ICMP Echo Request' else 0}",
-                          "Code: 0", f"Sequence: {frame.sequence}"]
+                          f"TTL: {frame.ttl}", "Protocol: 1 (ICMP)", "ICMP",
+                          f"Type: { {'ICMP Echo Request':8,'ICMP Echo Reply':0,'ICMP Time Exceeded':11,'ICMP Destination Unreachable':3}.get(frame.payload,'unknown') }",
+                          f"Code: {frame.icmp_code}", f"Sequence: {frame.sequence}"]
+                if frame.quoted_packet:
+                    lines.append(f"Quoted packet (summary): {frame.quoted_packet}")
         self.details.setPlainText("\n".join(lines))
         self.draw()
 
@@ -156,7 +158,7 @@ class PlaybackDock(QDockWidget):
             point = node.mapToScene(node.boundingRect().center())
         else:
             return
-        color = "#DC2626" if event.kind == "drop" else COLORS.get(event.frame.payload if event.frame else "", "#64748B")
+        color = {"drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)

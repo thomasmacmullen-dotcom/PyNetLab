@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 from ipaddress import IPv4Address, IPv4Network, ip_network
-from hashlib import sha256
+from .routing import ConnectedRouting
 
 from .models import Device, Topology
 
@@ -22,6 +22,9 @@ class EthernetFrame:
     source_ip: str = ""
     destination_ip: str = ""
     sequence: int | None = None
+    ttl: int = 128
+    icmp_code: int = 0
+    quoted_packet: str | None = None
 
 
 @dataclass(frozen=True)
@@ -43,7 +46,7 @@ class SimulationResult:
     events: list[SimulationEvent] = field(default_factory=list)
 
 
-class NetworkSimulator:
+class NetworkSimulator(ConnectedRouting):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
@@ -51,13 +54,11 @@ class NetworkSimulator:
         self.events: list[SimulationEvent] = []
         self.arp_cache: dict[str, dict[str, str]] = {}
         self.mac_tables: dict[str, dict[str, str]] = {}
+        self.router_arp: dict[str, dict[str, str]] = {}
 
     @staticmethod
     def mac_for(device: Device) -> str:
-        # Stable locally-administered MAC derived from the saved device UUID.
-        raw = bytearray(sha256(device.id.encode("utf-8")).digest()[:6])
-        raw[0] = (raw[0] | 0x02) & 0xFE
-        return ":".join(f"{part:02x}" for part in raw)
+        return device.interfaces[0].mac_address
 
     @staticmethod
     def _interface(device: Device):
@@ -85,6 +86,7 @@ class NetworkSimulator:
     def reset(self) -> None:
         self.arp_cache.clear()
         self.mac_tables.clear()
+        self.router_arp.clear()
 
     def mac_table(self, device_id: str) -> list[str]:
         device = self.topology.get_device(device_id)
@@ -94,15 +96,20 @@ class NetworkSimulator:
         return [f"{device.name} MAC table", "MAC address          Port (cable ID)",
                 *[f"{mac:<21}{port}" for mac, port in sorted(table.items())]]
 
-    def _send(self, source: Device, frame: EthernetFrame, trace: list[str]) -> set[str]:
+    def _send(self, source: Device, frame: EthernetFrame, trace: list[str], outgoing_interface: str = "") -> set[str]:
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
         Reject cyclic switch domains until STP is implemented.
         """
         ports = {d.id: [] for d in self.topology.devices}
+        endpoints = {}
         for cable in self.topology.cables:
-            if cable.enabled:
+            if self.topology.cable_active(cable):
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
+                endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
+                endpoints[(cable.target_id, cable.id)] = cable.target_interface_id
+        source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
+                        if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
         # Check the reachable switch domain for loops before delivering any frame.
         seen = set()
         def visit(node, incoming):
@@ -112,11 +119,11 @@ class NetworkSimulator:
             for port, neighbor in ports[node]:
                 if port != incoming and self.topology.get_device(neighbor).device_type == "switch":
                     visit(neighbor, port)
-        for port, neighbor in ports[source.id]:
+        for port, neighbor in source_ports:
             if self.topology.get_device(neighbor).device_type == "switch":
                 if neighbor not in seen:
                     visit(neighbor, port)
-        queue = deque((source.id, neighbor, port) for port, neighbor in ports[source.id])
+        queue = deque((source.id, neighbor, port) for port, neighbor in source_ports)
         if not queue:
             self.events.append(SimulationEvent("drop", "No active outgoing link.", source.id, source.id, frame=frame))
         delivered = set()
@@ -137,8 +144,13 @@ class NetworkSimulator:
                     self.events.append(SimulationEvent("filter", f"{device.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
             if device.device_type != "switch":
-                trace.append(f"{device.name}: router forwarding unsupported.")
-                self.events.append(SimulationEvent("drop", trace[-1], sender, node, incoming, frame))
+                interface = device.interface(endpoints[(node, incoming)])
+                if frame.destination_mac in (BROADCAST, interface.mac_address):
+                    delivered.add(interface.id)
+                    trace.append(f"{device.name}:{interface.name} receives {frame.payload}.")
+                    self.events.append(SimulationEvent("receive", trace[-1], sender, node, incoming, frame))
+                else:
+                    self.events.append(SimulationEvent("filter", f"{device.name}:{interface.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
             table = self.mac_tables.setdefault(node, {})
             table[frame.source_mac] = incoming
@@ -158,20 +170,23 @@ class NetworkSimulator:
             queue.extend((node, d, p) for p, d in outgoing)
         return delivered
 
-    def ping(self, source_id: str, destination_ip: str, count: int = 4) -> SimulationResult:
+    def ping(self, source_id: str, destination_ip: str, count: int = 4, ttl: int = 128) -> SimulationResult:
         trace: list[str] = []
         self.events = []
         try:
             source = self.topology.get_device(source_id)
-            if source.device_type != "pc":
-                raise ValueError("Ping must originate from a PC in this version.")
+            if source.device_type not in ("pc", "router"):
+                raise ValueError("Ping requires a PC or router.")
+            target, _ = self.endpoint(destination_ip)
+            if source.device_type == "router" or target is None or target.device_type == "router" or ttl != 128:
+                return self.diagnostic_ping(source,destination_ip,count,ttl,trace,EthernetFrame,SimulationEvent,SimulationResult)
             target = self._find_host(destination_ip)
             if target.id == source.id:
                 raise ValueError("Source and destination are the same PC.")
             source_ip, source_net = self._interface(source)
             target_ip, target_net = self._interface(target)
             if target_ip not in source_net or source_ip not in target_net:
-                raise ValueError("Destination is outside the local subnet in at least one direction; routing is unsupported.")
+                return self.routed_ping(source, target, count, trace, EthernetFrame, SimulationEvent, SimulationResult)
             source_mac = self.mac_for(source)
             target_mac = self.mac_for(target)
             cache = self.arp_cache.setdefault(source.id, {})

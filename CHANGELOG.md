@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.0 (2026-12-04)
+
+Stable IPv4 routing and internetworking milestone. Explicit interfaces, static/default routes, longest-prefix matching, multi-router forwarding, router console, TTL-aware diagnostics, ICMP error inspection and ten example projects. RC1 passed both automated workflows.
+
+
+## 0.5 RC1 (release candidate)
+
+Feature freeze; consolidated documentation and command reference, draft release notes, updated obsolete negative-connectivity assertions, removed unreachable duplicate console handler, and updated version labels. Stable publication pending validation.
+
+
+## 0.5 Beta 1 (development)
+
+TTL-limited probes, router-originated pings, router interface destinations, ICMP error forwarding, traceroute, workstation route print, inspector error fields and ten example projects.
+
+
+## 0.5 Alpha 3 (development)
+
+Static and default routes, persistent routing tables, longest prefix matching, metric tie-breaking, route editor, router console and multi-router regression tests.
+
+
+## 0.5 Alpha 2 (development)
+
+Connected IPv4 routes, gateway ARP, per-interface router ARP caches, TTL decrement, routed ping and playback events. Static routes and ICMP error packets are deferred.
+
+
+## 0.5 Alpha 1 (development)
+
+Interface models, explicit cable endpoints, port selection, interface editor, project format 2 and migration. Routing deferred to Alpha 2.
+
+
 ## 0.4 (development)
 
 Structured frame events, visual playback, protocol colors, timeline, packet inspection and event regression tests. Playback is a replay of a completed simulation, not a real-time protocol engine.

@@ -1,139 +1,107 @@
-# PyNetLab 0.4 — Network Simulator
+# PyNetLab 0.5
 
-PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.3 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**
+PyNetLab is an educational Python/PySide6 desktop application for constructing, configuring and troubleshooting virtual Ethernet and IPv4 networks. Designed for undergraduate networking courses, it provides an accessible alternative to more complex network simulators. **All traffic is simulated in memory; no real packets are transmitted.**
 
-## What's new in 0.4
+## Features
 
-- Visual playback of recorded Ethernet transmissions, receives, switch decisions and failures.
-- Color-coded moving markers on actual cables, event timeline, click-to-inspect, play/pause/step/restart/stop and speed adjustment.
-- Packet inspector shows simulated Ethernet, ARP, IPv4 and ICMP fields.
-- Enable Visual playback, run a ping, then use Play or Step in the Packet playback dock.
-- Playback replays completed simulations; learned tables already reflect the completed command. Broadcast branches are shown sequentially, not as a timing-accurate simultaneous transmission.
-- Editing a topology or issuing another command clears playback. No real packets are sent.
-- Project format remains unchanged.
+- Drag-and-drop PCs, switches and routers; explicit cable-to-interface connections.
+- One workstation interface, 24 switch ports and four router interfaces by default.
+- Configurable IPv4 addresses, masks, gateways and interface states.
+- Ethernet MAC learning, flooding, filtering, ARP and ICMP echo.
+- Connected, static and default routes; longest-prefix matching and static route metrics.
+- Multi-router forwarding, Ethernet re-encapsulation and TTL decrement.
+- PC and router ping, TTL-limited traceroute, simulated ICMP errors.
+- Recorded packet playback, timeline, inspection, stepping and speed control.
+- Ten example projects for demonstrations and troubleshooting.
+- JSON project persistence and migration from format 1 to format 2.
 
-## Features from 0.3
+## Installation
 
-- Frame-driven switching with cable IDs as logical ports, MAC learning, filtering and flooding.
-- Select cables or devices and delete them; select cables and toggle link state.
-- Select a switch and click MAC table to inspect learned entries.
-- `arp -d` clears the selected PC cache; `reset` clears all learned tables.
-- Existing project files load with links enabled by default.
-- Cyclic switch domains are rejected until STP is implemented.
-
-## Features retained from 0.2
-
-- Simulated `ping <IPv4 address>` between PCs on the same IPv4 subnet
-- ARP request/reply and per-PC ARP cache
-- Stable locally-administered MAC addresses for simulated devices
-- Switch MAC learning and unicast/broadcast trace messages
-- `ipconfig`, `arp -a`, and `help` commands
-- Select which PC is issuing commands
-- Optional packet/switching trace in the Simulation Console
-- Networking engine remains separate from the PySide6 GUI
-
-## Supported simulation scope
-
-The first simulator milestone intentionally supports a small LAN:
-
-- PC-to-PC ping on the same IPv4 subnet
-- A direct PC-to-PC cable or a path through one or more switches
-- ARP cache behavior and basic switch MAC learning
-- Up to 10 echo requests per command
-
-Not implemented yet: router forwarding, VLANs, DHCP, DNS, TCP/UDP applications, realistic timing, collision domains, or real packet capture. A router in the path or a destination on another subnet is reported as unsupported rather than silently treated as reachable.
-
-## Requirements
-
-- Windows 10 or Windows 11 (64-bit)
-- Python 3.10 or newer
-- Internet access during setup to install PySide6
-
-## Windows setup
-
-1. Clone the repository (`git clone https://github.com/thomasmacmullen-dotcom/PyNetLab.git`) or download the branch ZIP from GitHub.
-2. Open **PowerShell** in the extracted repository folder (the folder containing `run.py`).
-3. Create and activate a virtual environment:
-
-   ```powershell
-   py -3 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   If PowerShell blocks activation, use Command Prompt and run `.venv\Scripts\activate.bat`, or invoke `.venv\Scripts\python.exe` directly.
-
-4. Install dependencies:
-
-   ```powershell
-   python -m pip install --upgrade pip
-   python -m pip install -r requirements.txt
-   ```
-
-5. Launch the application:
-
-   ```powershell
-   python run.py
-   ```
-
-## First ping lab
-
-1. Add two PCs and one switch.
-2. Use **Connect devices** and connect `PC 1` to `Switch 1`, then `Switch 1` to `PC 2`.
-3. Select PC 1 and set its IP address to `192.168.1.10`, subnet mask to `255.255.255.0`.
-4. Select PC 2 and set its IP address to `192.168.1.20`, subnet mask to `255.255.255.0`.
-5. In the bottom **Simulation Console**, choose PC 1 in **Run as**.
-6. Enter `ping 192.168.1.20` and click **Run** (or press Enter).
-7. Keep **Show packet trace** checked to inspect ARP, switch learning, and ICMP Echo Request/Reply events.
-8. Run the ping again. The trace should report an ARP cache hit instead of repeating ARP discovery.
-9. Try `ipconfig`, `arp -a`, and `help`.
-
-The first two PCs receive example addresses automatically, but explicitly setting the values above makes the lab repeatable.
-
-## Commands
-
-| Command | Purpose |
-|---|---|
-| `ping 192.168.1.20` | Simulate four ICMP echo requests by default |
-| `ipconfig` | Show the selected PC's IPv4 settings and simulated MAC address |
-| `arp -a` | Display the selected PC's simulated ARP cache |
-| `help` | List available commands |
-
-## Project structure
-
-```text
-pynetlab_v0_3/
-├── README.md
-├── requirements.txt
-├── run.py
-├── pynetlab/
-│   ├── __init__.py
-│   ├── app.py
-│   ├── commands.py       # simulated workstation command interpreter
-│   ├── graphics.py       # Qt device and cable graphics
-│   ├── main_window.py    # desktop GUI and Simulation Console
-│   ├── models.py         # Qt-independent topology data structures
-│   ├── networking.py     # Qt-independent ARP/ICMP/L2 simulation
-│   └── storage.py        # JSON project persistence
-└── test/
-    ├── test_gui_smoke.py
-    ├── test_models.py
-    └── test_networking.py
-```
-
-## Tests
-
-Run all tests (including the GUI smoke test; install dependencies first):
+Python 3.10+ and PySide6 6.6 or later (below 7) are required. Windows PowerShell, from the extracted repository folder:
 
 ```powershell
-python -m unittest discover -s test -p "test_*.py" -v
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run.py
 ```
 
-The GUI smoke test requires PySide6 and a graphical desktop session. On Windows, run it from the activated virtual environment. The networking engine tests do not require PySide6.
+On Linux or macOS, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows executable. Windows is the primary manual testing platform.
 
-## Architecture notes
+## Quick start
 
-- `models.py` stores devices and cables and remains independent of Qt.
-- `networking.py` simulates addressing, ARP, switch MAC learning, and ICMP without opening sockets or sending packets.
-- `commands.py` translates console input into simulator calls.
-- `main_window.py` provides the PySide6 desktop interface.
-- `storage.py` retains the Version 0.1 JSON topology format, so existing `.pynetlab.json` projects remain compatible.
+Open **File > Open**, then choose `examples/04_static_routing.json`. Select PC 1 in the simulation console and enter:
+
+```text
+ping 192.168.2.10
+tracert 192.168.2.10
+ping 192.168.2.10 -i 1
+route print
+```
+
+Expected: ping succeeds with reply TTL 126, traceroute identifies both routers and the destination, the TTL 1 probe expires at Router 1, and route print lists the PC's local network and gateway.
+
+Enable Visual playback and press Play or Step after a command. The timeline and inspector show Ethernet addresses, IPv4 endpoints, TTL, ICMP type/code and quoted error-packet summaries.
+
+## Configuring a network
+
+Add devices from the palette, drag them into position, and choose Connect devices. Select each endpoint, then choose an available port or automatic allocation. Select a PC to edit its IPv4 properties. Select a router and use Configure interfaces to set per-port addresses, and Configure routes to manage static routes.
+
+For a two-router network, configure Router 1 eth0 as 192.168.1.1/24 and eth1 as 10.0.0.1/30; Router 2 eth0 as 192.168.2.1/24 and eth1 as 10.0.0.2/30. Set PC gateways to their respective local router addresses. Configure the forward route on Router 1 and the return route on Router 2:
+
+```text
+ip route 192.168.2.0/24 10.0.0.2 eth1
+ip route 192.168.1.0/24 10.0.0.1 eth1
+```
+
+Use the first command on Router 1, the second on Router 2. Connected routes are generated automatically. Longer prefixes win; connected routes win equal-prefix ties, then lower static metrics and deterministic interface/next-hop ordering. A next hop must be on-link. A default route is 0.0.0.0/0.
+
+## Command reference
+
+| Command | Device | Purpose |
+|---|---|---|
+| `ping <IP> [-i TTL]` | PC/router | Four echo probes; initial TTL 1–255, default 128 |
+| `tracert <IP> [-h hops]` | PC/router | One TTL-limited probe per hop, maximum 30 |
+| `traceroute <IP> [-h hops]` | PC/router | Alias for tracert |
+| `ipconfig` | PC | IPv4 configuration |
+| `arp -a` | PC | ARP cache |
+| `arp -d` | PC | Clear local ARP cache |
+| `route print` | PC | Connected and default routes |
+| `show ip route` | Router | Active and inactive configured routes |
+| `show ip interface brief` | Router | Interface addresses and state |
+| `show interfaces` | Router | Interface details |
+| `show arp` | Router | Per-interface ARP entries |
+| `show running-config` | Router | Interface and static route configuration |
+| `ip route <CIDR> <next-hop> <interface> [metric]` | Router | Add static route |
+| `no ip route <CIDR> <next-hop> <interface>` | Router | Remove static route |
+| `reset` | PC/router | Clear learned simulation tables |
+| `help` | PC/router | Supported commands |
+
+Select a switch and click MAC table to inspect learned MAC addresses. Select a cable and click Toggle link to simulate failure.
+
+## Example projects
+
+See [examples/README.md](examples/README.md). Examples 07, 08 and 09 are intentionally broken. Use a small TTL on the routing loop to keep playback short.
+
+## Compatibility and limitations
+
+- Format 1 files migrate on opening; format 2 includes interface endpoints and static routes. Save under a new name to retain a copy usable in 0.4.
+- Playback is recorded after a completed command; learned tables reflect the final state, not the currently replayed event.
+- Packets are simplified models, not wire-format bytes; no real timings, checksums or packet captures.
+- Same-subnet default-TTL PC pings retain the legacy LAN path. ICMP errors are modeled for routed diagnostic probes, with no recursive errors or full RFC behavior.
+- Traceroute displays one probe per hop, no measured RTT.
+- No VLANs, STP, dynamic routing, ECMP, IPv6, NAT, DHCP, DNS, TCP/UDP applications or real network access.
+- Cyclic Layer 2 domains are rejected. New cables cannot connect the same pair of devices twice.
+
+## Architecture
+
+`models.py` holds topology data; `networking.py` handles Ethernet/ARP and LAN traffic; `routing.py` handles IPv4 forwarding and diagnostics; `commands.py` interprets console commands; `main_window.py`, `graphics.py`, `router_config.py` and `playback.py` provide the Qt interface; `storage.py` manages JSON.
+
+## Testing
+
+```powershell
+python -m unittest discover -s test -v
+```
+
+Install requirements before running the full suite. GitHub Actions runs Python 3.11 with Qt offscreen. See the GitHub Actions workflow for automated test results.
+
+See [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).

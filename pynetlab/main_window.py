@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAction, QBrush, QColor, QKeySequence, QPainter, QPen, QTransform
 from PySide6.QtWidgets import (
     QFileDialog,
+    QInputDialog,
     QFormLayout,
     QFrame,
     QDockWidget,
@@ -34,6 +35,7 @@ from .storage import load_topology, save_topology
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
 from .playback import PlaybackDock
+from .router_config import InterfaceDialog, RouteDialog
 
 
 class NetworkScene(QGraphicsScene):
@@ -110,7 +112,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.4 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.5 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -122,7 +124,7 @@ class MainWindow(QMainWindow):
         self.scene = NetworkScene(self)
         self.view = NetworkView(self.scene, self)
         self.scene.selectionChanged.connect(self._selection_changed)
-        self.scene.connection_requested.connect(self._create_connection)
+        self.scene.connection_requested.connect(lambda a, b: self._create_connection(a, b, True))
         self.scene.status_message.connect(self.statusBar().showMessage)
 
         self._build_toolbar()
@@ -220,7 +222,7 @@ class MainWindow(QMainWindow):
         self.console_output.setMinimumHeight(125)
         self.console_output.setMaximumHeight(210)
         self.console_output.setStyleSheet("QTextEdit { background: #101923; color: #D7E5F2; font-family: Consolas, monospace; font-size: 10pt; }")
-        self.console_output.setPlainText("PyNetLab simulated workstation console\nType 'help' for available commands.\n")
+        self.console_output.setPlainText("PyNetLab simulated PC and router console\nType 'help' for available commands.\n")
         layout.addWidget(self.console_output)
         dock.setWidget(panel)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
@@ -232,13 +234,13 @@ class MainWindow(QMainWindow):
         previous = self.console_device.currentData()
         self.console_device.clear()
         for device in self.topology.devices:
-            if device.device_type == "pc":
+            if device.device_type in ("pc", "router"):
                 self.console_device.addItem(device.name, device.id)
         index = self.console_device.findData(previous)
         if index >= 0:
             self.console_device.setCurrentIndex(index)
         if self.console_device.count() == 0:
-            self.console_device.addItem("No PCs available", "")
+            self.console_device.addItem("No PCs or routers available", "")
 
     def _run_command(self) -> None:
         device_id = self.console_device.currentData()
@@ -247,7 +249,7 @@ class MainWindow(QMainWindow):
             return
         self.console_output.append(f"\n{self.console_device.currentText()}> {command}")
         if not device_id:
-            self.console_output.append("Add a PC to the topology before running workstation commands.")
+            self.console_output.append("Add a PC or router before running commands.")
             self.command_edit.clear()
             return
         self.playback.clear()
@@ -317,11 +319,21 @@ class MainWindow(QMainWindow):
         self.apply_button = QPushButton("Apply changes")
         self.apply_button.clicked.connect(self._apply_properties)
         layout.addWidget(self.apply_button)
+        self.interface_button = QPushButton("Configure interfaces")
+        self.interface_button.clicked.connect(self._configure_interfaces)
+        self.interface_button.setEnabled(False)
+        layout.addWidget(self.interface_button)
+        self.route_button = QPushButton("Configure routes")
+        self.route_button.clicked.connect(self._configure_routes)
+        self.route_button.setEnabled(False)
+        layout.addWidget(self.route_button)
         layout.addStretch(1)
         self._set_property_fields_enabled(False)
         return panel
 
     def _set_property_fields_enabled(self, enabled: bool) -> None:
+        self.interface_button.setEnabled(enabled)
+        self.route_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
@@ -348,14 +360,54 @@ class MainWindow(QMainWindow):
     def _device_moved(self, device_id: str, x: float, y: float) -> None:
         self.topology.move_device(device_id, x, y)
 
-    def _create_connection(self, source_id: str, target_id: str) -> None:
+    def _choose_port(self, device_id: str) -> str | None:
+        device = self.topology.get_device(device_id)
+        free = self.topology.available_interfaces(device_id)
+        if not free:
+            raise ValueError(f"No free interfaces on {device.name}.")
+        if len(free) == 1:
+            return free[0].id
+        labels = ["Auto (first available)"] + [i.name for i in free]
+        choice, ok = QInputDialog.getItem(self, "Select port", device.name, labels, 0, False)
+        if not ok:
+            return None
+        return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _configure_routes(self) -> None:
+        selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
+        if len(selected) != 1 or selected[0].device.device_type != "router":
+            return
+        if RouteDialog(self.topology, selected[0].device, self.simulator, self).exec():
+            self.playback.clear()
+            self.simulator.reset()
+
+    def _configure_interfaces(self) -> None:
+        selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
+        if len(selected) != 1:
+            return
+        device = selected[0].device
+        dialog = InterfaceDialog(self.topology, device, self)
+        if dialog.exec():
+            self.playback.clear()
+            self.simulator.reset()
+            selected[0].refresh()
+            for cable in self.topology.cables:
+                self._style_cable(cable)
+            self._selection_changed()
+
+    def _create_connection(self, source_id: str, target_id: str, choose_ports: bool = False) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
         try:
-            cable = self.topology.connect(source_id, target_id)
+            a = self._choose_port(source_id) if choose_ports else ""
+            b = self._choose_port(target_id) if choose_ports and a is not None else ""
+            if a is None or b is None:
+                return
+            cable = self.topology.connect(source_id, target_id, a, b)
             item = CableItem(self.node_items[source_id], self.node_items[target_id])
             self.scene.addItem(item)
             self.cable_items[cable.id] = item
+            self._style_cable(cable)
             self.simulator.reset()
             source = self.topology.get_device(source_id)
             target = self.topology.get_device(target_id)
@@ -390,8 +442,12 @@ class MainWindow(QMainWindow):
 
     def _style_cable(self, cable) -> None:
         item = self.cable_items[cable.id]
-        item.setPen(QPen(QColor("#60758A" if cable.enabled else "#C0392B"), 3.0,
-                         Qt.PenStyle.SolidLine if cable.enabled else Qt.PenStyle.DashLine))
+        active = self.topology.cable_active(cable)
+        item.setPen(QPen(QColor("#60758A" if active else "#C0392B"), 3.0,
+                         Qt.PenStyle.SolidLine if active else Qt.PenStyle.DashLine))
+        a = self.topology.get_device(cable.source_id)
+        b = self.topology.get_device(cable.target_id)
+        item.setToolTip(f"{a.name}:{a.interface(cable.source_interface_id).name} <-> {b.name}:{b.interface(cable.target_interface_id).name}")
 
     def _show_mac_table(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -413,6 +469,7 @@ class MainWindow(QMainWindow):
         self.mask_edit.setText(device.subnet_mask)
         self.gateway_edit.setText(device.default_gateway)
         self._set_property_fields_enabled(True)
+        self.route_button.setEnabled(device.device_type == "router")
 
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
@@ -473,7 +530,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.4 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.5 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -491,7 +548,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.4")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.5")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -512,7 +569,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.4")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.5")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

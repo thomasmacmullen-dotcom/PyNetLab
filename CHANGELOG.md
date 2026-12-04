@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5 Alpha 1 (development)
+
+Interface models, explicit cable endpoints, port selection, interface editor, project format 2 and migration. Routing deferred to Alpha 2.
+
+
 ## 0.4 (development)
 
 Structured frame events, visual playback, protocol colors, timeline, packet inspection and event regression tests. Playback is a replay of a completed simulation, not a real-time protocol engine.

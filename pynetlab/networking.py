@@ -100,7 +100,7 @@ class NetworkSimulator:
         """
         ports = {d.id: [] for d in self.topology.devices}
         for cable in self.topology.cables:
-            if cable.enabled:
+            if self.topology.cable_active(cable):
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
         # Check the reachable switch domain for loops before delivering any frame.

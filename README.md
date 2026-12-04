@@ -1,3 +1,7 @@
+# PyNetLab 0.5 Alpha 1: Interface Architecture
+
+Development milestone: explicit cable endpoints, PC/switch/router interfaces, deterministic MAC addresses, port configuration and format-1 migration. IPv4 forwarding is not implemented yet. Save migrated projects under a new filename if you need to reopen them in v0.4.
+
 # PyNetLab 0.4 — Network Simulator
 
 PyNetLab is a Python desktop application for visually building network topologies and exploring basic switched Ethernet/IPv4 behavior. Version 0.3 adds an in-memory educational simulation engine and a workstation command console. **It does not send real network traffic.**

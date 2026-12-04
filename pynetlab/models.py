@@ -3,12 +3,35 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from uuid import uuid4
+from uuid import uuid4, uuid5, NAMESPACE_URL
+from hashlib import sha256
+from ipaddress import IPv4Address, IPv4Network
 from typing import Any
 
 
 SUPPORTED_DEVICE_TYPES = {"pc", "switch", "router"}
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+
+
+@dataclass
+class NetworkInterface:
+    id: str
+    device_id: str
+    name: str
+    mac_address: str
+    ip_address: str = ""
+    subnet_mask: str = "255.255.255.0"
+    enabled: bool = True
+
+
+def make_interface(device_id: str, name: str, ip: str = "", mask: str = "255.255.255.0") -> NetworkInterface:
+    iid = str(uuid5(NAMESPACE_URL, f"pynetlab:{device_id}:{name}"))
+    # Preserve the original PC MAC for its first interface.
+    key = device_id if name == "eth0" else iid
+    raw = bytearray(sha256(key.encode()).digest()[:6])
+    raw[0] = (raw[0] | 2) & 254
+    return NetworkInterface(iid, device_id, name, ':'.join(f'{b:02x}' for b in raw), ip, mask)
+
 
 
 @dataclass
@@ -21,6 +44,18 @@ class Device:
     ip_address: str = ""
     subnet_mask: str = "255.255.255.0"
     default_gateway: str = ""
+    interfaces: list[NetworkInterface] = field(default_factory=list)
+
+    def __post_init__(self):
+        if not self.interfaces:
+            names = {"pc": ["eth0"], "router": [f"eth{i}" for i in range(4)], "switch": [f"port{i}" for i in range(1, 25)]}[self.device_type]
+            self.interfaces = [make_interface(self.id, name, self.ip_address if i == 0 and self.device_type != "switch" else "", self.subnet_mask) for i, name in enumerate(names)]
+
+    def interface(self, interface_id: str) -> NetworkInterface:
+        for interface in self.interfaces:
+            if interface.id == interface_id:
+                return interface
+        raise ValueError(f"Interface not found on {self.name}: {interface_id}")
 
 
 @dataclass
@@ -29,6 +64,8 @@ class Cable:
     source_id: str
     target_id: str
     enabled: bool = True
+    source_interface_id: str = ""
+    target_interface_id: str = ""
 
 
 @dataclass
@@ -88,9 +125,50 @@ class Topology:
             if key == "name" and not cleaned:
                 raise ValueError("Device name cannot be empty")
             setattr(device, key, cleaned)
+        if device.device_type != "switch":
+            device.interfaces[0].ip_address = device.ip_address
+            device.interfaces[0].subnet_mask = device.subnet_mask
         return device
 
-    def connect(self, source_id: str, target_id: str) -> Cable:
+    def update_interface(self, device_id: str, interface_id: str, ip: str, mask: str, enabled: bool) -> None:
+        device = self.get_device(device_id)
+        interface = device.interface(interface_id)
+        if device.device_type == "switch" and ip:
+            raise ValueError("Layer 2 switch ports do not have IPv4 addresses.")
+        if ip:
+            ip = str(IPv4Address(ip))
+        IPv4Network(f"0.0.0.0/{mask}")
+        if not isinstance(enabled, bool):
+            raise ValueError("Interface enabled must be boolean.")
+        interface.ip_address, interface.subnet_mask, interface.enabled = ip, mask, enabled
+        if interface is device.interfaces[0] and device.device_type != "switch":
+            device.ip_address, device.subnet_mask = ip, mask
+
+    def available_interfaces(self, device_id: str) -> list[NetworkInterface]:
+        used = {c.source_interface_id for c in self.cables} | {c.target_interface_id for c in self.cables}
+        return [i for i in self.get_device(device_id).interfaces if i.id not in used]
+
+    def _allocate(self, device_id: str, requested: str = "", legacy: bool = False) -> str:
+        device = self.get_device(device_id)
+        free = self.available_interfaces(device_id)
+        if requested:
+            if requested not in {i.id for i in free}:
+                raise ValueError(f"Invalid or occupied interface on {device.name}.")
+            return requested
+        if free:
+            return free[0].id
+        if legacy:
+            name = f"legacy{len(device.interfaces)}"
+            interface = make_interface(device.id, name)
+            device.interfaces.append(interface)
+            return interface.id
+        raise ValueError(f"No free interfaces on {device.name}.")
+
+    def cable_active(self, cable: Cable) -> bool:
+        return (cable.enabled and self.get_device(cable.source_id).interface(cable.source_interface_id).enabled
+                and self.get_device(cable.target_id).interface(cable.target_interface_id).enabled)
+
+    def connect(self, source_id: str, target_id: str, source_interface_id: str = "", target_interface_id: str = "") -> Cable:
         """Connect two existing devices; duplicate and self-connections are rejected."""
         if source_id == target_id:
             raise ValueError("A device cannot be connected to itself")
@@ -99,7 +177,10 @@ class Topology:
         pair = frozenset((source_id, target_id))
         if any(frozenset((c.source_id, c.target_id)) == pair for c in self.cables):
             raise ValueError("Those devices are already connected")
-        cable = Cable(id=str(uuid4()), source_id=source_id, target_id=target_id)
+        source_port = self._allocate(source_id, source_interface_id)
+        target_port = self._allocate(target_id, target_interface_id)
+        cable = Cable(id=str(uuid4()), source_id=source_id, target_id=target_id,
+                      source_interface_id=source_port, target_interface_id=target_port)
         self.cables.append(cable)
         return cable
 
@@ -112,6 +193,11 @@ class Topology:
         self.cables[:] = [c for c in self.cables if c.id != cable_id]
 
     def to_dict(self) -> dict[str, Any]:
+        # Legacy PC fields are still writable by existing clients during Alpha 1.
+        for device in self.devices:
+            if device.device_type == "pc":
+                device.interfaces[0].ip_address = device.ip_address
+                device.interfaces[0].subnet_mask = device.subnet_mask
         return {
             "format_version": FORMAT_VERSION,
             "devices": [asdict(device) for device in self.devices],
@@ -123,7 +209,7 @@ class Topology:
         if not isinstance(data, dict):
             raise ValueError("The project file must contain a JSON object")
         version = data.get("format_version")
-        if version != FORMAT_VERSION:
+        if version not in (1, FORMAT_VERSION):
             raise ValueError(f"Unsupported project format version: {version!r}")
         raw_devices = data.get("devices", [])
         raw_cables = data.get("cables", [])
@@ -136,6 +222,8 @@ class Topology:
             if not isinstance(raw, dict):
                 raise ValueError("Each device entry must be an object")
             try:
+                if str(raw["device_type"]).lower() not in SUPPORTED_DEVICE_TYPES:
+                    raise ValueError("Unsupported device type")
                 device = Device(
                     id=str(raw["id"]),
                     device_type=str(raw["device_type"]).lower(),
@@ -152,9 +240,27 @@ class Topology:
                 raise ValueError(f"Unsupported device type in project: {device.device_type}")
             if not device.id or device.id in seen_ids:
                 raise ValueError("Device IDs must be non-empty and unique")
+            if version == 2:
+                raw_interfaces = raw.get("interfaces")
+                if not isinstance(raw_interfaces, list) or not raw_interfaces:
+                    raise ValueError("Device interfaces must be a nonempty list")
+                try:
+                    device.interfaces = [NetworkInterface(**i) for i in raw_interfaces]
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(f"Invalid interface: {exc}") from exc
+                if any(i.device_id != device.id or not isinstance(i.enabled, bool) or not i.id for i in device.interfaces):
+                    raise ValueError("Invalid interface ownership or state")
+                if len({i.id for i in device.interfaces}) != len(device.interfaces) or len({i.name for i in device.interfaces}) != len(device.interfaces):
+                    raise ValueError("Duplicate interface ID or name")
+                if device.device_type != "switch":
+                    device.ip_address = device.interfaces[0].ip_address
+                    device.subnet_mask = device.interfaces[0].subnet_mask
             seen_ids.add(device.id)
             topology.devices.append(device)
 
+        all_interfaces = [i for dev in topology.devices for i in dev.interfaces]
+        if len({i.id for i in all_interfaces}) != len(all_interfaces) or len({i.mac_address for i in all_interfaces}) != len(all_interfaces):
+            raise ValueError("Interface IDs and MAC addresses must be unique")
         seen_cable_ids: set[str] = set()
         seen_pairs: set[frozenset[str]] = set()
         for raw in raw_cables:
@@ -166,6 +272,8 @@ class Topology:
                     source_id=str(raw["source_id"]),
                     target_id=str(raw["target_id"]),
                     enabled=raw.get("enabled", True),
+                    source_interface_id=raw.get("source_interface_id", ""),
+                    target_interface_id=raw.get("target_interface_id", ""),
                 )
             except (KeyError, TypeError, ValueError) as exc:
                 raise ValueError(f"Invalid cable entry: {exc}") from exc
@@ -182,5 +290,9 @@ class Topology:
                 raise ValueError("Duplicate cable connection in project")
             seen_cable_ids.add(cable.id)
             seen_pairs.add(pair)
+            if version == 2 and (not cable.source_interface_id or not cable.target_interface_id):
+                raise ValueError("Missing cable interface endpoint")
+            cable.source_interface_id = topology._allocate(cable.source_id, cable.source_interface_id, legacy=version == 1)
+            cable.target_interface_id = topology._allocate(cable.target_id, cable.target_interface_id, legacy=version == 1)
             topology.cables.append(cable)
         return topology

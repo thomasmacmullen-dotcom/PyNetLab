@@ -7,7 +7,16 @@ class Layer2Tests(unittest.TestCase):
         t = Topology()
         a, b, c = [t.add_device("pc") for _ in range(3)]
         t.connect(a.id, b.id)
-        t.connect(b.id, c.id)
+        # A legacy multi-connected PC is retained by migration, but never forwards.
+        data = t.to_dict()
+        data["format_version"] = 1
+        for device in data["devices"]:
+            device.pop("interfaces")
+        for cable in data["cables"]:
+            cable.pop("source_interface_id")
+            cable.pop("target_interface_id")
+        data["cables"].append({"id":"legacy-extra","source_id":b.id,"target_id":c.id})
+        t = Topology.from_dict(data)
         self.assertFalse(NetworkSimulator(t).ping(a.id, c.ip_address).success)
 
     def test_learning_and_link_failure(self):

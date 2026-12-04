@@ -1,3 +1,7 @@
+# PyNetLab 0.5 Beta 1: Diagnostics
+
+PC and router commands: `ping <IP> [-i TTL]`, `tracert <IP> [-h max-hops]`. PC `route print` displays on-link and default routes. Traceroute uses individual TTL-limited simulated echo probes and only identifies hops when the simulated ICMP response returns. Error frames carry simulated ICMP type/code and a quoted-packet summary, not serialized bytes. Router pings select the outgoing interface address. Ten examples are in `examples/`. Same-subnet default-TTL PC ping retains the established LAN engine. Format remains 2.
+
 # PyNetLab 0.5 Alpha 3: Static Routing
 
 Configure routes using the router properties dialog or router console. Syntax: `ip route <CIDR> <next-hop> <interface> [metric]`; remove with `no ip route <CIDR> <next-hop> <interface>`. Connected routes win equal-prefix ties; static ties use metric then deterministic interface/next-hop ordering. Invalid or administratively disabled static routes are inactive. Default routes use 0.0.0.0/0. Project format 2 accepts older files without static_routes. Traceroute, router-originated ping and simulated ICMP error packets remain deferred.

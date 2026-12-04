@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5 Beta 1 (development)
+
+TTL-limited probes, router-originated pings, router interface destinations, ICMP error forwarding, traceroute, workstation route print, inspector error fields and ten example projects.
+
+
 ## 0.5 Alpha 3 (development)
 
 Static and default routes, persistent routing tables, longest prefix matching, metric tie-breaking, route editor, router console and multi-router regression tests.

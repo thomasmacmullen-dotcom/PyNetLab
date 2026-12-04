@@ -23,6 +23,8 @@ class EthernetFrame:
     destination_ip: str = ""
     sequence: int | None = None
     ttl: int = 128
+    icmp_code: int = 0
+    quoted_packet: str | None = None
 
 
 @dataclass(frozen=True)
@@ -168,13 +170,16 @@ class NetworkSimulator(ConnectedRouting):
             queue.extend((node, d, p) for p, d in outgoing)
         return delivered
 
-    def ping(self, source_id: str, destination_ip: str, count: int = 4) -> SimulationResult:
+    def ping(self, source_id: str, destination_ip: str, count: int = 4, ttl: int = 128) -> SimulationResult:
         trace: list[str] = []
         self.events = []
         try:
             source = self.topology.get_device(source_id)
-            if source.device_type != "pc":
-                raise ValueError("Ping must originate from a PC in this version.")
+            if source.device_type not in ("pc", "router"):
+                raise ValueError("Ping requires a PC or router.")
+            target, _ = self.endpoint(destination_ip)
+            if source.device_type == "router" or target is None or target.device_type == "router" or ttl != 128:
+                return self.diagnostic_ping(source,destination_ip,count,ttl,trace,EthernetFrame,SimulationEvent,SimulationResult)
             target = self._find_host(destination_ip)
             if target.id == source.id:
                 raise ValueError("Source and destination are the same PC.")

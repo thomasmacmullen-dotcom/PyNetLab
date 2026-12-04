@@ -1,0 +1,59 @@
+{
+  "format_version": 2,
+  "devices": [
+    {
+      "id": "d1",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -500,
+      "y": -80,
+      "ip_address": "192.168.1.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "d1-p0",
+          "device_id": "d1",
+          "name": "eth0",
+          "mac_address": "02:00:00:00:01:00",
+          "ip_address": "192.168.1.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "static_routes": []
+    },
+    {
+      "id": "d2",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 500,
+      "y": -80,
+      "ip_address": "192.168.1.11",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "d2-p0",
+          "device_id": "d2",
+          "name": "eth0",
+          "mac_address": "02:00:00:00:02:00",
+          "ip_address": "192.168.1.11",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "static_routes": []
+    }
+  ],
+  "cables": [
+    {
+      "id": "c1",
+      "source_id": "d1",
+      "target_id": "d2",
+      "source_interface_id": "d1-p0",
+      "target_interface_id": "d2-p0",
+      "enabled": true
+    }
+  ]
+}

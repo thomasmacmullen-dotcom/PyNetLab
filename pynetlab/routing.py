@@ -73,41 +73,71 @@ class ConnectedRouting:
         reverse[ip] = port.mac_address
         return other, iface
 
-    def _deliver_ip(self, source, target, payload, sequence, trace, Frame, Event):
-        ip, network = self._interface(source)
-        destination = IPv4Address(target.ip_address)
-        port = source.interfaces[0]
-        if destination in network:
-            next_ip = str(destination)
-        else:
-            if not source.default_gateway:
-                raise ValueError(f"{source.name}: no default gateway configured.")
-            gateway = IPv4Address(source.default_gateway)
-            if gateway not in network or gateway == ip:
-                raise ValueError(f"{source.name}: default gateway is not a valid local next hop.")
-            next_ip = str(gateway)
+    def endpoint(self, address):
+        address = str(IPv4Address(address))
+        matches = []
+        for device in self.topology.devices:
+            if device.device_type == "pc" and device.ip_address == address:
+                matches.append((device, device.interfaces[0]))
+            elif device.device_type == "router":
+                matches.extend((device, p) for p in device.interfaces if p.enabled and p.ip_address == address)
+        if len(matches) > 1:
+            raise ValueError(f"Duplicate IPv4 address: {address}.")
+        return matches[0] if matches else (None, None)
+
+    def _egress(self, device, destination):
+        dest = IPv4Address(destination)
+        if device.device_type == "router":
+            route = self.lookup_route(device, dest)
+            if route is None:
+                raise ValueError(f"{device.name}: no route to {dest}.")
+            net, port, hop, metric, kind = route
+            return port, hop or str(dest), route
+        ip, net = self._interface(device)
+        if dest in net:
+            return device.interfaces[0], str(dest), None
+        if not device.default_gateway:
+            raise ValueError(f"{device.name}: no default gateway configured.")
+        gateway = IPv4Address(device.default_gateway)
+        if gateway not in net or gateway == ip:
+            raise ValueError(f"{device.name}: default gateway is not a valid local next hop.")
+        return device.interfaces[0], str(gateway), None
+
+    def _origin_ip(self, device, destination):
+        port, _, _ = self._egress(device, destination)
+        return device.ip_address if device.device_type == "pc" else port.ip_address
+
+    def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None):
+        """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
+        destination = str(IPv4Address(destination))
         device = source
-        ttl = 128
+        port, next_ip, route = self._egress(device, destination)
         while True:
-            next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
-            frame = Frame(port.mac_address, incoming.mac_address, payload, str(ip), str(destination), sequence, ttl)
+            try:
+                next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
+            except ValueError as exc:
+                raise ForwardingError(str(exc), device, port, 3, 1) from exc
+            frame = Frame(port.mac_address, incoming.mac_address, payload, str(source_ip), destination, sequence, ttl, code, quoted)
             delivered = self._send(device, frame, trace, port.id)
             key = next_device.id if next_device.device_type == "pc" else incoming.id
             if key not in delivered:
-                raise ValueError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.")
+                raise ForwardingError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.", device, port, 3, 1)
             if next_device.device_type == "pc":
-                if next_device.id != target.id:
-                    raise ValueError("Next hop is not the destination or a router.")
-                return ttl
+                if next_device.ip_address != destination:
+                    raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
+                return ttl, next_device, incoming
             device = next_device
-            route = self.lookup_route(device, destination)
-            if route is None:
-                raise ValueError(f"{device.name}: no route to {destination}.")
+            local = next((p for p in device.interfaces if p.enabled and p.ip_address == destination), None)
+            if local is not None:
+                return ttl, device, local
             if ttl <= 1:
-                raise ValueError(f"{device.name}: TTL expired.")
-            network, port, hop, metric, kind = route
-            next_ip = hop or str(destination)
-            message = f"{device.name}: longest-prefix match {destination} -> {network} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
+                raise ForwardingError(f"{device.name}: TTL expired.", device, incoming, 11, 0)
+            try:
+                port, next_ip, route = self._egress(device, destination)
+            except ValueError as exc:
+                raise ForwardingError(str(exc), device, incoming, 3, 0) from exc
+            net, _, _, metric, kind = route
+            message = f"{device.name}: longest-prefix match {destination} -> {net} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)
             self.events.append(Event("route", message, target_id=device.id, frame=frame))
             ttl -= 1
@@ -117,24 +147,115 @@ class ConnectedRouting:
             message = f"{device.name}: re-encapsulate IPv4 on {port.name}; resolve {next_ip}."
             trace.append(message)
             self.events.append(Event("encapsulate", message, target_id=device.id))
- 
-    def routed_ping(self, source, target, count, trace, Frame, Event, Result):
+
+    def _icmp_error(self, failure, origin_ip, destination, sequence, trace, Frame, Event):
+        """Send a simulated ICMP error back through the routing engine, not a synthetic successful reply."""
+        if failure.device.device_type != "router":
+            return None
+        payload = "ICMP Time Exceeded" if failure.icmp_type == 11 else "ICMP Destination Unreachable"
+        try:
+            error_ip = self._origin_ip(failure.device, origin_ip)
+            quoted = f"ICMP Echo; {origin_ip} -> {destination}; sequence {sequence}"
+            message = f"{failure.device.name}: generates {payload} (type {failure.icmp_type}, code {failure.code})."
+            trace.append(message)
+            self.events.append(Event("icmp_error", message, target_id=failure.device.id))
+            self._forward_ip(failure.device, error_ip, origin_ip, payload, sequence, 128, trace, Frame, Event, failure.code, quoted)
+            return error_ip
+        except ValueError as exc:
+            trace.append(f"ICMP error could not return: {exc}")
+            return None
+
+    def _probe(self, source, destination, sequence, ttl, trace, Frame, Event):
+        origin_ip = self._origin_ip(source, destination)
+        try:
+            _, target, target_port = self._forward_ip(source, origin_ip, destination, "ICMP Echo Request", sequence, ttl, trace, Frame, Event)
+        except ForwardingError as exc:
+            trace.append(str(exc))
+            responder = self._icmp_error(exc, origin_ip, destination, sequence, trace, Frame, Event)
+            self.events.append(Event("drop", str(exc), target_id=exc.device.id))
+            return False, responder, str(exc), None, exc.icmp_type
+        try:
+            reply_ttl, _, _ = self._forward_ip(target, destination, origin_ip, "ICMP Echo Reply", sequence, 128, trace, Frame, Event)
+            return True, destination, "", reply_ttl, 0
+        except ValueError as exc:
+            trace.append(f"Echo reply failed: {exc}")
+            self.events.append(Event("drop", str(exc), target_id=source.id))
+            return False, None, str(exc), None, None
+
+    def diagnostic_ping(self, source, destination, count, ttl, trace, Frame, Event, Result):
+        destination = str(IPv4Address(destination))
+        if not 1 <= ttl <= 255:
+            raise ValueError("TTL must be from 1 to 255.")
+        target, _ = self.endpoint(destination)
+        if target is not None and target.id == source.id:
+            raise ValueError("Source and destination are the same device.")
         sent = max(1, min(int(count), 10))
         received = 0
-        lines = [f"Pinging {target.ip_address} from {source.ip_address} with 32 bytes of data:"]
+        lines = [f"Pinging {destination} with 32 bytes of data (initial TTL={ttl}):"]
         for sequence in range(1, sent+1):
             try:
-                self._deliver_ip(source, target, "ICMP Echo Request", sequence, trace, Frame, Event)
-                ttl = self._deliver_ip(target, source, "ICMP Echo Reply", sequence, trace, Frame, Event)
-                lines.append(f"Reply from {target.ip_address}: bytes=32 (simulated) TTL={ttl}")
-                received += 1
+                ok, responder, reason, reply_ttl, kind = self._probe(source,destination,sequence,ttl,trace,Frame,Event)
+                if ok:
+                    received += 1
+                    lines.append(f"Reply from {destination}: bytes=32 (simulated) TTL={reply_ttl}")
+                elif responder:
+                    lines.append(f"Reply from {responder}: {'TTL expired' if kind==11 else 'Destination unreachable'} ({reason})")
+                else:
+                    lines.append(f"Request failed: {reason}")
             except ValueError as exc:
                 trace.append(str(exc))
                 lines.append(f"Request failed: {exc}")
-                self.events.append(Event("drop", str(exc), target_id=source.id))
+                self.events.append(Event("drop",str(exc),target_id=source.id))
         lost = sent-received
-        lines += ["", f"Ping statistics for {target.ip_address}:",
-                  f"    Packets: Sent = {sent}, Received = {received}, Lost = {lost} ({lost*100//sent}% loss)"]
+        lines += ["",f"Ping statistics for {destination}:",f"    Packets: Sent = {sent}, Received = {received}, Lost = {lost} ({lost*100//sent}% loss)"]
         trace.append(f"Simulation complete: {received}/{sent} ICMP replies delivered.")
-        self.events.append(Event("complete", trace[-1], target_id=source.id))
-        return Result(received == sent, lines, trace, list(self.events))
+        self.events.append(Event("complete",trace[-1],target_id=source.id))
+        return Result(received==sent,lines,trace,list(self.events))
+
+    def routed_ping(self, source, target, count, trace, Frame, Event, Result):
+        return self.diagnostic_ping(source,target.ip_address,count,128,trace,Frame,Event,Result)
+
+    def trace_route(self, source_id, destination, max_hops=30):
+        from .networking import EthernetFrame, SimulationEvent, SimulationResult
+        self.events = []
+        trace = []
+        try:
+            source = self.topology.get_device(source_id)
+            destination = str(IPv4Address(destination))
+            if source.device_type not in ("pc","router"):
+                raise ValueError("Traceroute requires a PC or router.")
+            if not 1 <= max_hops <= 30:
+                raise ValueError("Maximum hops must be from 1 to 30.")
+            target,_ = self.endpoint(destination)
+            if target is not None and target.id == source.id:
+                raise ValueError("Source and destination are the same device.")
+            lines = [f"Tracing route to {destination} over a maximum of {max_hops} hops:"]
+            success = False
+            for ttl in range(1,max_hops+1):
+                try:
+                    ok, responder, reason, _, kind = self._probe(source,destination,ttl,ttl,trace,EthernetFrame,SimulationEvent)
+                except ValueError as exc:
+                    lines.append(f"{ttl:3}  *  {exc}")
+                    break
+                if responder:
+                    device,_ = self.endpoint(responder)
+                    suffix = " destination unreachable" if kind==3 else ""
+                    lines.append(f"{ttl:3}  {responder:<15} {device.name if device else ''}{suffix}")
+                else:
+                    lines.append(f"{ttl:3}  *  Request timed out ({reason})")
+                if ok:
+                    success = True
+                    break
+                if kind==3:
+                    break
+            lines.append("Trace complete." if success else "Trace ended without reaching destination.")
+            self.events.append(SimulationEvent("complete",lines[-1],target_id=source.id))
+            return SimulationResult(success,lines,trace,list(self.events))
+        except (ValueError,KeyError) as exc:
+            return SimulationResult(False,[f"Traceroute failed: {exc}"],trace,list(self.events))
+
+
+class ForwardingError(ValueError):
+    def __init__(self,message,device,port,icmp_type,code):
+        super().__init__(message)
+        self.device,self.port,self.icmp_type,self.code = device,port,icmp_type,code

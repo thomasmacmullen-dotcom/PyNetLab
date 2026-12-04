@@ -22,10 +22,30 @@ class CommandProcessor:
             device = self.simulator.topology.get_device(device_id)
         except KeyError as exc:
             return [str(exc)], []
+        if verb in ("ping", "tracert", "traceroute"):
+            try:
+                if len(parts) == 2:
+                    value = 128 if verb == "ping" else 30
+                elif len(parts) == 4 and parts[2] == ("-i" if verb == "ping" else "-h"):
+                    value = int(parts[3])
+                else:
+                    raise ValueError("Use ping <IP> [-i TTL] or tracert <IP> [-h max-hops].")
+                result = (self.simulator.ping(device_id,parts[1],ttl=value) if verb=="ping"
+                          else self.simulator.trace_route(device_id,parts[1],value))
+                return result.lines,result.trace
+            except ValueError as exc:
+                return [str(exc)],[]
+        if verb == "route" and parts[1:] == ["print"] and device.device_type == "pc":
+            try:
+                ip, net = self.simulator._interface(device)
+                return [f"{device.name} routing table",f"{net} on-link via {ip}",
+                        f"0.0.0.0/0 via {device.default_gateway}" if device.default_gateway else "No default route."],[]
+            except ValueError as exc:
+                return [str(exc)],[]
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  ping <IPv4 address>", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []
@@ -53,7 +73,7 @@ class CommandProcessor:
         if cmd in (["help"], ["?"]):
             return ["show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
-                    "no ip route <CIDR> <next-hop> <interface>", "reset"]
+                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset"]
         if cmd == ["show", "ip", "route"]:
             return sim.routing_table(device)
         if cmd in (["show", "ip", "interface", "brief"], ["show", "interfaces"]):

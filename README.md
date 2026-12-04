@@ -1,6 +1,10 @@
+# PyNetLab 0.5 Alpha 2: Connected IPv4 Routing
+
+Configure two router interfaces on different subnets and set each PC's default gateway to its local router interface. Ping between PCs, then inspect route, TTL and re-encapsulation events. Static routes, router-originated ping and actual ICMP error packets are deferred. Project format remains 2.
+
 # PyNetLab 0.5 Alpha 1: Interface Architecture
 
-Development milestone: explicit cable endpoints, PC/switch/router interfaces, deterministic MAC addresses, port configuration and format-1 migration. IPv4 forwarding is not implemented yet. Save migrated projects under a new filename if you need to reopen them in v0.4.
+Development milestone: explicit cable endpoints, PC/switch/router interfaces, deterministic MAC addresses, port configuration and format-1 migration. IPv4 forwarding was introduced in Alpha 2. Save migrated projects under a new filename if you need to reopen them in v0.4.
 
 # PyNetLab 0.4 — Network Simulator
 

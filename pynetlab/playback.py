@@ -34,7 +34,7 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop"))
+        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop | Purple: routing | Cyan: TTL"))
         self.timeline = QListWidget()
         self.timeline.currentRowChanged.connect(self.select_event)
         layout.addWidget(self.timeline)
@@ -128,7 +128,7 @@ class PlaybackDock(QDockWidget):
             else:
                 lines += ["EtherType: 0x0800", "IPv4 (simulated)",
                           f"Source IP: {frame.source_ip}", f"Destination IP: {frame.destination_ip}",
-                          "Protocol: 1 (ICMP)", "ICMP",
+                          f"TTL: {frame.ttl}", "Protocol: 1 (ICMP)", "ICMP",
                           f"Type: {8 if frame.payload == 'ICMP Echo Request' else 0}",
                           "Code: 0", f"Sequence: {frame.sequence}"]
         self.details.setPlainText("\n".join(lines))
@@ -156,7 +156,7 @@ class PlaybackDock(QDockWidget):
             point = node.mapToScene(node.boundingRect().center())
         else:
             return
-        color = "#DC2626" if event.kind == "drop" else COLORS.get(event.frame.payload if event.frame else "", "#64748B")
+        color = {"drop": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)

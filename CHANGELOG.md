@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5 Alpha 2 (development)
+
+Connected IPv4 routes, gateway ARP, per-interface router ARP caches, TTL decrement, routed ping and playback events. Static routes and ICMP error packets are deferred.
+
+
 ## 0.5 Alpha 1 (development)
 
 Interface models, explicit cable endpoints, port selection, interface editor, project format 2 and migration. Routing deferred to Alpha 2.

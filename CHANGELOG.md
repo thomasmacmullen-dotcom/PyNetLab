@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5 RC1 (release candidate)
+
+Feature freeze; consolidated documentation and command reference, draft release notes, updated obsolete negative-connectivity assertions, removed unreachable duplicate console handler, and updated version labels. Stable publication pending validation.
+
+
 ## 0.5 Beta 1 (development)
 
 TTL-limited probes, router-originated pings, router interface destinations, ICMP error forwarding, traceroute, workstation route print, inspector error fields and ten example projects.

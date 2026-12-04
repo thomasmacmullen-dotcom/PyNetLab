@@ -62,9 +62,6 @@ class CommandProcessor:
                 return self.simulator.arp_table(device_id), []
             except KeyError as exc:
                 return [str(exc)], []
-        if verb == "ping" and len(parts) == 2:
-            result = self.simulator.ping(device_id, parts[1])
-            return result.lines, result.trace
         return [f"Unknown command or arguments: {command}", "Type 'help' for available commands."], []
 
     def router_command(self, device, parts):

@@ -34,13 +34,16 @@ class NetworkSimulationTests(unittest.TestCase):
     def test_unreachable_host_fails(self):
         result = self.simulator.ping(self.pc1.id, "192.168.1.99", count=1)
         self.assertFalse(result.success)
-        self.assertIn("not found", result.lines[0])
+        self.assertTrue(any("ARP failed" in line for line in result.trace))
+        self.assertTrue(any("100% loss" in line for line in result.lines))
+        self.assertFalse(any(e.frame and e.frame.payload == "ICMP Echo Reply" for e in result.events))
 
-    def test_different_subnet_is_not_routed(self):
+    def test_different_subnet_without_reachable_gateway(self):
         self.topology.update_device(self.pc2.id, ip_address="192.168.2.20")
         result = NetworkSimulator(self.topology).ping(self.pc1.id, "192.168.2.20", count=1)
         self.assertFalse(result.success)
-        self.assertIn("outside", result.lines[0])
+        self.assertTrue(any("ARP failed" in line and "192.168.1.1" in line for line in result.trace))
+        self.assertTrue(any("100% loss" in line for line in result.lines))
 
     def test_command_processor_ipconfig_and_ping(self):
         processor = CommandProcessor(self.simulator)

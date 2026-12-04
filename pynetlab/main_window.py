@@ -112,7 +112,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.5 Beta 1 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.5 RC1 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -222,7 +222,7 @@ class MainWindow(QMainWindow):
         self.console_output.setMinimumHeight(125)
         self.console_output.setMaximumHeight(210)
         self.console_output.setStyleSheet("QTextEdit { background: #101923; color: #D7E5F2; font-family: Consolas, monospace; font-size: 10pt; }")
-        self.console_output.setPlainText("PyNetLab simulated workstation console\nType 'help' for available commands.\n")
+        self.console_output.setPlainText("PyNetLab simulated PC and router console\nType 'help' for available commands.\n")
         layout.addWidget(self.console_output)
         dock.setWidget(panel)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
@@ -249,7 +249,7 @@ class MainWindow(QMainWindow):
             return
         self.console_output.append(f"\n{self.console_device.currentText()}> {command}")
         if not device_id:
-            self.console_output.append("Add a PC to the topology before running workstation commands.")
+            self.console_output.append("Add a PC or router before running commands.")
             self.command_edit.clear()
             return
         self.playback.clear()
@@ -530,7 +530,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.5 Beta 1 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.5 RC1 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -548,7 +548,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.5 Beta 1")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.5 RC1")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -569,7 +569,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.5 Beta 1")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.5 RC1")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

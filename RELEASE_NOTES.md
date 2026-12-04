@@ -1,6 +1,6 @@
 # PyNetLab v0.5: IPv4 Routing and Internetworking
 
-Draft for stable publication after RC1 validation.
+Stable release, December 4, 2026.
 
 Version 0.5 adds explicit network interfaces and cable endpoints, connected/static/default routing, longest-prefix matching, multi-router IPv4 forwarding, router configuration and console commands, TTL-aware ping and traceroute, modeled ICMP errors, packet inspection and ten classroom example networks.
 

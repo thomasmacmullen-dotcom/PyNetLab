@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (2026-12-04)
+
+Stable IPv4 routing and internetworking milestone. Explicit interfaces, static/default routes, longest-prefix matching, multi-router forwarding, router console, TTL-aware diagnostics, ICMP error inspection and ten example projects. RC1 passed both automated workflows.
+
+
 ## 0.5 RC1 (release candidate)
 
 Feature freeze; consolidated documentation and command reference, draft release notes, updated obsolete negative-connectivity assertions, removed unreachable duplicate console handler, and updated version labels. Stable publication pending validation.

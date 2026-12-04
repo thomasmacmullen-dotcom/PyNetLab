@@ -1,4 +1,4 @@
-# PyNetLab 0.5 RC1
+# PyNetLab 0.5
 
 PyNetLab is an educational Python/PySide6 desktop application for constructing, configuring and troubleshooting virtual Ethernet and IPv4 networks. Designed for undergraduate networking courses, it provides an accessible alternative to more complex network simulators. **All traffic is simulated in memory; no real packets are transmitted.**
 
@@ -102,6 +102,6 @@ See [examples/README.md](examples/README.md). Examples 07, 08 and 09 are intenti
 python -m unittest discover -s test -v
 ```
 
-Install requirements before running the full suite. GitHub Actions runs Python 3.11 with Qt offscreen. RC1 is a release candidate, not a stable release; review the current workflow result and perform manual Windows acceptance testing before publishing.
+Install requirements before running the full suite. GitHub Actions runs Python 3.11 with Qt offscreen. See the GitHub Actions workflow for automated test results.
 
 See [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).

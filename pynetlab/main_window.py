@@ -39,6 +39,7 @@ from .router_config import InterfaceDialog, RouteDialog, SubinterfaceDialog
 from .switch_config import VlanDialog
 from .stp_config import StpDialog
 from .stp import show as show_stp
+from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
 class NetworkScene(QGraphicsScene):
@@ -115,10 +116,12 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 4 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Beta 1 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
+        self.command_processor=CommandProcessor(self.simulator)
+        self.last_trace=None
         self.current_file: Path | None = None
         self.node_items: dict[str, DeviceItem] = {}
         self.cable_items: dict[str, CableItem] = {}
@@ -178,6 +181,17 @@ class MainWindow(QMainWindow):
         self.connect_button.setCheckable(True)
         self.connect_button.toggled.connect(self.scene.set_connect_mode)
         toolbar.addWidget(self.connect_button)
+        toolbar.addSeparator()
+        toolbar.addWidget(QLabel('View:'))
+        self.view_mode=QComboBox()
+        self.view_mode.addItems(MODES)
+        self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
+        toolbar.addWidget(self.view_mode)
+        menu=self.menuBar().addMenu('&Teaching')
+        for label,callback in [('Network summary',self._show_summary),('Export last trace',self._export_trace),('Fit topology',self._fit_topology)]:
+            action=QAction(label,self)
+            action.triggered.connect(callback)
+            menu.addAction(action)
 
     def _build_central_widget(self) -> None:
         central = QWidget(self)
@@ -188,7 +202,14 @@ class MainWindow(QMainWindow):
         palette = self._build_palette()
         palette.setFixedWidth(180)
         layout.addWidget(palette)
-        layout.addWidget(self.view, 1)
+        workspace=QWidget()
+        work_layout=QVBoxLayout(workspace)
+        work_layout.setContentsMargins(0,0,0,0)
+        work_layout.addWidget(self.view,1)
+        self.legend=QLabel(LEGENDS['Physical'])
+        self.legend.setWordWrap(True)
+        work_layout.addWidget(self.legend)
+        layout.addWidget(workspace,1)
         inspector = self._build_inspector()
         inspector.setFixedWidth(255)
         layout.addWidget(inspector)
@@ -225,7 +246,7 @@ class MainWindow(QMainWindow):
         self.console_output.setMinimumHeight(125)
         self.console_output.setMaximumHeight(210)
         self.console_output.setStyleSheet("QTextEdit { background: #101923; color: #D7E5F2; font-family: Consolas, monospace; font-size: 10pt; }")
-        self.console_output.setPlainText("PyNetLab simulated PC and router console\nType 'help' for available commands.\n")
+        self.console_output.setPlainText("PyNetLab simulated PC, switch and router console\nType 'help' for available commands.\n")
         layout.addWidget(self.console_output)
         dock.setWidget(panel)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, dock)
@@ -252,11 +273,12 @@ class MainWindow(QMainWindow):
             return
         self.console_output.append(f"\n{self.console_device.currentText()}> {command}")
         if not device_id:
-            self.console_output.append("Add a PC or router before running commands.")
+            self.console_output.append("Add a device before running commands.")
             self.command_edit.clear()
             return
         self.playback.clear()
-        output, trace = CommandProcessor(self.simulator).execute(device_id, command)
+        output, trace = self.command_processor.execute(device_id, command)
+        self.last_trace=export_trace(f'{self.console_device.currentText()}> {command}',output,trace,self.simulator.events)
         self._refresh_stp_styles()
         if self.simulator.events and self.visual_checkbox.isChecked():
             self.playback.show()
@@ -370,6 +392,7 @@ class MainWindow(QMainWindow):
         device = self.topology.add_device(device_type, center.x() - 71 + offset, center.y() - 38 + offset)
         self._add_device_item(device)
         self._refresh_console_devices()
+        self._refresh_stp_styles()
         self.scene.clearSelection()
         self.node_items[device.id].setSelected(True)
         self.statusBar().showMessage(f"Added {device.name}. Drag it to position it on the workspace.", 4000)
@@ -405,6 +428,7 @@ class MainWindow(QMainWindow):
             self.playback.clear()
             self.simulator.reset()
             selected[0].refresh()
+            self._refresh_stp_styles()
             self._selection_changed()
 
     def _configure_stp(self):
@@ -422,7 +446,17 @@ class MainWindow(QMainWindow):
         if len(selected)==1 and selected[0].device.device_type=="switch":
             self.console_output.append("\n".join(show_stp(self.topology,selected[0].device,self.simulator.spanning_tree(),detail=True)))
 
-    def _refresh_stp_styles(self):
+    def _refresh_stp_styles(self,*args):
+        if not hasattr(self,'legend'): return
+        mode=self.view_mode.currentText()
+        self.legend.setText(LEGENDS[mode])
+        tree=self.simulator.spanning_tree()
+        for device in self.topology.devices:
+            item=self.node_items.get(device.id)
+            if item is not None:
+                item.overlay_label,tip=node_description(self.topology,device,tree,mode)
+                item.setToolTip(tip)
+                item.update()
         for cable in self.topology.cables:
             if cable.id in self.cable_items:
                 self._style_cable(cable)
@@ -434,6 +468,7 @@ class MainWindow(QMainWindow):
         if VlanDialog(selected[0].device,self).exec():
             self.playback.clear()
             self.simulator.reset()
+            self._refresh_stp_styles()
 
     def _configure_routes(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -453,8 +488,7 @@ class MainWindow(QMainWindow):
             self.playback.clear()
             self.simulator.reset()
             selected[0].refresh()
-            for cable in self.topology.cables:
-                self._style_cable(cable)
+            self._refresh_stp_styles()
             self._selection_changed()
 
     def _create_connection(self, source_id: str, target_id: str, choose_ports: bool = False) -> None:
@@ -504,14 +538,45 @@ class MainWindow(QMainWindow):
 
     def _style_cable(self, cable) -> None:
         item = self.cable_items[cable.id]
-        active = self.topology.cable_active(cable)
-        tree=self.simulator.spanning_tree()
-        blocked=cable.id in tree.blocked
-        color="#C0392B" if not active else "#D97706" if blocked else "#60758A"
-        item.setPen(QPen(QColor(color),3.0,Qt.PenStyle.SolidLine if active and not blocked else Qt.PenStyle.DashLine))
-        a = self.topology.get_device(cable.source_id)
-        b = self.topology.get_device(cable.target_id)
-        item.setToolTip(f"{a.name}:{a.interface(cable.source_interface_id).name} <-> {b.name}:{b.interface(cable.target_interface_id).name}" + (" | STP blocked" if blocked else ""))
+        color,dash,label,tip=cable_description(self.topology,cable,self.simulator.spanning_tree(),self.view_mode.currentText())
+        item.setPen(QPen(QColor(color),3.0,Qt.PenStyle.DashLine if dash else Qt.PenStyle.SolidLine))
+        item.setToolTip(tip)
+        item.set_overlay(label)
+
+    def _fit_topology(self):
+        if self.node_items:
+            self.view.fitInView(self.scene.itemsBoundingRect().adjusted(-35,-35,35,35),Qt.AspectRatioMode.KeepAspectRatio)
+
+    def _write_text(self,title,filename,content):
+        selected,_=QFileDialog.getSaveFileName(self,title,filename,"Text files (*.txt)")
+        if selected:
+            try:
+                Path(selected).write_text(content,encoding="utf-8")
+                self.statusBar().showMessage(f"Saved {selected}",4000)
+            except OSError as exc:
+                QMessageBox.warning(self,"Export failed",str(exc))
+
+    def _export_trace(self):
+        if self.last_trace is None:
+            self.statusBar().showMessage("Run a simulated command before exporting.",4000)
+            return
+        self._write_text("Export last simulation trace","pynetlab_trace.txt",self.last_trace)
+
+    def _show_summary(self):
+        from PySide6.QtWidgets import QDialog,QPlainTextEdit
+        content=network_summary(self.topology,self.simulator)
+        dialog=QDialog(self)
+        dialog.setWindowTitle("Network configuration summary")
+        dialog.resize(760,580)
+        layout=QVBoxLayout(dialog)
+        preview=QPlainTextEdit()
+        preview.setReadOnly(True)
+        preview.setPlainText(content)
+        layout.addWidget(preview)
+        button=QPushButton("Export summary")
+        button.clicked.connect(lambda:self._write_text("Export network summary","pynetlab_network.txt",content))
+        layout.addWidget(button)
+        dialog.exec()
 
     def _show_mac_table(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -559,6 +624,7 @@ class MainWindow(QMainWindow):
             if previous != (item.device.ip_address, item.device.subnet_mask, item.device.default_gateway):
                 self.simulator.reset()
             self._refresh_console_devices()
+            self._refresh_stp_styles()
             self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
             self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
         except ValueError as exc:
@@ -579,6 +645,7 @@ class MainWindow(QMainWindow):
             self.scene.addItem(item)
             self.cable_items[cable.id] = item
             self._style_cable(cable)
+        self._refresh_stp_styles()
         self._selection_changed()
 
     def _new_project(self) -> None:
@@ -594,11 +661,13 @@ class MainWindow(QMainWindow):
                 return
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
+        self.command_processor=CommandProcessor(self.simulator)
+        self.last_trace=None
         self.current_file = None
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 4 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Beta 1 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -616,7 +685,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Alpha 4")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Beta 1")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -634,10 +703,12 @@ class MainWindow(QMainWindow):
             loaded = load_topology(selected_path)
             self.topology = loaded
             self.simulator = NetworkSimulator(self.topology)
+            self.command_processor=CommandProcessor(self.simulator)
+            self.last_trace=None
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Alpha 4")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Beta 1")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

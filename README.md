@@ -1,3 +1,7 @@
+# PyNetLab 0.6 Beta 1
+
+Choose Physical, VLAN, STP or IP in the View selector. Teaching menu provides Fit topology, Network summary and Export last trace. Playback filters only change the displayed event sequence. Project format remains 6. No new protocols.
+
 # PyNetLab 0.6 Alpha 4: Common spanning tree
 
 STP is enabled by default. Point-to-point switch links form a converged common tree across all VLANs. Root election uses priority then bridge MAC; root path cost uses local ingress port costs (default 19); designated and alternate roles are deterministic. Blocked links are amber dashed, failed links red dashed. Configure spanning tree or use `spanning-tree priority 4096`, `spanning-tree port24 cost 19`, `spanning-tree enable|disable`, `show spanning-tree [root|detail]`. Mixed STP-enabled/disabled components are conservatively unmanaged; cyclic unmanaged components reject traffic. Topology changes invalidate MAC tables. BPDU summaries are modeled, not actual timed exchanges. No RSTP, PVST, timers, parallel links or shared LAN segments. Format 6 migrates formats 1–5 with STP enabled. Four new labs demonstrate redundancy, root election, failover and routed campus VLANs.

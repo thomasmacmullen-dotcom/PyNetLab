@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 Beta 1 (development)
+
+Educational topology views, labels, legend, teaching menu, text exports, playback filters, persistent router console context and preserved convergence summaries.
+
+
 ## 0.6 Alpha 4 (development)
 
 Common spanning tree, bridge priorities and port costs, deterministic root/designated/alternate roles, instantaneous reconvergence, MAC invalidation, blocked-link styling, BPDU summaries, GUI and console, format 6, four examples and nine tests.

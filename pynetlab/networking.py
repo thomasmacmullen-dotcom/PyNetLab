@@ -63,6 +63,8 @@ class NetworkSimulator(ConnectedRouting):
         self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
         self._stp_signature = None
         self._stp_tree = None
+        self._stp_pending=False
+        self._stp_reconverged=False
 
     @staticmethod
     def mac_for(device: Device) -> str:
@@ -106,8 +108,11 @@ class NetworkSimulator(ConnectedRouting):
             self.mac_tables.clear()
             self.vlan_mac_tables.clear()
             # Preserve ARP across reconvergence; Ethernet addresses have not changed.
-            if trace is not None:
-                message="STP: common spanning tree "+("reconverged" if previous else "calculated")+"; MAC tables cleared."
+            self._stp_pending=True
+            self._stp_reconverged=previous is not None
+        if trace is not None and self._stp_pending:
+                self._stp_pending=False
+                message="STP: common spanning tree "+("reconverged" if self._stp_reconverged else "calculated")+"; MAC tables cleared."
                 trace.append(message)
                 self.events.append(SimulationEvent("stp",message))
                 for sid,rid in sorted(self._stp_tree.roots.items()):

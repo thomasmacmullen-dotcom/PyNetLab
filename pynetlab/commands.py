@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
-from .vlans import vlan_lines, port_lines, change_vlan, delete_vlan, assign_port
+from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
+                    trunk_lines, set_mode, set_trunk, parse_allowed)
 
 
 class CommandProcessor:
@@ -108,15 +109,19 @@ class CommandProcessor:
         if cmd in (["help"],["?"]):
             return ["show vlan brief","show mac address-table","show interfaces switchport",
                     "show running-config","vlan <id> <name>","no vlan <id>",
-                    "switchport <port> access vlan <id>","reset"]
+                    "switchport <port> access vlan <id>","switchport <port> mode access|trunk",
+                    "switchport <port> trunk allowed vlan <list|all>","switchport <port> trunk native vlan <id>",
+                    "show interfaces trunk","reset"]
         if cmd == ["show","vlan","brief"]:
             return vlan_lines(device)
         if cmd == ["show","mac","address-table"]:
             return sim.mac_table(device.id)
         if cmd == ["show","interfaces","switchport"]:
             return port_lines(device)
+        if cmd == ["show","interfaces","trunk"]:
+            return trunk_lines(device,sim.topology)
         if cmd == ["show","running-config"]:
-            return [device.name,*vlan_lines(device),*port_lines(device)]
+            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology)]
         try:
             if cmd[0]=="vlan" and len(parts)>=3:
                 change_vlan(device,int(parts[1])," ".join(parts[2:]))
@@ -124,6 +129,12 @@ class CommandProcessor:
                 delete_vlan(device,int(parts[2]))
             elif cmd[0]=="switchport" and len(parts)==5 and cmd[2:4]==["access","vlan"]:
                 assign_port(device,cmd[1],int(parts[4]))
+            elif cmd[0]=="switchport" and len(parts)==4 and cmd[2]=="mode":
+                set_mode(device,cmd[1],cmd[3])
+            elif cmd[0]=="switchport" and len(parts)==6 and cmd[2:5]==["trunk","allowed","vlan"]:
+                set_trunk(device,cmd[1],allowed=parse_allowed(parts[5]))
+            elif cmd[0]=="switchport" and len(parts)==6 and cmd[2:5]==["trunk","native","vlan"]:
+                set_trunk(device,cmd[1],native=int(parts[5]))
             else:
                 return ["Unknown switch command. Type help."]
             sim.reset()

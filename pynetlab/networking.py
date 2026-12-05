@@ -5,10 +5,10 @@ This module intentionally has no Qt dependencies and never sends real packets.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
-from .vlans import access_vlan
+from .vlans import ingress_vlan, eligible, egress_tag
 
 from .models import Device, Topology
 
@@ -26,6 +26,7 @@ class EthernetFrame:
     ttl: int = 128
     icmp_code: int = 0
     quoted_packet: str | None = None
+    vlan_tag: int | None = None
 
 
 @dataclass(frozen=True)
@@ -123,7 +124,7 @@ class NetworkSimulator(ConnectedRouting):
         source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
                         if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
         # Alpha 1 rejects physical switch cycles, even if VLAN configuration would break them.
-        # Access links are untagged; a receiving switch classifies on its own port.
+        # Each queued frame has its own wire tag; switches classify and retag per egress.
         # Check the reachable switch domain for loops before delivering any frame.
         seen = set()
         def visit(node, incoming):
@@ -137,18 +138,23 @@ class NetworkSimulator(ConnectedRouting):
             if self.topology.get_device(neighbor).device_type == "switch":
                 if neighbor not in seen:
                     visit(neighbor, port)
-        queue = deque((source.id, neighbor, port) for port, neighbor in source_ports)
+        queue = deque((source.id, neighbor, port, frame) for port, neighbor in source_ports)
         if not queue:
             self.events.append(SimulationEvent("drop", "No active outgoing link.", source.id, source.id, frame=frame))
         delivered = set()
         processed = set()
         while queue:
-            sender, node, incoming = queue.popleft()
+            sender, node, incoming, frame = queue.popleft()
             if (node, incoming) in processed:
                 continue
             processed.add((node, incoming))
             device = self.topology.get_device(node)
             self.events.append(SimulationEvent("transmit", f"{self.topology.get_device(sender).name} -> {device.name}: {frame.payload}", sender, node, incoming, frame))
+            if device.device_type != "switch" and frame.vlan_tag is not None:
+                message = f"{device.name}: tagged frame rejected; endpoint has no 802.1Q subinterface."
+                trace.append(message)
+                self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
+                continue
             if device.device_type == "pc":
                 if frame.destination_mac in (BROADCAST, self.mac_for(device)):
                     delivered.add(node)
@@ -166,17 +172,28 @@ class NetworkSimulator(ConnectedRouting):
                 else:
                     self.events.append(SimulationEvent("filter", f"{device.name}:{interface.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
-            vid = access_vlan(device, endpoints[(node, incoming)])
-            if vid not in device.vlans:
-                self.events.append(SimulationEvent("drop", f"{device.name}: undefined VLAN {vid}.", sender,node,incoming,frame,vid))
+            iid = endpoints[(node, incoming)]
+            try:
+                vid = ingress_vlan(device,iid,frame.vlan_tag)
+            except ValueError as exc:
+                message=f"{device.name}:{device.interface(iid).name}: {exc}"
+                trace.append(message)
+                self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                 continue
+            if frame.vlan_tag is None and iid in device.trunks:
+                peer=self.topology.get_device(sender)
+                peer_cfg=peer.trunks.get(endpoints[(sender,incoming)])
+                if peer_cfg is not None and peer_cfg["native"]!=vid:
+                    message=f"{device.name}: native VLAN mismatch; untagged frame classified as VLAN {vid}, peer native {peer_cfg['native']}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("warning",message,sender,node,incoming,frame,vid))
             table = self.vlan_mac_tables.setdefault(node, {}).setdefault(vid, {})
             # Preserve the original public VLAN 1 view for existing clients.
             if vid == 1:
                 self.mac_tables[node] = table
             table[frame.source_mac] = incoming
             trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
-            active = {p:d for p,d in ports[node] if access_vlan(device,endpoints[(node,p)]) == vid}
+            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid)}
             destination = table.get(frame.destination_mac)
             if frame.destination_mac == BROADCAST or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")
@@ -189,7 +206,14 @@ class NetworkSimulator(ConnectedRouting):
                 outgoing = [(destination, active[destination])]
             trace[-1] += f" [VLAN {vid}]"
             self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame, vid))
-            queue.extend((node, d, p) for p, d in outgoing)
+            for p,d in outgoing:
+                tag=egress_tag(device,endpoints[(node,p)],vid)
+                outgoing_frame=replace(frame,vlan_tag=tag)
+                if tag!=frame.vlan_tag:
+                    message=f"{device.name}: {'insert VLAN '+str(tag)+' tag' if tag is not None else 'remove VLAN tag'} on {device.interface(endpoints[(node,p)]).name}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("tag",message,node,node,p,outgoing_frame,vid))
+                queue.append((node,d,p,outgoing_frame))
         return delivered
 
     def ping(self, source_id: str, destination_ip: str, count: int = 4, ttl: int = 128) -> SimulationResult:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 Alpha 2 (development)
+
+Modeled 802.1Q tags, access/trunk ingress and egress, native VLANs, allowed lists, mismatch warnings, staged trunk editor and commands, format 4 migration, inspector fields and three labs. Fix boolean VLAN ID validation before dictionary insertion.
+
+
 ## 0.6 Alpha 1 (development)
 
 Access VLANs, per-VLAN MAC tables and flooding, switch configuration editor and console, switch-local VLAN playback inspection, format 3 migration and classroom examples.

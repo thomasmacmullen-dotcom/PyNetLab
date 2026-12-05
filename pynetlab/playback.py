@@ -118,11 +118,15 @@ class PlaybackDock(QDockWidget):
         self.timeline.scrollToItem(self.timeline.currentItem())
         lines = [event.kind.upper(), event.message]
         if event.vlan is not None:
-            lines += [f"Switch-local VLAN: {event.vlan} (untagged access frame)"]
+            lines += [f"Switch-local VLAN: {event.vlan}"]
         frame = event.frame
         if frame:
             lines += ["", "Ethernet", f"Source MAC: {frame.source_mac}",
                       f"Destination MAC: {frame.destination_mac}"]
+            if frame.vlan_tag is not None:
+                lines += ["802.1Q tag (modeled)", "TPID: 0x8100", "PCP: 0", "DEI: 0", f"VID: {frame.vlan_tag}"]
+            else:
+                lines.append("Wire frame: untagged")
             if frame.payload.startswith("ARP"):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",

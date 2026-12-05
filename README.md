@@ -1,3 +1,14 @@
+# PyNetLab 0.6 Alpha 2: 802.1Q trunks
+
+Switch trunk ports transport multiple VLANs on one link. Non-native VLANs are tagged; native VLAN frames are untagged and classified by the receiving port. Tagged ingress on access ports and ordinary PC/router endpoints is rejected. Defined VLANs must also be allowed on trunks. Allowed lists accept comma-separated IDs, ranges and `all` (all locally defined VLANs). Native VLAN mismatches are reported and can bridge different VLAN numbers. Trunks are manually configured; no DTP, router subinterfaces or STP. Format 4 preserves trunk settings; formats 1–3 migrate. Use Configure VLANs, Apply selected port settings, then OK, or the switch console:
+
+```
+switchport port24 mode trunk
+switchport port24 trunk allowed vlan 10,20
+switchport port24 trunk native vlan 1
+show interfaces trunk
+```
+
 # PyNetLab 0.6 Alpha 1: Access VLANs
 
 Development build: create VLANs and assign switch ports using Configure VLANs or the switch console. Each switch learns MAC addresses per VLAN; flooding is confined to ingress VLAN. Switch-to-switch access links carry untagged frames, classified locally at both endpoints (mismatched access VLANs can bridge different VLAN numbers). No trunks, 802.1Q tags or STP yet. Physical switch cycles remain rejected. Format 3 persists VLAN configuration; v1/v2 migrate to default VLAN 1. Keep backups for v0.5. Save new projects separately.

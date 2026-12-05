@@ -10,7 +10,7 @@ from typing import Any
 
 
 SUPPORTED_DEVICE_TYPES = {"pc", "switch", "router"}
-FORMAT_VERSION = 3
+FORMAT_VERSION = 4
 
 
 @dataclass
@@ -74,6 +74,7 @@ class Device:
     static_routes: list[StaticRoute] = field(default_factory=list)
     vlans: dict[int, str] = field(default_factory=lambda: {1: "Default"})
     access_vlans: dict[str, int] = field(default_factory=dict)
+    trunks: dict[str, dict] = field(default_factory=dict)
 
     def __post_init__(self):
         if not self.interfaces:
@@ -256,7 +257,7 @@ class Topology:
         if not isinstance(data, dict):
             raise ValueError("The project file must contain a JSON object")
         version = data.get("format_version")
-        if version not in (1, 2, FORMAT_VERSION):
+        if version not in (1, 2, 3, FORMAT_VERSION):
             raise ValueError(f"Unsupported project format version: {version!r}")
         raw_devices = data.get("devices", [])
         raw_cables = data.get("cables", [])
@@ -287,7 +288,7 @@ class Topology:
                 raise ValueError(f"Unsupported device type in project: {device.device_type}")
             if not device.id or device.id in seen_ids:
                 raise ValueError("Device IDs must be non-empty and unique")
-            if version in (2, 3):
+            if version in (2, 3, 4):
                 raw_interfaces = raw.get("interfaces")
                 if not isinstance(raw_interfaces, list) or not raw_interfaces:
                     raise ValueError("Device interfaces must be a nonempty list")
@@ -319,7 +320,7 @@ class Topology:
                     device.static_routes.append(route)
                 except (TypeError, ValueError, KeyError) as exc:
                     raise ValueError(f"Invalid static route: {exc}") from exc
-            if version == 3:
+            if version in (3, 4):
                 from .vlans import validate_config
                 raw_vlans = raw.get("vlans", {"1": "Default"})
                 raw_ports = raw.get("access_vlans", {})
@@ -330,7 +331,8 @@ class Topology:
                     if len(device.vlans) != len(raw_vlans):
                         raise ValueError("Duplicate VLAN ID")
                     device.access_vlans = dict(raw_ports)
-                    validate_config(device, device.vlans, device.access_vlans)
+                    device.trunks = raw.get("trunks", {}) if version == 4 else {}
+                    validate_config(device, device.vlans, device.access_vlans, device.trunks)
                 except (TypeError, ValueError) as exc:
                     raise ValueError(f"Invalid VLAN configuration: {exc}") from exc
             seen_ids.add(device.id)
@@ -368,7 +370,7 @@ class Topology:
                 raise ValueError("Duplicate cable connection in project")
             seen_cable_ids.add(cable.id)
             seen_pairs.add(pair)
-            if version in (2, 3) and (not cable.source_interface_id or not cable.target_interface_id):
+            if version in (2, 3, 4) and (not cable.source_interface_id or not cable.target_interface_id):
                 raise ValueError("Missing cable interface endpoint")
             cable.source_interface_id = topology._allocate(cable.source_id, cable.source_interface_id, legacy=version == 1)
             cable.target_interface_id = topology._allocate(cable.target_id, cable.target_interface_id, legacy=version == 1)

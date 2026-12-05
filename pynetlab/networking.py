@@ -5,9 +5,12 @@ This module intentionally has no Qt dependencies and never sends real packets.
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
+from .vlans import ingress_vlan, eligible, egress_tag
+from .subinterfaces import interface_up, wire_tag, router_ingress
+from .stp import calculate, signature
 
 from .models import Device, Topology
 
@@ -25,6 +28,7 @@ class EthernetFrame:
     ttl: int = 128
     icmp_code: int = 0
     quoted_packet: str | None = None
+    vlan_tag: int | None = None
 
 
 @dataclass(frozen=True)
@@ -35,6 +39,7 @@ class SimulationEvent:
     target_id: str = ""
     cable_id: str = ""
     frame: EthernetFrame | None = None
+    vlan: int | None = None
 
 
 
@@ -55,6 +60,11 @@ class NetworkSimulator(ConnectedRouting):
         self.arp_cache: dict[str, dict[str, str]] = {}
         self.mac_tables: dict[str, dict[str, str]] = {}
         self.router_arp: dict[str, dict[str, str]] = {}
+        self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
+        self._stp_signature = None
+        self._stp_tree = None
+        self._stp_pending=False
+        self._stp_reconverged=False
 
     @staticmethod
     def mac_for(device: Device) -> str:
@@ -87,54 +97,95 @@ class NetworkSimulator(ConnectedRouting):
         self.arp_cache.clear()
         self.mac_tables.clear()
         self.router_arp.clear()
+        self.vlan_mac_tables.clear()
+
+    def spanning_tree(self, trace=None):
+        key=signature(self.topology)
+        if key!=self._stp_signature:
+            previous=self._stp_tree
+            self._stp_tree=calculate(self.topology)
+            self._stp_signature=key
+            self.mac_tables.clear()
+            self.vlan_mac_tables.clear()
+            # Preserve ARP across reconvergence; Ethernet addresses have not changed.
+            self._stp_pending=True
+            self._stp_reconverged=previous is not None
+        if trace is not None and self._stp_pending:
+            self._stp_pending=False
+            message="STP: common spanning tree "+("reconverged" if self._stp_reconverged else "calculated")+"; MAC tables cleared."
+            trace.append(message)
+            self.events.append(SimulationEvent("stp",message))
+            for sid,rid in sorted(self._stp_tree.roots.items()):
+                sw=self.topology.get_device(sid)
+                root=self.topology.get_device(rid)
+                message=f"BPDU model: {sw.name}, root {root.name}, path cost {self._stp_tree.distances[sid]}."
+                trace.append(message)
+                self.events.append(SimulationEvent("stp",message,target_id=sid))
+            for cid in sorted(self._stp_tree.blocked):
+                cable=next(c for c in self.topology.cables if c.id==cid)
+                message="STP: redundant link blocked at alternate port."
+                trace.append(message)
+                self.events.append(SimulationEvent("stp_block",message,cable.source_id,cable.target_id,cid))
+        return self._stp_tree
 
     def mac_table(self, device_id: str) -> list[str]:
+        self.spanning_tree()
         device = self.topology.get_device(device_id)
         if device.device_type != "switch":
             raise ValueError("Select a switch.")
-        table = self.mac_tables.get(device_id, {})
-        return [f"{device.name} MAC table", "MAC address          Port (cable ID)",
-                *[f"{mac:<21}{port}" for mac, port in sorted(table.items())]]
+        tables = self.vlan_mac_tables.get(device_id, {})
+        cable_ports = {}
+        for cable in self.topology.cables:
+            if cable.source_id == device_id:
+                cable_ports[cable.id] = device.interface(cable.source_interface_id).name
+            elif cable.target_id == device_id:
+                cable_ports[cable.id] = device.interface(cable.target_interface_id).name
+        return [f"{device.name} MAC table", "VLAN  MAC address          Port",
+                *[f"{vid:<5} {mac:<21}{cable_ports.get(cid,cid)}"
+                  for vid, table in sorted(tables.items())
+                  for mac,cid in sorted(table.items())]]
 
     def _send(self, source: Device, frame: EthernetFrame, trace: list[str], outgoing_interface: str = "") -> set[str]:
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
-        Reject cyclic switch domains until STP is implemented.
+        Apply the converged common spanning tree before forwarding.
         """
+        tree=self.spanning_tree(trace)
         ports = {d.id: [] for d in self.topology.devices}
         endpoints = {}
         for cable in self.topology.cables:
-            if self.topology.cable_active(cable):
+            if self.topology.cable_active(cable) and cable.id not in tree.blocked:
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
                 endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
                 endpoints[(cable.target_id, cable.id)] = cable.target_interface_id
+        if source.device_type=="router" and outgoing_interface:
+            logical=source.interface(outgoing_interface)
+            if not interface_up(source,logical):
+                return set()
+            if logical.parent_id:
+                frame=replace(frame,vlan_tag=wire_tag(logical))
+                outgoing_interface=logical.parent_id
         source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
                         if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
-        # Check the reachable switch domain for loops before delivering any frame.
-        seen = set()
-        def visit(node, incoming):
-            if node in seen:
-                raise ValueError("Switch loop detected; STP is not implemented.")
-            seen.add(node)
-            for port, neighbor in ports[node]:
-                if port != incoming and self.topology.get_device(neighbor).device_type == "switch":
-                    visit(neighbor, port)
-        for port, neighbor in source_ports:
-            if self.topology.get_device(neighbor).device_type == "switch":
-                if neighbor not in seen:
-                    visit(neighbor, port)
-        queue = deque((source.id, neighbor, port) for port, neighbor in source_ports)
+        if any(neighbor in tree.unsafe for _,neighbor in source_ports):
+            raise ValueError("Switch loop detected in unmanaged STP component.")
+        queue = deque((source.id, neighbor, port, frame) for port, neighbor in source_ports)
         if not queue:
             self.events.append(SimulationEvent("drop", "No active outgoing link.", source.id, source.id, frame=frame))
         delivered = set()
         processed = set()
         while queue:
-            sender, node, incoming = queue.popleft()
+            sender, node, incoming, frame = queue.popleft()
             if (node, incoming) in processed:
                 continue
             processed.add((node, incoming))
             device = self.topology.get_device(node)
             self.events.append(SimulationEvent("transmit", f"{self.topology.get_device(sender).name} -> {device.name}: {frame.payload}", sender, node, incoming, frame))
+            if device.device_type == "pc" and frame.vlan_tag is not None:
+                message = f"{device.name}: tagged frame rejected; endpoint has no 802.1Q subinterface."
+                trace.append(message)
+                self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
+                continue
             if device.device_type == "pc":
                 if frame.destination_mac in (BROADCAST, self.mac_for(device)):
                     delivered.add(node)
@@ -144,7 +195,12 @@ class NetworkSimulator(ConnectedRouting):
                     self.events.append(SimulationEvent("filter", f"{device.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
             if device.device_type != "switch":
-                interface = device.interface(endpoints[(node, incoming)])
+                interface = router_ingress(device,endpoints[(node,incoming)],frame.vlan_tag)
+                if interface is None:
+                    message=f"{device.name}: no enabled router interface for VLAN tag {frame.vlan_tag}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
+                    continue
                 if frame.destination_mac in (BROADCAST, interface.mac_address):
                     delivered.add(interface.id)
                     trace.append(f"{device.name}:{interface.name} receives {frame.payload}.")
@@ -152,22 +208,48 @@ class NetworkSimulator(ConnectedRouting):
                 else:
                     self.events.append(SimulationEvent("filter", f"{device.name}:{interface.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
-            table = self.mac_tables.setdefault(node, {})
+            iid = endpoints[(node, incoming)]
+            try:
+                vid = ingress_vlan(device,iid,frame.vlan_tag)
+            except ValueError as exc:
+                message=f"{device.name}:{device.interface(iid).name}: {exc}"
+                trace.append(message)
+                self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
+                continue
+            if frame.vlan_tag is None and iid in device.trunks:
+                peer=self.topology.get_device(sender)
+                peer_cfg=peer.trunks.get(endpoints[(sender,incoming)])
+                if peer_cfg is not None and peer_cfg["native"]!=vid:
+                    message=f"{device.name}: native VLAN mismatch; untagged frame classified as VLAN {vid}, peer native {peer_cfg['native']}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("warning",message,sender,node,incoming,frame,vid))
+            table = self.vlan_mac_tables.setdefault(node, {}).setdefault(vid, {})
+            # Preserve the original public VLAN 1 view for existing clients.
+            if vid == 1:
+                self.mac_tables[node] = table
             table[frame.source_mac] = incoming
-            trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]}.")
-            active = dict(ports[node])
+            trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
+            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid)}
             destination = table.get(frame.destination_mac)
             if frame.destination_mac == BROADCAST or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")
-                outgoing = [(p, d) for p, d in ports[node] if p != incoming]
+                outgoing = [(p, d) for p, d in active.items() if p != incoming]
             elif destination == incoming:
                 trace.append(f"{device.name}: filters frame on incoming port.")
                 outgoing = []
             else:
                 trace.append(f"{device.name}: forwards unicast frame on port {destination[:8]}.")
                 outgoing = [(destination, active[destination])]
-            self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame))
-            queue.extend((node, d, p) for p, d in outgoing)
+            trace[-1] += f" [VLAN {vid}]"
+            self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame, vid))
+            for p,d in outgoing:
+                tag=egress_tag(device,endpoints[(node,p)],vid)
+                outgoing_frame=replace(frame,vlan_tag=tag)
+                if tag!=frame.vlan_tag:
+                    message=f"{device.name}: {'insert VLAN '+str(tag)+' tag' if tag is not None else 'remove VLAN tag'} on {device.interface(endpoints[(node,p)]).name}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("tag",message,node,node,p,outgoing_frame,vid))
+                queue.append((node,d,p,outgoing_frame))
         return delivered
 
     def ping(self, source_id: str, destination_ip: str, count: int = 4, ttl: int = 128) -> SimulationResult:

@@ -10,7 +10,7 @@ from typing import Any
 
 
 SUPPORTED_DEVICE_TYPES = {"pc", "switch", "router"}
-FORMAT_VERSION = 2
+FORMAT_VERSION = 6
 
 
 @dataclass
@@ -22,6 +22,9 @@ class NetworkInterface:
     ip_address: str = ""
     subnet_mask: str = "255.255.255.0"
     enabled: bool = True
+    parent_id: str = ""
+    vlan_id: int | None = None
+    native: bool = False
 
 
 def make_interface(device_id: str, name: str, ip: str = "", mask: str = "255.255.255.0") -> NetworkInterface:
@@ -72,6 +75,12 @@ class Device:
     default_gateway: str = ""
     interfaces: list[NetworkInterface] = field(default_factory=list)
     static_routes: list[StaticRoute] = field(default_factory=list)
+    vlans: dict[int, str] = field(default_factory=lambda: {1: "Default"})
+    access_vlans: dict[str, int] = field(default_factory=dict)
+    trunks: dict[str, dict] = field(default_factory=dict)
+    stp_enabled: bool = True
+    bridge_priority: int = 32768
+    stp_costs: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self):
         if not self.interfaces:
@@ -147,6 +156,8 @@ class Topology:
         if unknown:
             raise ValueError(f"Unsupported device properties: {', '.join(sorted(unknown))}")
         device = self.get_device(device_id)
+        if device.device_type=="router" and changes.get("ip_address","").strip() and any(p.parent_id==device.interfaces[0].id for p in device.interfaces):
+            raise ValueError("The physical trunk parent must remain unnumbered.")
         for key, value in changes.items():
             cleaned = str(value).strip()
             if key == "name" and not cleaned:
@@ -167,7 +178,14 @@ class Topology:
         IPv4Network(f"0.0.0.0/{mask}")
         if not isinstance(enabled, bool):
             raise ValueError("Interface enabled must be boolean.")
+        from .subinterfaces import validate_subinterfaces
+        previous = (interface.ip_address,interface.subnet_mask,interface.enabled)
         interface.ip_address, interface.subnet_mask, interface.enabled = ip, mask, enabled
+        try:
+            validate_subinterfaces(device)
+        except ValueError:
+            interface.ip_address,interface.subnet_mask,interface.enabled = previous
+            raise
         if interface is device.interfaces[0] and device.device_type != "switch":
             device.ip_address, device.subnet_mask = ip, mask
 
@@ -191,7 +209,7 @@ class Topology:
 
     def available_interfaces(self, device_id: str) -> list[NetworkInterface]:
         used = {c.source_interface_id for c in self.cables} | {c.target_interface_id for c in self.cables}
-        return [i for i in self.get_device(device_id).interfaces if i.id not in used]
+        return [i for i in self.get_device(device_id).interfaces if not i.parent_id and i.id not in used]
 
     def _allocate(self, device_id: str, requested: str = "", legacy: bool = False) -> str:
         device = self.get_device(device_id)
@@ -254,7 +272,7 @@ class Topology:
         if not isinstance(data, dict):
             raise ValueError("The project file must contain a JSON object")
         version = data.get("format_version")
-        if version not in (1, FORMAT_VERSION):
+        if version not in (1, 2, 3, 4, 5, FORMAT_VERSION):
             raise ValueError(f"Unsupported project format version: {version!r}")
         raw_devices = data.get("devices", [])
         raw_cables = data.get("cables", [])
@@ -285,7 +303,7 @@ class Topology:
                 raise ValueError(f"Unsupported device type in project: {device.device_type}")
             if not device.id or device.id in seen_ids:
                 raise ValueError("Device IDs must be non-empty and unique")
-            if version == 2:
+            if version in (2, 3, 4, 5, 6):
                 raw_interfaces = raw.get("interfaces")
                 if not isinstance(raw_interfaces, list) or not raw_interfaces:
                     raise ValueError("Device interfaces must be a nonempty list")
@@ -300,6 +318,10 @@ class Topology:
                 if device.device_type != "switch":
                     device.ip_address = device.interfaces[0].ip_address
                     device.subnet_mask = device.interfaces[0].subnet_mask
+            from .subinterfaces import validate_subinterfaces
+            if version not in (5, 6) and any(i.parent_id or i.vlan_id is not None or i.native for i in device.interfaces):
+                raise ValueError("Subinterfaces require project format 5.")
+            validate_subinterfaces(device)
             raw_routes = raw.get("static_routes", [])
             if not isinstance(raw_routes, list) or (raw_routes and device.device_type != "router"):
                 raise ValueError("Invalid static routes")
@@ -317,6 +339,27 @@ class Topology:
                     device.static_routes.append(route)
                 except (TypeError, ValueError, KeyError) as exc:
                     raise ValueError(f"Invalid static route: {exc}") from exc
+            if version in (3, 4, 5, 6):
+                from .vlans import validate_config
+                raw_vlans = raw.get("vlans", {"1": "Default"})
+                raw_ports = raw.get("access_vlans", {})
+                if not isinstance(raw_vlans, dict) or not isinstance(raw_ports, dict):
+                    raise ValueError("Invalid VLAN configuration")
+                try:
+                    device.vlans = {int(k): v for k,v in raw_vlans.items()}
+                    if len(device.vlans) != len(raw_vlans):
+                        raise ValueError("Duplicate VLAN ID")
+                    device.access_vlans = dict(raw_ports)
+                    device.trunks = raw.get("trunks", {}) if version in (4, 5, 6) else {}
+                    validate_config(device, device.vlans, device.access_vlans, device.trunks)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(f"Invalid VLAN configuration: {exc}") from exc
+            if version==6:
+                from .stp import validate_config
+                device.stp_enabled=raw.get("stp_enabled",True)
+                device.bridge_priority=raw.get("bridge_priority",32768)
+                device.stp_costs=raw.get("stp_costs",{})
+                validate_config(device,device.stp_enabled,device.bridge_priority,device.stp_costs)
             seen_ids.add(device.id)
             topology.devices.append(device)
 
@@ -352,7 +395,7 @@ class Topology:
                 raise ValueError("Duplicate cable connection in project")
             seen_cable_ids.add(cable.id)
             seen_pairs.add(pair)
-            if version == 2 and (not cable.source_interface_id or not cable.target_interface_id):
+            if version in (2, 3, 4, 5, 6) and (not cable.source_interface_id or not cable.target_interface_id):
                 raise ValueError("Missing cable interface endpoint")
             cable.source_interface_id = topology._allocate(cable.source_id, cable.source_interface_id, legacy=version == 1)
             cable.target_interface_id = topology._allocate(cable.target_id, cable.target_interface_id, legacy=version == 1)

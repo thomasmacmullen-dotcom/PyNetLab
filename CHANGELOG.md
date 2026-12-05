@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.6.0 (December 5, 2026)
+
+Stable release: VLAN isolation, 802.1Q trunks, router-on-a-stick, common spanning tree, four teaching views, eight playback filters, text exports, 22 classroom labs, educator and student guides, citation metadata, and 85 regression test methods. Project format 6; no additional runtime dependencies. RC1 automated validation passed.
+
+## 0.6 RC1 (release candidate)
+
+Consolidated current documentation and release notes; updated version and citation metadata; added contributor conduct and issue templates; polished playback legend and empty-filter handling; extended offscreen GUI and project migration regression coverage. No new networking protocols or project format changes.
+
+## 0.6 Beta 1 (development)
+
+Educational topology views, labels, legend, teaching menu, text exports, playback filters, persistent router console context and preserved convergence summaries.
+
+
+## 0.6 Alpha 4 (development)
+
+Common spanning tree, bridge priorities and port costs, deterministic root/designated/alternate roles, instantaneous reconvergence, MAC invalidation, blocked-link styling, BPDU summaries, GUI and console, format 6, four examples and nine tests.
+
+
+## 0.6 Alpha 3 (development)
+
+Router-on-a-stick, logical VLAN interfaces, parent state propagation, per-subinterface ARP and routes, tagged/native ingress and egress, staged GUI and console, format 5 migration, ten tests and three labs.
+
+
+## 0.6 Alpha 2 (development)
+
+Modeled 802.1Q tags, access/trunk ingress and egress, native VLANs, allowed lists, mismatch warnings, staged trunk editor and commands, format 4 migration, inspector fields and three labs. Fix boolean VLAN ID validation before dictionary insertion.
+
+
+## 0.6 Alpha 1 (development)
+
+Access VLANs, per-VLAN MAC tables and flooding, switch configuration editor and console, switch-local VLAN playback inspection, format 3 migration and classroom examples.
+
+
 ## 0.5.0 (2026-12-04)
 
 Stable IPv4 routing and internetworking milestone. Explicit interfaces, static/default routes, longest-prefix matching, multi-router forwarding, router console, TTL-aware diagnostics, ICMP error inspection and ten example projects. RC1 passed both automated workflows.

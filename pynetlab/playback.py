@@ -2,7 +2,8 @@
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QBrush, QPen
 from PySide6.QtWidgets import (QDockWidget, QWidget, QVBoxLayout, QHBoxLayout,
-                               QPushButton, QLabel, QSlider, QListWidget, QPlainTextEdit)
+                               QPushButton, QLabel, QSlider, QListWidget, QPlainTextEdit, QComboBox)
+from .education import FILTERS,matches
 
 COLORS = {"ARP request": "#D97706", "ARP reply": "#D97706",
           "ICMP Echo Request": "#2563EB", "ICMP Echo Reply": "#16A34A", "ICMP Time Exceeded": "#DC2626", "ICMP Destination Unreachable": "#DC2626"}
@@ -12,6 +13,7 @@ class PlaybackDock(QDockWidget):
         super().__init__("Packet playback", window)
         self.window = window
         self.events = []
+        self.all_events=[]
         self.index = -1
         self.progress = 0.0
         self.marker = None
@@ -34,7 +36,14 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop | Purple: routing | Cyan: TTL"))
+        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag | Cyan: TTL")
+        legend.setWordWrap(True)
+        layout.addWidget(legend)
+        self.filter=QComboBox()
+        self.filter.addItems(FILTERS)
+        layout.addWidget(self.filter)
+        self.event_count=QLabel('0 events')
+        layout.addWidget(self.event_count)
         self.timeline = QListWidget()
         self.timeline.currentRowChanged.connect(self.select_event)
         layout.addWidget(self.timeline)
@@ -43,6 +52,7 @@ class PlaybackDock(QDockWidget):
         self.details.setMinimumHeight(130)
         layout.addWidget(self.details)
         self.setWidget(panel)
+        self.filter.currentTextChanged.connect(self.apply_filter)
 
     def remove_marker(self):
         if self.marker is not None:
@@ -53,17 +63,30 @@ class PlaybackDock(QDockWidget):
         self.timer.stop()
         self.remove_marker()
         self.events = []
+        self.all_events=[]
         self.index = -1
         self.progress = 0.0
         self.timeline.clear()
+        self.event_count.setText('0 events')
         self.details.clear()
 
     def load(self, events):
         self.clear()
-        self.events = list(events)
-        for i, event in enumerate(self.events, 1):
-            self.timeline.addItem(f"{i:03d} [{event.kind}] {event.message}")
+        self.all_events=list(events)
+        self.apply_filter()
+
+    def apply_filter(self,*args):
         self.restart()
+        self.timeline.blockSignals(True)
+        self.timeline.clear()
+        self.events=[]
+        for i,event in enumerate(self.all_events,1):
+            if matches(event,self.filter.currentText()):
+                self.events.append(event)
+                self.timeline.addItem(f'{i:03d} [{event.kind}] {event.message}')
+        self.timeline.blockSignals(False)
+        self.event_count.setText(f'{len(self.events)} of {len(self.all_events)} events')
+        if not self.events: self.details.setPlainText('No matching recorded events.')
 
     def restart(self):
         self.timer.stop()
@@ -82,10 +105,13 @@ class PlaybackDock(QDockWidget):
             self.restart()
         if self.index < 0:
             self.advance()
-        self.timer.start()
+        if self.index>=0:
+            self.timer.start()
 
     def step(self):
         self.timer.stop()
+        if not self.events:
+            return
         if self.index >= 0 and self.progress < 1:
             self.progress = 1
             self.draw()
@@ -117,10 +143,16 @@ class PlaybackDock(QDockWidget):
         self.timeline.blockSignals(False)
         self.timeline.scrollToItem(self.timeline.currentItem())
         lines = [event.kind.upper(), event.message]
+        if event.vlan is not None:
+            lines += [f"Switch-local VLAN: {event.vlan}"]
         frame = event.frame
         if frame:
             lines += ["", "Ethernet", f"Source MAC: {frame.source_mac}",
                       f"Destination MAC: {frame.destination_mac}"]
+            if frame.vlan_tag is not None:
+                lines += ["802.1Q tag (modeled)", "TPID: 0x8100", "PCP: 0", "DEI: 0", f"VID: {frame.vlan_tag}"]
+            else:
+                lines.append("Wire frame: untagged")
             if frame.payload.startswith("ARP"):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",
@@ -158,7 +190,7 @@ class PlaybackDock(QDockWidget):
             point = node.mapToScene(node.boundingRect().center())
         else:
             return
-        color = {"drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
+        color = {"drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA", "tag":"#7C3AED", "stp":"#16803C", "stp_block":"#D97706", "warning":"#D97706"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)

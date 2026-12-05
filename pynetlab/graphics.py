@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import QGraphicsItem, QGraphicsObject, QGraphicsPathItem
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QFontMetrics
+from PySide6.QtWidgets import QGraphicsItem, QGraphicsObject, QGraphicsPathItem, QGraphicsSimpleTextItem
 
 from .models import Device
 
@@ -29,6 +29,7 @@ class DeviceItem(QGraphicsObject):
     def __init__(self, device: Device) -> None:
         super().__init__()
         self.device = device
+        self.overlay_label=None
         self._cables: list[CableItem] = []
         self.setFlags(
             QGraphicsItem.GraphicsItemFlag.ItemIsMovable
@@ -63,11 +64,12 @@ class DeviceItem(QGraphicsObject):
         painter.setPen(QColor("#4D5B68"))
         kind_label = {"pc": "WORKSTATION", "switch": "SWITCH", "router": "ROUTER"}[self.device.device_type]
         painter.drawText(QRectF(8, 35, self.WIDTH - 16, 15), Qt.AlignmentFlag.AlignCenter, kind_label)
-        if self.device.ip_address:
+        label=self.device.ip_address if self.overlay_label is None else self.overlay_label
+        if label:
             painter.drawText(
                 QRectF(8, 51, self.WIDTH - 16, 16),
                 Qt.AlignmentFlag.AlignCenter,
-                self.device.ip_address,
+                QFontMetrics(kind_font).elidedText(label,Qt.TextElideMode.ElideRight,int(self.WIDTH-16)),
             )
 
     def refresh(self) -> None:
@@ -92,6 +94,11 @@ class CableItem(QGraphicsPathItem):
         super().__init__()
         self.source = source
         self.target = target
+        self.overlay=QGraphicsSimpleTextItem(self)
+        self.overlay.setBrush(QColor('#263746'))
+        self.overlay.setFont(QFont('Segoe UI',8))
+        self.overlay.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.overlay.hide()
         self.setZValue(-1)
         self.setPen(QPen(QColor("#60758A"), 3.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, True)
@@ -107,3 +114,13 @@ class CableItem(QGraphicsPathItem):
         midpoint_x = (start.x() + end.x()) / 2.0
         path.cubicTo(midpoint_x, start.y(), midpoint_x, end.y(), end.x(), end.y())
         self.setPath(path)
+        self.position_label()
+
+    def position_label(self):
+        point=self.path().pointAtPercent(.5)
+        self.overlay.setPos(point.x()-self.overlay.boundingRect().width()/2,point.y()-self.overlay.boundingRect().height()-4)
+
+    def set_overlay(self,label):
+        self.overlay.setText(label)
+        self.overlay.setVisible(bool(label))
+        self.position_label()

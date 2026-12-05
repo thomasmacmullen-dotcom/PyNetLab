@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use PyNetLab in academic work, please cite this software."
+title: "PyNetLab: An Interactive Network Laboratory for Computer Science Education"
+type: software
+authors:
+  - family-names: MacMullen
+    given-names: Thomas
+version: "0.6.0"
+repository-code: "https://github.com/thomasmacmullen-dotcom/PyNetLab"
+date-released: "2026-12-05"

@@ -1,12 +1,13 @@
 """Connected IPv4 forwarding over recorded Ethernet delivery; no real packets."""
 from ipaddress import IPv4Address, ip_network
 from .models import make_static_route
+from .subinterfaces import interface_up
 
 class ConnectedRouting:
     def connected_routes(self, router):
         routes = []
         for port in router.interfaces:
-            if port.enabled and port.ip_address:
+            if interface_up(router,port) and port.ip_address:
                 network = ip_network(f"{port.ip_address}/{port.subnet_mask}", strict=False)
                 routes.append((network, port))
         return sorted(routes, key=lambda route: -route[0].prefixlen)
@@ -17,7 +18,7 @@ class ConnectedRouting:
             try:
                 make_static_route(router, route.destination, route.next_hop, route.interface_id, route.metric)
                 port = router.interface(route.interface_id)
-                if port.enabled:
+                if interface_up(router,port):
                     entries.append((ip_network(route.destination), port, route.next_hop, route.metric, "S"))
             except ValueError:
                 continue
@@ -47,7 +48,7 @@ class ConnectedRouting:
             if other.id == device.id:
                 continue
             for iface in other.interfaces:
-                if other.device_type == "switch" or not iface.enabled:
+                if other.device_type == "switch" or not interface_up(other,iface):
                     continue
                 other_ip = other.ip_address if other.device_type == "pc" and iface is other.interfaces[0] else iface.ip_address
                 if other_ip == address:
@@ -80,7 +81,7 @@ class ConnectedRouting:
             if device.device_type == "pc" and device.ip_address == address:
                 matches.append((device, device.interfaces[0]))
             elif device.device_type == "router":
-                matches.extend((device, p) for p in device.interfaces if p.enabled and p.ip_address == address)
+                matches.extend((device, p) for p in device.interfaces if interface_up(device,p) and p.ip_address == address)
         if len(matches) > 1:
             raise ValueError(f"Duplicate IPv4 address: {address}.")
         return matches[0] if matches else (None, None)
@@ -127,7 +128,7 @@ class ConnectedRouting:
                     raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
                 return ttl, next_device, incoming
             device = next_device
-            local = next((p for p in device.interfaces if p.enabled and p.ip_address == destination), None)
+            local = next((p for p in device.interfaces if interface_up(device,p) and p.ip_address == destination), None)
             if local is not None:
                 return ttl, device, local
             if ttl <= 1:
@@ -139,7 +140,9 @@ class ConnectedRouting:
             net, _, _, metric, kind = route
             message = f"{device.name}: longest-prefix match {destination} -> {net} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)
-            self.events.append(Event("route", message, target_id=device.id, frame=frame))
+            from dataclasses import replace
+            from .subinterfaces import wire_tag
+            self.events.append(Event("route", message, target_id=device.id, frame=replace(frame,vlan_tag=wire_tag(incoming) if incoming.parent_id else None), vlan=incoming.vlan_id))
             ttl -= 1
             message = f"{device.name}: TTL {ttl+1} -> {ttl}."
             trace.append(message)

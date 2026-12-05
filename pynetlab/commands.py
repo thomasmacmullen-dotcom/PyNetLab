@@ -3,11 +3,16 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .stp import apply_config as apply_stp, show as show_stp
+from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
+from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
+                    trunk_lines, set_mode, set_trunk, parse_allowed)
 
 
 class CommandProcessor:
     def __init__(self, simulator: NetworkSimulator) -> None:
         self.simulator = simulator
+        self.interface_context = {}
 
     def execute(self, device_id: str, command: str) -> tuple[list[str], list[str]]:
         self.simulator.events = []
@@ -22,6 +27,8 @@ class CommandProcessor:
             device = self.simulator.topology.get_device(device_id)
         except KeyError as exc:
             return [str(exc)], []
+        if device.device_type == "switch" and verb != "reset":
+            return self.switch_command(device, parts), []
         if verb in ("ping", "tracert", "traceroute"):
             try:
                 if len(parts) == 2:
@@ -70,17 +77,56 @@ class CommandProcessor:
         if cmd in (["help"], ["?"]):
             return ["show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
-                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset"]
+                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset",
+                    "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
+                    "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
         if cmd == ["show", "ip", "route"]:
             return sim.routing_table(device)
         if cmd in (["show", "ip", "interface", "brief"], ["show", "interfaces"]):
-            return [f"{p.name} {p.ip_address or 'unassigned'} / {p.subnet_mask} {'enabled' if p.enabled else 'disabled'} {p.mac_address}" for p in device.interfaces]
+            return interface_lines(device)
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *[f"interface {p.name}: {p.ip_address or 'unassigned'} {p.subnet_mask} {'enabled' if p.enabled else 'disabled'}" for p in device.interfaces],
+            return [device.name, *interface_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd==["exit"]:
+                self.interface_context.pop(device.id,None)
+                return ["Exited interface configuration."]
+            if cmd[0]=="interface" and len(parts)==2:
+                parent,separator,vid=parts[1].rpartition(".")
+                if not separator or not any(p.name==parent and not p.parent_id for p in device.interfaces):
+                    raise ValueError("Use interface <physical-port.VLAN>.")
+                from .vlans import check_vid
+                vid=int(vid)
+                check_vid(vid)
+                existing=next((p for p in device.interfaces if p.name==parts[1] and p.parent_id),None)
+                self.interface_context[device.id]={"parent":parent,"vid":vid,"native":existing.native if existing else False}
+                return [f"Selected {parts[1]}; configure encapsulation and IPv4 address."]
+            if cmd[:2]==["encapsulation","dot1q"] and len(parts) in (3,4):
+                ctx=self.interface_context.get(device.id)
+                if ctx is None or int(parts[2])!=ctx["vid"] or (len(parts)==4 and cmd[3]!="native"):
+                    raise ValueError("Select a matching subinterface first.")
+                ctx["native"]=len(parts)==4
+                return ["Encapsulation staged; ip address applies configuration."]
+            if cmd[:2]==["ip","address"] and len(parts)==4:
+                ctx=self.interface_context.get(device.id)
+                if ctx is None:
+                    raise ValueError("Select a subinterface first.")
+                configure_subinterface(device,ctx["parent"],ctx["vid"],parts[2],parts[3],ctx["native"])
+                sim.reset()
+                return ["Subinterface configured; physical parent unnumbered."]
+            if cmd[0]=="subinterface" and len(parts) in (5,6):
+                if len(parts)==6 and cmd[5]!="native":
+                    raise ValueError("Optional argument must be native.")
+                configure_subinterface(device,parts[1],int(parts[2]),parts[3],parts[4],len(parts)==6)
+                sim.reset()
+                return ["Subinterface configured; physical parent unnumbered."]
+            if cmd[:2]==["no","interface"] and len(parts)==3:
+                remove_subinterface(device,parts[2])
+                self.interface_context.pop(device.id,None)
+                sim.reset()
+                return ["Subinterface removed."]
             if cmd[:2] == ["ip", "route"] and len(parts) in (5,6):
                 port = next((p for p in device.interfaces if p.name == parts[4]), None)
                 if port is None:
@@ -98,3 +144,66 @@ class CommandProcessor:
         except (ValueError, KeyError) as exc:
             return [f"Route configuration error: {exc}"]
         return ["Unknown router command. Type help."]
+
+    def switch_command(self, device, parts):
+        cmd=[p.lower() for p in parts]
+        sim=self.simulator
+        if cmd in (["help"],["?"]):
+            return ["show vlan brief","show mac address-table","show interfaces switchport",
+                    "show running-config","vlan <id> <name>","no vlan <id>",
+                    "switchport <port> access vlan <id>","switchport <port> mode access|trunk",
+                    "switchport <port> trunk allowed vlan <list|all>","switchport <port> trunk native vlan <id>",
+                    "show interfaces trunk","show spanning-tree [root|detail]",
+                    "spanning-tree priority <priority>","spanning-tree <port> cost <cost>",
+                    "spanning-tree enable|disable","reset"]
+        if cmd == ["show","vlan","brief"]:
+            return vlan_lines(device)
+        if cmd == ["show","mac","address-table"]:
+            return sim.mac_table(device.id)
+        if cmd == ["show","interfaces","switchport"]:
+            return port_lines(device)
+        if cmd == ["show","interfaces","trunk"]:
+            return trunk_lines(device,sim.topology)
+        if cmd[:2]==["show","spanning-tree"] and (len(cmd)==2 or cmd[2:] in (["root"],["detail"])):
+            return show_stp(sim.topology,device,sim.spanning_tree(),detail=cmd[2:]==["detail"],root_only=cmd[2:]==["root"])
+        if cmd == ["show","running-config"]:
+            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),
+                    f"spanning-tree {'enable' if device.stp_enabled else 'disable'}",f"spanning-tree priority {device.bridge_priority}",
+                    *[f"spanning-tree {device.interface(iid).name} cost {value}" for iid,value in device.stp_costs.items()]]
+        try:
+            if cmd[0]=="spanning-tree":
+                enabled,priority,costs=device.stp_enabled,device.bridge_priority,dict(device.stp_costs)
+                if len(cmd)==2 and cmd[1] in ("enable","disable"):
+                    enabled=cmd[1]=="enable"
+                elif len(cmd)==3 and cmd[1]=="priority":
+                    priority=int(cmd[2])
+                elif len(cmd)==4 and cmd[2]=="cost":
+                    port=next((p for p in device.interfaces if p.name==cmd[1]),None)
+                    if port is None:
+                        raise ValueError("Unknown switch port.")
+                    costs[port.id]=int(cmd[3])
+                else:
+                    raise ValueError("Invalid spanning-tree command.")
+                apply_stp(device,enabled,priority,costs)
+                sim.reset()
+                trace=[]
+                sim.spanning_tree(trace)
+                return ["STP configuration updated.",*trace]
+            if cmd[0]=="vlan" and len(parts)>=3:
+                change_vlan(device,int(parts[1])," ".join(parts[2:]))
+            elif cmd[:2]==["no","vlan"] and len(parts)==3:
+                delete_vlan(device,int(parts[2]))
+            elif cmd[0]=="switchport" and len(parts)==5 and cmd[2:4]==["access","vlan"]:
+                assign_port(device,cmd[1],int(parts[4]))
+            elif cmd[0]=="switchport" and len(parts)==4 and cmd[2]=="mode":
+                set_mode(device,cmd[1],cmd[3])
+            elif cmd[0]=="switchport" and len(parts)==6 and cmd[2:5]==["trunk","allowed","vlan"]:
+                set_trunk(device,cmd[1],allowed=parse_allowed(parts[5]))
+            elif cmd[0]=="switchport" and len(parts)==6 and cmd[2:5]==["trunk","native","vlan"]:
+                set_trunk(device,cmd[1],native=int(parts[5]))
+            else:
+                return ["Unknown switch command. Type help."]
+            sim.reset()
+            return ["VLAN configuration updated; learned tables cleared."]
+        except ValueError as exc:
+            return [f"VLAN configuration error: {exc}"]

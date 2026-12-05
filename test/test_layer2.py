@@ -59,4 +59,6 @@ class Layer2Tests(unittest.TestCase):
         s, u, v = [t.add_device("switch") for _ in range(3)]
         for x, y in [(a,s),(s,u),(u,v),(v,s),(v,b)]:
             t.connect(x.id,y.id)
+        for sw in (s,u,v):
+            sw.stp_enabled=False
         self.assertIn("loop", NetworkSimulator(t).ping(a.id,b.ip_address).lines[0].lower())

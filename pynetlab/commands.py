@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .stp import apply_config as apply_stp, show as show_stp
 from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
 from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
                     trunk_lines, set_mode, set_trunk, parse_allowed)
@@ -152,7 +153,9 @@ class CommandProcessor:
                     "show running-config","vlan <id> <name>","no vlan <id>",
                     "switchport <port> access vlan <id>","switchport <port> mode access|trunk",
                     "switchport <port> trunk allowed vlan <list|all>","switchport <port> trunk native vlan <id>",
-                    "show interfaces trunk","reset"]
+                    "show interfaces trunk","show spanning-tree [root|detail]",
+                    "spanning-tree priority <priority>","spanning-tree <port> cost <cost>",
+                    "spanning-tree enable|disable","reset"]
         if cmd == ["show","vlan","brief"]:
             return vlan_lines(device)
         if cmd == ["show","mac","address-table"]:
@@ -161,9 +164,31 @@ class CommandProcessor:
             return port_lines(device)
         if cmd == ["show","interfaces","trunk"]:
             return trunk_lines(device,sim.topology)
+        if cmd[:2]==["show","spanning-tree"] and (len(cmd)==2 or cmd[2:] in (["root"],["detail"])):
+            return show_stp(sim.topology,device,sim.spanning_tree(),detail=cmd[2:]==["detail"],root_only=cmd[2:]==["root"])
         if cmd == ["show","running-config"]:
-            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology)]
+            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),
+                    f"spanning-tree {'enable' if device.stp_enabled else 'disable'}",f"spanning-tree priority {device.bridge_priority}",
+                    *[f"spanning-tree {device.interface(iid).name} cost {value}" for iid,value in device.stp_costs.items()]]
         try:
+            if cmd[0]=="spanning-tree":
+                enabled,priority,costs=device.stp_enabled,device.bridge_priority,dict(device.stp_costs)
+                if len(cmd)==2 and cmd[1] in ("enable","disable"):
+                    enabled=cmd[1]=="enable"
+                elif len(cmd)==3 and cmd[1]=="priority":
+                    priority=int(cmd[2])
+                elif len(cmd)==4 and cmd[2]=="cost":
+                    port=next((p for p in device.interfaces if p.name==cmd[1]),None)
+                    if port is None:
+                        raise ValueError("Unknown switch port.")
+                    costs[port.id]=int(cmd[3])
+                else:
+                    raise ValueError("Invalid spanning-tree command.")
+                apply_stp(device,enabled,priority,costs)
+                sim.reset()
+                trace=[]
+                sim.spanning_tree(trace)
+                return ["STP configuration updated.",*trace]
             if cmd[0]=="vlan" and len(parts)>=3:
                 change_vlan(device,int(parts[1])," ".join(parts[2:]))
             elif cmd[:2]==["no","vlan"] and len(parts)==3:

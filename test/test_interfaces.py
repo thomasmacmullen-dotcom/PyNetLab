@@ -31,5 +31,5 @@ class InterfaceTests(unittest.TestCase):
         t = Topology.from_dict(data)
         self.assertEqual(t.get_device("r").interfaces[0].ip_address,"10.0.0.254")
         self.assertFalse(t.cable_active(t.cables[0]))
-        self.assertEqual(t.to_dict()["format_version"],5)
+        self.assertEqual(t.to_dict()["format_version"],6)
         self.assertEqual(Topology.from_dict(t.to_dict()).to_dict(),t.to_dict())

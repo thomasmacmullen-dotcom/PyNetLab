@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 Alpha 4 (development)
+
+Common spanning tree, bridge priorities and port costs, deterministic root/designated/alternate roles, instantaneous reconvergence, MAC invalidation, blocked-link styling, BPDU summaries, GUI and console, format 6, four examples and nine tests.
+
+
 ## 0.6 Alpha 3 (development)
 
 Router-on-a-stick, logical VLAN interfaces, parent state propagation, per-subinterface ARP and routes, tagged/native ingress and egress, staged GUI and console, format 5 migration, ten tests and three labs.

@@ -10,6 +10,7 @@ from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
 from .vlans import ingress_vlan, eligible, egress_tag
 from .subinterfaces import interface_up, wire_tag, router_ingress
+from .stp import calculate, signature
 
 from .models import Device, Topology
 
@@ -60,6 +61,8 @@ class NetworkSimulator(ConnectedRouting):
         self.mac_tables: dict[str, dict[str, str]] = {}
         self.router_arp: dict[str, dict[str, str]] = {}
         self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
+        self._stp_signature = None
+        self._stp_tree = None
 
     @staticmethod
     def mac_for(device: Device) -> str:
@@ -94,7 +97,34 @@ class NetworkSimulator(ConnectedRouting):
         self.router_arp.clear()
         self.vlan_mac_tables.clear()
 
+    def spanning_tree(self, trace=None):
+        key=signature(self.topology)
+        if key!=self._stp_signature:
+            previous=self._stp_tree
+            self._stp_tree=calculate(self.topology)
+            self._stp_signature=key
+            self.mac_tables.clear()
+            self.vlan_mac_tables.clear()
+            # Preserve ARP across reconvergence; Ethernet addresses have not changed.
+            if trace is not None:
+                message="STP: common spanning tree "+("reconverged" if previous else "calculated")+"; MAC tables cleared."
+                trace.append(message)
+                self.events.append(SimulationEvent("stp",message))
+                for sid,rid in sorted(self._stp_tree.roots.items()):
+                    sw=self.topology.get_device(sid)
+                    root=self.topology.get_device(rid)
+                    message=f"BPDU model: {sw.name}, root {root.name}, path cost {self._stp_tree.distances[sid]}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("stp",message,target_id=sid))
+                for cid in sorted(self._stp_tree.blocked):
+                    cable=next(c for c in self.topology.cables if c.id==cid)
+                    message="STP: redundant link blocked at alternate port."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("stp_block",message,cable.source_id,cable.target_id,cid))
+        return self._stp_tree
+
     def mac_table(self, device_id: str) -> list[str]:
+        self.spanning_tree()
         device = self.topology.get_device(device_id)
         if device.device_type != "switch":
             raise ValueError("Select a switch.")
@@ -112,12 +142,13 @@ class NetworkSimulator(ConnectedRouting):
 
     def _send(self, source: Device, frame: EthernetFrame, trace: list[str], outgoing_interface: str = "") -> set[str]:
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
-        Reject cyclic switch domains until STP is implemented.
+        Apply the converged common spanning tree before forwarding.
         """
+        tree=self.spanning_tree(trace)
         ports = {d.id: [] for d in self.topology.devices}
         endpoints = {}
         for cable in self.topology.cables:
-            if self.topology.cable_active(cable):
+            if self.topology.cable_active(cable) and cable.id not in tree.blocked:
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
                 endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
@@ -131,21 +162,8 @@ class NetworkSimulator(ConnectedRouting):
                 outgoing_interface=logical.parent_id
         source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
                         if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
-        # Alpha 1 rejects physical switch cycles, even if VLAN configuration would break them.
-        # Each queued frame has its own wire tag; switches classify and retag per egress.
-        # Check the reachable switch domain for loops before delivering any frame.
-        seen = set()
-        def visit(node, incoming):
-            if node in seen:
-                raise ValueError("Switch loop detected; STP is not implemented.")
-            seen.add(node)
-            for port, neighbor in ports[node]:
-                if port != incoming and self.topology.get_device(neighbor).device_type == "switch":
-                    visit(neighbor, port)
-        for port, neighbor in source_ports:
-            if self.topology.get_device(neighbor).device_type == "switch":
-                if neighbor not in seen:
-                    visit(neighbor, port)
+        if any(neighbor in tree.unsafe for _,neighbor in source_ports):
+            raise ValueError("Switch loop detected in unmanaged STP component.")
         queue = deque((source.id, neighbor, port, frame) for port, neighbor in source_ports)
         if not queue:
             self.events.append(SimulationEvent("drop", "No active outgoing link.", source.id, source.id, frame=frame))

@@ -37,6 +37,8 @@ from .commands import CommandProcessor
 from .playback import PlaybackDock
 from .router_config import InterfaceDialog, RouteDialog, SubinterfaceDialog
 from .switch_config import VlanDialog
+from .stp_config import StpDialog
+from .stp import show as show_stp
 
 
 class NetworkScene(QGraphicsScene):
@@ -113,7 +115,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 3 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Alpha 4 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -255,6 +257,7 @@ class MainWindow(QMainWindow):
             return
         self.playback.clear()
         output, trace = CommandProcessor(self.simulator).execute(device_id, command)
+        self._refresh_stp_styles()
         if self.simulator.events and self.visual_checkbox.isChecked():
             self.playback.show()
             self.playback.load(self.simulator.events)
@@ -336,6 +339,14 @@ class MainWindow(QMainWindow):
         self.vlan_button.clicked.connect(self._configure_vlans)
         self.vlan_button.setEnabled(False)
         layout.addWidget(self.vlan_button)
+        self.stp_button=QPushButton("Configure spanning tree")
+        self.stp_button.clicked.connect(self._configure_stp)
+        self.stp_button.setEnabled(False)
+        layout.addWidget(self.stp_button)
+        self.stp_status_button=QPushButton("Show spanning tree")
+        self.stp_status_button.clicked.connect(self._show_stp)
+        self.stp_status_button.setEnabled(False)
+        layout.addWidget(self.stp_status_button)
         layout.addStretch(1)
         self._set_property_fields_enabled(False)
         return panel
@@ -345,6 +356,8 @@ class MainWindow(QMainWindow):
         self.route_button.setEnabled(False)
         self.subinterface_button.setEnabled(False)
         self.vlan_button.setEnabled(False)
+        self.stp_button.setEnabled(False)
+        self.stp_status_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
@@ -394,6 +407,26 @@ class MainWindow(QMainWindow):
             selected[0].refresh()
             self._selection_changed()
 
+    def _configure_stp(self):
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)!=1 or selected[0].device.device_type!="switch":
+            return
+        if StpDialog(selected[0].device,self).exec():
+            self.playback.clear()
+            self.simulator.reset()
+            self._refresh_stp_styles()
+            self._show_stp()
+
+    def _show_stp(self):
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)==1 and selected[0].device.device_type=="switch":
+            self.console_output.append("\n".join(show_stp(self.topology,selected[0].device,self.simulator.spanning_tree(),detail=True)))
+
+    def _refresh_stp_styles(self):
+        for cable in self.topology.cables:
+            if cable.id in self.cable_items:
+                self._style_cable(cable)
+
     def _configure_vlans(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1 or selected[0].device.device_type != "switch":
@@ -436,8 +469,8 @@ class MainWindow(QMainWindow):
             item = CableItem(self.node_items[source_id], self.node_items[target_id])
             self.scene.addItem(item)
             self.cable_items[cable.id] = item
-            self._style_cable(cable)
             self.simulator.reset()
+            self._refresh_stp_styles()
             source = self.topology.get_device(source_id)
             target = self.topology.get_device(target_id)
             self.statusBar().showMessage(f"Connected {source.name} to {target.name}.", 4000)
@@ -466,17 +499,19 @@ class MainWindow(QMainWindow):
         for cable in self.topology.cables:
             if self.cable_items.get(cable.id) in selected:
                 cable.enabled = not cable.enabled
-                self._style_cable(cable)
         self.simulator.reset()
+        self._refresh_stp_styles()
 
     def _style_cable(self, cable) -> None:
         item = self.cable_items[cable.id]
         active = self.topology.cable_active(cable)
-        item.setPen(QPen(QColor("#60758A" if active else "#C0392B"), 3.0,
-                         Qt.PenStyle.SolidLine if active else Qt.PenStyle.DashLine))
+        tree=self.simulator.spanning_tree()
+        blocked=cable.id in tree.blocked
+        color="#C0392B" if not active else "#D97706" if blocked else "#60758A"
+        item.setPen(QPen(QColor(color),3.0,Qt.PenStyle.SolidLine if active and not blocked else Qt.PenStyle.DashLine))
         a = self.topology.get_device(cable.source_id)
         b = self.topology.get_device(cable.target_id)
-        item.setToolTip(f"{a.name}:{a.interface(cable.source_interface_id).name} <-> {b.name}:{b.interface(cable.target_interface_id).name}")
+        item.setToolTip(f"{a.name}:{a.interface(cable.source_interface_id).name} <-> {b.name}:{b.interface(cable.target_interface_id).name}" + (" | STP blocked" if blocked else ""))
 
     def _show_mac_table(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -501,6 +536,8 @@ class MainWindow(QMainWindow):
         self.route_button.setEnabled(device.device_type == "router")
         self.subinterface_button.setEnabled(device.device_type == "router")
         self.vlan_button.setEnabled(device.device_type == "switch")
+        self.stp_button.setEnabled(device.device_type=="switch")
+        self.stp_status_button.setEnabled(device.device_type=="switch")
 
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
@@ -561,7 +598,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 3 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Alpha 4 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -579,7 +616,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Alpha 3")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Alpha 4")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -600,7 +637,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Alpha 3")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Alpha 4")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

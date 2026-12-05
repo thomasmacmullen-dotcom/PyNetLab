@@ -1,6 +1,6 @@
-# PyNetLab v0.6 RC1: Network Segmentation and Spanning Tree
+# PyNetLab v0.6: Network Segmentation and Spanning Tree
 
-Release candidate, December 5, 2026.
+Stable version, December 5, 2026.
 
 ## Changes since v0.5
 
@@ -14,7 +14,7 @@ Release candidate, December 5, 2026.
 
 ## Validation
 
-Beta 1 baseline: 82 tests passed, including all 22 examples, in GitHub Actions. RC1 adds three regression methods for GUI teaching views, router console context and formats 1–6. RC1 validation must be checked against its own commit before stable publication.
+RC1: 85 automated tests passed in GitHub Actions, including connectivity checks across all 22 examples, GUI teaching views, persistent router console context and migration of formats 1–6. Stable metadata changes do not add protocol features.
 
 ## Known limitations
 

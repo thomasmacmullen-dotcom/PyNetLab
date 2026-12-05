@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (December 5, 2026)
+
+Stable release: VLAN isolation, 802.1Q trunks, router-on-a-stick, common spanning tree, four teaching views, eight playback filters, text exports, 22 classroom labs, educator and student guides, citation metadata, and 85 regression test methods. Project format 6; no additional runtime dependencies. RC1 automated validation passed.
+
 ## 0.6 RC1 (release candidate)
 
 Consolidated current documentation and release notes; updated version and citation metadata; added contributor conduct and issue templates; polished playback legend and empty-filter handling; extended offscreen GUI and project migration regression coverage. No new networking protocols or project format changes.

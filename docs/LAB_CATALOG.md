@@ -1,0 +1,203 @@
+# Classroom laboratory catalog
+
+Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
+
+Prerequisites: 01–02 Ethernet and ARP; 03–10 IPv4 and routing; 11–15 VLANs; 16–16c inter-VLAN routing; 17–20 STP.
+
+## 01: Direct Ethernet
+
+Project: [01_simple_lan.json](../examples/01_simple_lan.json)
+
+- Objective and task: Observe ARP and ICMP on a direct cable.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 02: Switched LAN
+
+Project: [02_switched_lan.json](../examples/02_switched_lan.json)
+
+- Objective and task: Compare cold and warm MAC and ARP tables.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 03: Two subnets
+
+Project: [03_two_subnets.json](../examples/03_two_subnets.json)
+
+- Objective and task: Inspect gateway ARP and TTL decrement.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 04: Static routing
+
+Project: [04_static_routing.json](../examples/04_static_routing.json)
+
+- Objective and task: Inspect static routes on both routers and traceroute.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 05: Default route
+
+Project: [05_default_route.json](../examples/05_default_route.json)
+
+- Objective and task: Identify the selected default route.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 06: Longest prefix
+
+Project: [06_longest_prefix.json](../examples/06_longest_prefix.json)
+
+- Objective and task: Explain why the /32 wins despite its higher metric.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 07: Missing route
+
+Project: [07_missing_route.json](../examples/07_missing_route.json)
+
+- Objective and task: Find and repair the missing return route.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Failure (intentional fault).
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 08: Routing loop
+
+Project: [08_routing_loop.json](../examples/08_routing_loop.json)
+
+- Objective and task: Use a low TTL to diagnose and repair the loop.
+- Command: `ping 192.168.2.10 -i 4`.
+- Expected initial result: Failure (intentional fault).
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 09: Link failure
+
+Project: [09_link_failure.json](../examples/09_link_failure.json)
+
+- Objective and task: Find and restore the disabled link.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Failure (intentional fault).
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 10: Campus network
+
+Project: [10_campus_network.json](../examples/10_campus_network.json)
+
+- Objective and task: Trace packets across the routed network.
+- Command: `ping 192.168.2.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 11: VLAN basics
+
+Project: [11_vlan_basics.json](../examples/11_vlan_basics.json)
+
+- Objective and task: Compare same-VLAN and cross-VLAN pings.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 12: VLAN broadcasts
+
+Project: [12_vlan_broadcast.json](../examples/12_vlan_broadcast.json)
+
+- Objective and task: Inspect broadcast recipients and explain containment.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 13: Trunks
+
+Project: [13_vlan_trunk.json](../examples/13_vlan_trunk.json)
+
+- Objective and task: Compare tagged and untagged links; test both VLANs.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 14: Native VLAN
+
+Project: [14_native_vlan.json](../examples/14_native_vlan.json)
+
+- Objective and task: Compare native VLAN 10 with tagged VLAN 20.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 15: Trunk mismatch
+
+Project: [15_trunk_mismatch.json](../examples/15_trunk_mismatch.json)
+
+- Objective and task: Repair the allowed list on Switch 2.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Failure (intentional fault).
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 16: Router-on-a-stick
+
+Project: [16_router_on_a_stick.json](../examples/16_router_on_a_stick.json)
+
+- Objective and task: Inspect subinterface ARP, route, tags and TTL.
+- Command: `ping 192.168.20.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 16b: Inter-VLAN troubleshooting
+
+Project: [16b_inter_vlan_troubleshooting.json](../examples/16b_inter_vlan_troubleshooting.json)
+
+- Objective and task: Repair VLAN 20 router encapsulation.
+- Command: `ping 192.168.20.10`.
+- Expected initial result: Failure (intentional fault).
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 16c: Routed campus
+
+Project: [16c_routed_campus.json](../examples/16c_routed_campus.json)
+
+- Objective and task: Trace traffic through two routers.
+- Command: `ping 192.168.30.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 17: STP triangle
+
+Project: [17_stp_triangle.json](../examples/17_stp_triangle.json)
+
+- Objective and task: Identify root and alternate ports.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 18: Root election
+
+Project: [18_stp_root_election.json](../examples/18_stp_root_election.json)
+
+- Objective and task: Change bridge priorities and predict the root.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 19: Link failover
+
+Project: [19_stp_link_failure.json](../examples/19_stp_link_failure.json)
+
+- Objective and task: Restore failed link and compare forwarding trees.
+- Command: `ping 192.168.1.11`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.
+
+## 20: Segmented campus
+
+Project: [20_segmented_campus.json](../examples/20_segmented_campus.json)
+
+- Objective and task: Disable a forwarding link and inspect routing and STP.
+- Command: `ping 192.168.20.10`.
+- Expected initial result: Success.
+- Evidence: explain the result using relevant console output, topology view and simulation events.

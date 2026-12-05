@@ -1,5 +1,7 @@
 # PyNetLab 0.6 Beta 1
 
+See the [educator guide](docs/EDUCATOR_GUIDE.md), [student guide](docs/STUDENT_GUIDE.md) and [22-lab catalog](docs/LAB_CATALOG.md).
+
 Choose Physical, VLAN, STP or IP in the View selector. Teaching menu provides Fit topology, Network summary and Export last trace. Playback filters only change the displayed event sequence. Project format remains 6. No new protocols.
 
 # PyNetLab 0.6 Alpha 4: Common spanning tree

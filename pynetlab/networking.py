@@ -111,21 +111,21 @@ class NetworkSimulator(ConnectedRouting):
             self._stp_pending=True
             self._stp_reconverged=previous is not None
         if trace is not None and self._stp_pending:
-                self._stp_pending=False
-                message="STP: common spanning tree "+("reconverged" if self._stp_reconverged else "calculated")+"; MAC tables cleared."
+            self._stp_pending=False
+            message="STP: common spanning tree "+("reconverged" if self._stp_reconverged else "calculated")+"; MAC tables cleared."
+            trace.append(message)
+            self.events.append(SimulationEvent("stp",message))
+            for sid,rid in sorted(self._stp_tree.roots.items()):
+                sw=self.topology.get_device(sid)
+                root=self.topology.get_device(rid)
+                message=f"BPDU model: {sw.name}, root {root.name}, path cost {self._stp_tree.distances[sid]}."
                 trace.append(message)
-                self.events.append(SimulationEvent("stp",message))
-                for sid,rid in sorted(self._stp_tree.roots.items()):
-                    sw=self.topology.get_device(sid)
-                    root=self.topology.get_device(rid)
-                    message=f"BPDU model: {sw.name}, root {root.name}, path cost {self._stp_tree.distances[sid]}."
-                    trace.append(message)
-                    self.events.append(SimulationEvent("stp",message,target_id=sid))
-                for cid in sorted(self._stp_tree.blocked):
-                    cable=next(c for c in self.topology.cables if c.id==cid)
-                    message="STP: redundant link blocked at alternate port."
-                    trace.append(message)
-                    self.events.append(SimulationEvent("stp_block",message,cable.source_id,cable.target_id,cid))
+                self.events.append(SimulationEvent("stp",message,target_id=sid))
+            for cid in sorted(self._stp_tree.blocked):
+                cable=next(c for c in self.topology.cables if c.id==cid)
+                message="STP: redundant link blocked at alternate port."
+                trace.append(message)
+                self.events.append(SimulationEvent("stp_block",message,cable.source_id,cable.target_id,cid))
         return self._stp_tree
 
     def mac_table(self, device_id: str) -> list[str]:

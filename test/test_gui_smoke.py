@@ -51,6 +51,45 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertEqual(len(reopened.devices), 2)
         self.assertEqual(len(reopened.cables), 1)
 
+    def test_teaching_views_and_filtered_playback(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.commands import CommandProcessor
+        from pynetlab.education import MODES
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"20_segmented_campus.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window.command_processor=CommandProcessor(window.simulator)
+        window._rebuild_scene()
+        window._refresh_console_devices()
+        before=window.topology.to_dict()
+        for mode in MODES:
+            window.view_mode.setCurrentText(mode)
+            self.assertTrue(window.legend.text())
+        self.assertEqual(before,window.topology.to_dict())
+        window.console_device.setCurrentIndex(window.console_device.findData("a"))
+        window.command_edit.setText("ping 192.168.20.10")
+        window._run_command()
+        self.assertIn("EVENTS",window.last_trace)
+        full=len(window.playback.all_events)
+        self.assertGreater(full,0)
+        window.playback.filter.setCurrentText("802.1Q")
+        self.assertGreater(len(window.playback.events),0)
+        self.assertLessEqual(len(window.playback.events),full)
+        window.playback.step()
+        window.playback.filter.setCurrentText("All events")
+        self.assertEqual(len(window.playback.events),full)
+        window._fit_topology()
+
+    def test_router_console_context_persists(self):
+        self.window._add_device("router")
+        router=self.window.topology.devices[0]
+        self.window.console_device.setCurrentIndex(self.window.console_device.findData(router.id))
+        for command in ("interface eth0.10","encapsulation dot1q 10","ip address 192.168.10.1 255.255.255.0","exit"):
+            self.window.command_edit.setText(command)
+            self.window._run_command()
+        self.assertTrue(any(p.name=="eth0.10" and p.ip_address=="192.168.10.1" for p in router.interfaces))
+
 
 if __name__ == "__main__":
     unittest.main()

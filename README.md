@@ -1,54 +1,28 @@
-# PyNetLab 0.6 Beta 1
+# PyNetLab 0.6 RC1
 
-See the [educator guide](docs/EDUCATOR_GUIDE.md), [student guide](docs/STUDENT_GUIDE.md) and [22-lab catalog](docs/LAB_CATALOG.md).
+**An interactive network laboratory for computer science education.**
 
-Choose Physical, VLAN, STP or IP in the View selector. Teaching menu provides Fit topology, Network summary and Export last trace. Playback filters only change the displayed event sequence. Project format remains 6. No new protocols.
+PyNetLab is a Python/PySide6 desktop simulator designed for undergraduate computer networking courses. Build, configure, inspect and troubleshoot Ethernet and IPv4 networks without virtual machines, proprietary router images or real network traffic. All packets are simulated in memory.
 
-# PyNetLab 0.6 Alpha 4: Common spanning tree
-
-STP is enabled by default. Point-to-point switch links form a converged common tree across all VLANs. Root election uses priority then bridge MAC; root path cost uses local ingress port costs (default 19); designated and alternate roles are deterministic. Blocked links are amber dashed, failed links red dashed. Configure spanning tree or use `spanning-tree priority 4096`, `spanning-tree port24 cost 19`, `spanning-tree enable|disable`, `show spanning-tree [root|detail]`. Mixed STP-enabled/disabled components are conservatively unmanaged; cyclic unmanaged components reject traffic. Topology changes invalidate MAC tables. BPDU summaries are modeled, not actual timed exchanges. No RSTP, PVST, timers, parallel links or shared LAN segments. Format 6 migrates formats 1–5 with STP enabled. Four new labs demonstrate redundancy, root election, failover and routed campus VLANs.
-
-# PyNetLab 0.6 Alpha 3: Router-on-a-stick
-
-Configure subinterfaces on a router using Configure subinterfaces or `subinterface eth0 10 192.168.10.1 255.255.255.0`. This unnumbers the physical parent; cables attach only to physical ports. Each logical port has its own modeled MAC and ARP table. Optional `native` uses untagged traffic; tagged frames are delivered only to matching enabled subinterfaces. The parent state controls logical interfaces. Connected and static routes use logical ports. Configure switch trunks and PC gateways to match. Console also supports `interface eth0.10`, `encapsulation dot1q 10 [native]`, `ip address <IP> <mask>`, `exit`, `no interface eth0.10`. Encapsulation is staged until the ip address command. Format 5 migrates formats 1–4. STP is deferred.
-
-# PyNetLab 0.6 Alpha 2: 802.1Q trunks
-
-Switch trunk ports transport multiple VLANs on one link. Non-native VLANs are tagged; native VLAN frames are untagged and classified by the receiving port. Tagged ingress on access ports and ordinary PC/router endpoints is rejected. Defined VLANs must also be allowed on trunks. Allowed lists accept comma-separated IDs, ranges and `all` (all locally defined VLANs). Native VLAN mismatches are reported and can bridge different VLAN numbers. Trunks are manually configured; no DTP, router subinterfaces or STP. Format 4 preserves trunk settings; formats 1–3 migrate. Use Configure VLANs, Apply selected port settings, then OK, or the switch console:
-
-```
-switchport port24 mode trunk
-switchport port24 trunk allowed vlan 10,20
-switchport port24 trunk native vlan 1
-show interfaces trunk
-```
-
-# PyNetLab 0.6 Alpha 1: Access VLANs
-
-Development build: create VLANs and assign switch ports using Configure VLANs or the switch console. Each switch learns MAC addresses per VLAN; flooding is confined to ingress VLAN. Switch-to-switch access links carry untagged frames, classified locally at both endpoints (mismatched access VLANs can bridge different VLAN numbers). No trunks, 802.1Q tags or STP yet. Physical switch cycles remain rejected. Format 3 persists VLAN configuration; v1/v2 migrate to default VLAN 1. Keep backups for v0.5. Save new projects separately.
-
-Commands: `show vlan brief`, `show mac address-table`, `show interfaces switchport`, `show running-config`, `vlan 10 Faculty`, `no vlan 10`, `switchport port1 access vlan 10`. Reassign ports before deleting a VLAN. Configuration changes through GUI or console reset learned tables.
-
-# PyNetLab 0.5
-
-PyNetLab is an educational Python/PySide6 desktop application for constructing, configuring and troubleshooting virtual Ethernet and IPv4 networks. Designed for undergraduate networking courses, it provides an accessible alternative to more complex network simulators. **All traffic is simulated in memory; no real packets are transmitted.**
+This is release candidate 1 for version 0.6, not the stable release.
 
 ## Features
 
-- Drag-and-drop PCs, switches and routers; explicit cable-to-interface connections.
-- One workstation interface, 24 switch ports and four router interfaces by default.
-- Configurable IPv4 addresses, masks, gateways and interface states.
-- Ethernet MAC learning, flooding, filtering, ARP and ICMP echo.
-- Connected, static and default routes; longest-prefix matching and static route metrics.
-- Multi-router forwarding, Ethernet re-encapsulation and TTL decrement.
-- PC and router ping, TTL-limited traceroute, simulated ICMP errors.
-- Recorded packet playback, timeline, inspection, stepping and speed control.
-- Ten example projects for demonstrations and troubleshooting.
-- JSON project persistence and migration from format 1 to format 2.
+- Drag-and-drop PCs, switches and routers; explicit physical cable endpoints.
+- IPv4 addresses, subnet masks, default gateways and interface states.
+- Ethernet learning, flooding, filtering, ARP and ICMP echo.
+- Connected, static and default routes, longest-prefix matching, TTL and traceroute.
+- VLAN databases, access ports, per-VLAN MAC tables and broadcast isolation.
+- Modeled IEEE 802.1Q trunking, allowed lists, native VLANs and mismatch warnings.
+- Router-on-a-stick with logical interfaces, independent ARP tables and static route integration.
+- Common spanning tree, root elections, path costs, port roles and instantaneous reconvergence.
+- Four topology views (Physical, VLAN, STP, IP), labels and tooltips.
+- Recorded packet playback, eight event filters, detailed inspector and trace export.
+- Network configuration summaries and 22 example labs, including deliberate troubleshooting faults.
 
 ## Installation
 
-Python 3.10+ and PySide6 6.6 or later (below 7) are required. Windows PowerShell, from the extracted repository folder:
+Python 3.10+ and PySide6 6.6 or later (below 7) are required. In Windows PowerShell, from the extracted project folder:
 
 ```powershell
 py -3 -m venv .venv
@@ -56,76 +30,67 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-On Linux or macOS, use `python3 -m venv .venv` and `.venv/bin/python` in place of the Windows executable. Windows is the primary manual testing platform.
+On Linux/macOS use `python3 -m venv .venv` and `.venv/bin/python` instead. Windows is the primary manual testing platform.
 
 ## Quick start
 
-Open **File > Open**, then choose `examples/04_static_routing.json`. Select PC 1 in the simulation console and enter:
+Open File > Open and choose `examples/20_segmented_campus.json`. Choose Teaching > Fit topology, select VLAN or STP view, and select PC 1 in the console.
 
 ```text
-ping 192.168.2.10
-tracert 192.168.2.10
-ping 192.168.2.10 -i 1
-route print
+ping 192.168.20.10
+tracert 192.168.20.10
 ```
 
-Expected: ping succeeds with reply TTL 126, traceroute identifies both routers and the destination, the TTL 1 probe expires at Router 1, and route print lists the PC's local network and gateway.
+Expected: successful ping with reply TTL 127 and a trace through Router 1. Inspect the recorded events using Step or Play and choose the 802.1Q or IPv4 routing filter. Select a forwarding switch link and use Toggle link to observe reconvergence. Export evidence using Teaching > Export last trace.
 
-Enable Visual playback and press Play or Step after a command. The timeline and inspector show Ethernet addresses, IPv4 endpoints, TTL, ICMP type/code and quoted error-packet summaries.
+## Configure a topology
 
-## Configuring a network
+Use the device palette, drag devices into position, and select Connect devices to attach available physical ports. Select a PC to set its address and gateway; select a router to configure interfaces, routes and subinterfaces; select a switch to configure VLANs and spanning tree. Apply staged port settings in the VLAN dialog before selecting another port, then choose OK.
 
-Add devices from the palette, drag them into position, and choose Connect devices. Select each endpoint, then choose an available port or automatic allocation. Select a PC to edit its IPv4 properties. Select a router and use Configure interfaces to set per-port addresses, and Configure routes to manage static routes.
+For router-on-a-stick, configure VLANs and a trunk on the switch, then configure router logical interfaces. Adding a subinterface clears its parent's IPv4 address; physical cables cannot attach to logical interfaces. Remove static routes referencing a parent or subinterface before converting or deleting it.
 
-For a two-router network, configure Router 1 eth0 as 192.168.1.1/24 and eth1 as 10.0.0.1/30; Router 2 eth0 as 192.168.2.1/24 and eth1 as 10.0.0.2/30. Set PC gateways to their respective local router addresses. Configure the forward route on Router 1 and the return route on Router 2:
+## Console reference
 
-```text
-ip route 192.168.2.0/24 10.0.0.2 eth1
-ip route 192.168.1.0/24 10.0.0.1 eth1
-```
+| Device | Commands |
+|---|---|
+| PC | `ipconfig`, `arp -a`, `arp -d`, `route print` |
+| PC/router | `ping <IP> [-i TTL]`, `tracert <IP> [-h hops]`, `traceroute <IP> [-h hops]` |
+| Router | `show ip route`, `show ip interface brief`, `show interfaces`, `show arp`, `show running-config` |
+| Router | `ip route <CIDR> <next-hop> <interface> [metric]`, `no ip route <CIDR> <next-hop> <interface>` |
+| Router | `subinterface <parent> <VLAN> <IP> <mask> [native]`, `no interface <parent.VLAN>` |
+| Router | `interface eth0.10`, `encapsulation dot1q 10 [native]`, `ip address <IP> <mask>`, `exit` |
+| Switch | `show vlan brief`, `show mac address-table`, `show interfaces switchport`, `show interfaces trunk`, `show running-config` |
+| Switch | `vlan <id> <name>`, `no vlan <id>`, `switchport <port> access vlan <id>` |
+| Switch | `switchport <port> mode access\|trunk`, `switchport <port> trunk allowed vlan <list\|all>`, `switchport <port> trunk native vlan <id>` |
+| Switch | `show spanning-tree [root\|detail]`, `spanning-tree priority <priority>`, `spanning-tree <port> cost <cost>`, `spanning-tree enable\|disable` |
+| All | `help`, `reset` (clear learned tables) |
 
-Use the first command on Router 1, the second on Router 2. Connected routes are generated automatically. Longer prefixes win; connected routes win equal-prefix ties, then lower static metrics and deterministic interface/next-hop ordering. A next hop must be on-link. A default route is 0.0.0.0/0.
+The command syntax is educational and Cisco-inspired, not a complete IOS implementation. Traceroute uses one probe per hop; ping TTL defaults to 128. Static next hops must be on-link.
 
-## Command reference
+## Classroom resources
 
-| Command | Device | Purpose |
-|---|---|---|
-| `ping <IP> [-i TTL]` | PC/router | Four echo probes; initial TTL 1–255, default 128 |
-| `tracert <IP> [-h hops]` | PC/router | One TTL-limited probe per hop, maximum 30 |
-| `traceroute <IP> [-h hops]` | PC/router | Alias for tracert |
-| `ipconfig` | PC | IPv4 configuration |
-| `arp -a` | PC | ARP cache |
-| `arp -d` | PC | Clear local ARP cache |
-| `route print` | PC | Connected and default routes |
-| `show ip route` | Router | Active and inactive configured routes |
-| `show ip interface brief` | Router | Interface addresses and state |
-| `show interfaces` | Router | Interface details |
-| `show arp` | Router | Per-interface ARP entries |
-| `show running-config` | Router | Interface and static route configuration |
-| `ip route <CIDR> <next-hop> <interface> [metric]` | Router | Add static route |
-| `no ip route <CIDR> <next-hop> <interface>` | Router | Remove static route |
-| `reset` | PC/router | Clear learned simulation tables |
-| `help` | PC/router | Supported commands |
+- [Educator guide](docs/EDUCATOR_GUIDE.md)
+- [Student guide](docs/STUDENT_GUIDE.md)
+- [Complete lab catalog](docs/LAB_CATALOG.md)
+- [Example projects](examples/README.md)
 
-Select a switch and click MAC table to inspect learned MAC addresses. Select a cable and click Toggle link to simulate failure.
+All 22 examples can be opened directly. Examples 07, 08, 09, 15 and 16b intentionally contain faults. Use the lab catalog for actual destinations, tasks and expected results. The Teaching menu exports the full last command trace regardless of the current playback filter.
 
-## Example projects
+## Compatibility and modeling limitations
 
-See [examples/README.md](examples/README.md). Examples 07, 08 and 09 are intentionally broken. Use a small TTL on the routing loop to keep playback short.
+Project format 6 migrates formats 1–5. Older files default to VLAN 1 and enabled STP where applicable. Back up files before saving in the new format; older versions cannot reliably read new configurations.
 
-## Compatibility and limitations
-
-- Format 1 files migrate on opening; format 2 includes interface endpoints and static routes. Save under a new name to retain a copy usable in 0.4.
-- Playback is recorded after a completed command; learned tables reflect the final state, not the currently replayed event.
-- Packets are simplified models, not wire-format bytes; no real timings, checksums or packet captures.
-- Same-subnet default-TTL PC pings retain the legacy LAN path. ICMP errors are modeled for routed diagnostic probes, with no recursive errors or full RFC behavior.
-- Traceroute displays one probe per hop, no measured RTT.
-- No VLANs, STP, dynamic routing, ECMP, IPv6, NAT, DHCP, DNS, TCP/UDP applications or real network access.
-- Cyclic Layer 2 domains are rejected. New cables cannot connect the same pair of devices twice.
+- VLAN tags are modeled, with PCP/DEI fixed at zero. Trunks are configured manually; no DTP.
+- Logical router interfaces have independent simulated MAC addresses.
+- Common STP applies to all VLANs; convergence is immediate, not timer-driven. BPDU summaries are not wire packets. Mixed STP-disabled components are conservatively unmanaged and unsafe cycles reject traffic.
+- One physical cable per device pair. No RSTP, PVST, link aggregation or shared LAN segments.
+- Packets are simplified; no real timings, wire checksums or PCAP. Replay does not rewind learned tables.
+- No dynamic routing, ECMP, IPv6, NAT, DHCP, DNS, TCP/UDP applications or real network access.
+- No automatic assessment or LMS integration yet.
 
 ## Architecture
 
-`models.py` holds topology data; `networking.py` handles Ethernet/ARP and LAN traffic; `routing.py` handles IPv4 forwarding and diagnostics; `commands.py` interprets console commands; `main_window.py`, `graphics.py`, `router_config.py` and `playback.py` provide the Qt interface; `storage.py` manages JSON.
+`models.py` defines topology and persistence; `networking.py` implements Ethernet/ARP; `routing.py` implements IPv4 and diagnostics; `vlans.py`, `subinterfaces.py` and `stp.py` handle logical connectivity; `education.py` describes teaching views and reports; `commands.py` interprets simulated commands. Qt GUI code lives in `main_window.py`, `graphics.py`, configuration dialogs and `playback.py`.
 
 ## Testing
 
@@ -133,6 +98,10 @@ See [examples/README.md](examples/README.md). Examples 07, 08 and 09 are intenti
 python -m unittest discover -s test -v
 ```
 
-Install requirements before running the full suite. GitHub Actions runs Python 3.11 with Qt offscreen. See the GitHub Actions workflow for automated test results.
+GitHub Actions runs the suite with Python 3.11 and Qt offscreen. Install dependencies before testing. See the Actions tab for actual results by commit.
 
-See [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
+## Citation and contributions
+
+See [CITATION.cff](CITATION.cff), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+A formal software license remains pending maintainer approval. Public repository visibility does not itself grant a general license for reuse or redistribution.

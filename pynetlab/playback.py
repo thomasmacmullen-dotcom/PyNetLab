@@ -36,7 +36,9 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        layout.addWidget(QLabel("Orange: ARP | Blue: request | Green: reply | Red: drop | Purple: routing | Cyan: TTL"))
+        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag | Cyan: TTL")
+        legend.setWordWrap(True)
+        layout.addWidget(legend)
         self.filter=QComboBox()
         self.filter.addItems(FILTERS)
         layout.addWidget(self.filter)
@@ -103,10 +105,13 @@ class PlaybackDock(QDockWidget):
             self.restart()
         if self.index < 0:
             self.advance()
-        self.timer.start()
+        if self.index>=0:
+            self.timer.start()
 
     def step(self):
         self.timer.stop()
+        if not self.events:
+            return
         if self.index >= 0 and self.progress < 1:
             self.progress = 1
             self.draw()

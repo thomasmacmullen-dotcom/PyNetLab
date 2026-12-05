@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6 RC1 (release candidate)
+
+Consolidated current documentation and release notes; updated version and citation metadata; added contributor conduct and issue templates; polished playback legend and empty-filter handling; extended offscreen GUI and project migration regression coverage. No new networking protocols or project format changes.
+
 ## 0.6 Beta 1 (development)
 
 Educational topology views, labels, legend, teaching menu, text exports, playback filters, persistent router console context and preserved convergence summaries.

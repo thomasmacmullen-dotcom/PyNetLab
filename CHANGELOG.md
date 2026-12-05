@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 Alpha 1 (development)
+
+Server endpoint, persisted service flags and client settings, minimal UDP model, routed one-way probe, inspector/filter/export support and format 7. DHCP/DNS protocol handlers deferred.
+
 ## 0.6.0 (December 5, 2026)
 
 Stable release: VLAN isolation, 802.1Q trunks, router-on-a-stick, common spanning tree, four teaching views, eight playback filters, text exports, 22 classroom labs, educator and student guides, citation metadata, and 85 regression test methods. Project format 6; no additional runtime dependencies. RC1 automated validation passed.

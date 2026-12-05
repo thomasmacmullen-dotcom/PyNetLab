@@ -39,6 +39,7 @@ from .router_config import InterfaceDialog, RouteDialog, SubinterfaceDialog
 from .switch_config import VlanDialog
 from .stp_config import StpDialog
 from .stp import show as show_stp
+from .service_config import ServiceDialog
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
@@ -116,7 +117,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.6 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.7 Alpha 1 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -258,7 +259,7 @@ class MainWindow(QMainWindow):
         previous = self.console_device.currentData()
         self.console_device.clear()
         for device in self.topology.devices:
-            if device.device_type in ("pc", "router", "switch"):
+            if device.device_type in ("pc", "router", "switch","server"):
                 self.console_device.addItem(device.name, device.id)
         index = self.console_device.findData(previous)
         if index >= 0:
@@ -304,7 +305,7 @@ class MainWindow(QMainWindow):
         description.setStyleSheet("color: #647487; font-size: 11px; padding: 3px 5px 8px 5px;")
         layout.addWidget(description)
 
-        for kind, label in (("pc", "＋  Add PC"), ("switch", "＋  Add Switch"), ("router", "＋  Add Router")):
+        for kind, label in (("pc", "＋  Add PC"), ("switch", "＋  Add Switch"), ("router", "＋  Add Router"), ("server","＋  Add Server")):
             button = QPushButton(label)
             button.setMinimumHeight(38)
             button.clicked.connect(lambda checked=False, device_kind=kind: self._add_device(device_kind))
@@ -369,6 +370,10 @@ class MainWindow(QMainWindow):
         self.stp_status_button.clicked.connect(self._show_stp)
         self.stp_status_button.setEnabled(False)
         layout.addWidget(self.stp_status_button)
+        self.service_button=QPushButton('Configure network services')
+        self.service_button.clicked.connect(self._configure_services)
+        self.service_button.setEnabled(False)
+        layout.addWidget(self.service_button)
         layout.addStretch(1)
         self._set_property_fields_enabled(False)
         return panel
@@ -380,6 +385,7 @@ class MainWindow(QMainWindow):
         self.vlan_button.setEnabled(False)
         self.stp_button.setEnabled(False)
         self.stp_status_button.setEnabled(False)
+        self.service_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
@@ -419,6 +425,14 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _configure_services(self):
+        selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
+        if len(selected)==1 and selected[0].device.device_type in ("pc","server"):
+            if ServiceDialog(selected[0].device,self).exec():
+                self.playback.clear()
+                self.simulator.reset()
+                self._refresh_stp_styles()
 
     def _configure_subinterfaces(self) -> None:
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
@@ -603,6 +617,7 @@ class MainWindow(QMainWindow):
         self.vlan_button.setEnabled(device.device_type == "switch")
         self.stp_button.setEnabled(device.device_type=="switch")
         self.stp_status_button.setEnabled(device.device_type=="switch")
+        self.service_button.setEnabled(device.device_type in ("pc","server"))
 
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
@@ -667,7 +682,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.6 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.7 Alpha 1 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -685,7 +700,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.7 Alpha 1")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -708,7 +723,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.7 Alpha 1")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

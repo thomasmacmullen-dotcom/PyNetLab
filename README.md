@@ -1,3 +1,7 @@
+# PyNetLab 0.7 Alpha 1: Server architecture
+
+Development build. Add a Server from the palette, configure static IPv4, and select Configure network services to persist DHCP/DNS enable flags and DNS server address. Flags are configuration only; no DHCP or DNS handlers yet. `udp-probe <IP> <source-port> <destination-port>` delivers a one-way modeled datagram across the existing network; it does not check listening services or produce a response. UDP playback filter and inspector show ports. Format 7 migrates formats 1–6. Stable v0.6 remains tagged for research reproducibility.
+
 # PyNetLab 0.6
 
 **An interactive network laboratory for computer science education.**

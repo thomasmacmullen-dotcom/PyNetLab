@@ -1,6 +1,7 @@
 """Teaching views and recorded-event export helpers."""
 from .vlans import access_vlan,eligible,allowed_text
 from .subinterfaces import interface_lines
+from .services import service_lines,HOST_TYPES
 from .stp import show as show_stp
 
 MODES=("Physical","VLAN","STP","IP")
@@ -8,7 +9,7 @@ LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: dis
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -78,8 +79,8 @@ def node_description(t,d,tree,mode):
     elif mode=="IP":
         addresses=[]
         for p in d.interfaces:
-            ip=d.ip_address if d.device_type=="pc" and p is d.interfaces[0] else p.ip_address
-            mask=d.subnet_mask if d.device_type=="pc" and p is d.interfaces[0] else p.subnet_mask
+            ip=d.ip_address if d.device_type in HOST_TYPES and p is d.interfaces[0] else p.ip_address
+            mask=d.subnet_mask if d.device_type in HOST_TYPES and p is d.interfaces[0] else p.subnet_mask
             if not ip: continue
             try: address=f"{ip}/{IPv4Network(f'{ip}/{mask}',strict=False).prefixlen}"
             except ValueError: address=f"{ip} (invalid mask)"
@@ -96,6 +97,7 @@ def matches(event,category):
         or category=="802.1Q" and (event.kind=="tag" or f is not None and f.vlan_tag is not None)
         or category=="IPv4 routing" and event.kind in ("route","ttl","encapsulate")
         or category=="ICMP" and payload.startswith("ICMP")
+        or category=="UDP" and f is not None and f.udp is not None
         or category=="STP" and event.kind.startswith("stp")
         or category=="Warnings / errors" and (event.kind in ("warning","drop","icmp_error") or payload in ("ICMP Time Exceeded","ICMP Destination Unreachable")))
 
@@ -107,7 +109,11 @@ def export_trace(command,output,trace,events):
         if event.frame:
             f=event.frame
             lines.append(f"    {f.payload}: {f.source_mac} -> {f.destination_mac}, VID {f.vlan_tag if f.vlan_tag is not None else 'untagged'}")
-            lines.append(f"    IP: {f.source_ip} -> {f.destination_ip}, TTL {f.ttl}, ICMP code {f.icmp_code}")
+            lines.append(f"    IP: {f.source_ip} -> {f.destination_ip}, TTL {f.ttl}")
+            if f.udp:
+                lines.append(f"    UDP: {f.udp.source_port} -> {f.udp.destination_port}; transaction {f.udp.transaction_id}; {f.udp.message_type}")
+            elif f.payload.startswith("ICMP"):
+                lines.append(f"    ICMP code {f.icmp_code}")
     return "\n".join(lines)+"\n"
 
 def network_summary(t,sim):
@@ -116,7 +122,8 @@ def network_summary(t,sim):
     lines=["PyNetLab network configuration summary",f"Devices: {len(t.devices)} | Cables: {len(t.cables)}",f"STP blocked links: {len(tree.blocked)}",""]
     for d in t.devices:
         lines.extend([f"=== {d.name} ({d.device_type}) ===",*interface_lines(d)])
-        if d.device_type=="pc": lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
+        if d.device_type in HOST_TYPES: lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
+        if d.device_type in HOST_TYPES: lines.extend(service_lines(d))
         if d.device_type=="switch": lines.extend(vlan_lines(d)+trunk_lines(d,t)+show_stp(t,d,tree,root_only=True))
         if d.device_type=="router": lines.extend(sim.routing_table(d))
         lines.append("")

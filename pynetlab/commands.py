@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .services import HOST_TYPES,UDPDatagram,service_lines,configure_services,configure_client
 from .stp import apply_config as apply_stp, show as show_stp
 from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
 from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
@@ -27,6 +28,25 @@ class CommandProcessor:
             device = self.simulator.topology.get_device(device_id)
         except KeyError as exc:
             return [str(exc)], []
+        if device.device_type in HOST_TYPES:
+            try:
+                if parts==["show","services"]:
+                    return service_lines(device),[]
+                if verb=="service" and len(parts)==3 and device.device_type=="server":
+                    if parts[1] not in ("dhcp","dns") or parts[2] not in ("enable","disable"):
+                        raise ValueError("Use service dhcp|dns enable|disable.")
+                    configure_services(device,{**device.services,parts[1]:parts[2]=="enable"})
+                    return service_lines(device),[]
+                if verb=="dns-server" and len(parts)==2:
+                    configure_client(device,device.address_mode,"" if parts[1]=="none" else parts[1])
+                    return service_lines(device),[]
+                if verb=="udp-probe" and len(parts)==4:
+                    result=self.simulator.udp_probe(device_id,parts[1],UDPDatagram(int(parts[2]),int(parts[3]),"UDP probe"))
+                    return result.lines,result.trace
+                if verb=="ipconfig" and parts[1:] in (["/renew"],["/release"]):
+                    return ["DHCP client operations are planned for Alpha 2."],[]
+            except ValueError as exc:
+                return [str(exc)],[]
         if device.device_type == "switch" and verb != "reset":
             return self.switch_command(device, parts), []
         if verb in ("ping", "tracert", "traceroute"):
@@ -42,7 +62,7 @@ class CommandProcessor:
                 return result.lines,result.trace
             except ValueError as exc:
                 return [str(exc)],[]
-        if verb == "route" and parts[1:] == ["print"] and device.device_type == "pc":
+        if verb == "route" and parts[1:] == ["print"] and device.device_type in HOST_TYPES:
             try:
                 ip, net = self.simulator._interface(device)
                 return [f"{device.name} routing table",f"{net} on-link via {ip}",
@@ -52,7 +72,7 @@ class CommandProcessor:
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  show services", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable"] if device.device_type=="server" else []), "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []

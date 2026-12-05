@@ -13,6 +13,7 @@ from .subinterfaces import interface_up, wire_tag, router_ingress
 from .stp import calculate, signature
 
 from .models import Device, Topology
+from .services import HOST_TYPES,UDPDatagram
 
 BROADCAST = "ff:ff:ff:ff:ff:ff"
 
@@ -29,6 +30,7 @@ class EthernetFrame:
     icmp_code: int = 0
     quoted_packet: str | None = None
     vlan_tag: int | None = None
+    udp: UDPDatagram | None = None
 
 
 @dataclass(frozen=True)
@@ -86,11 +88,11 @@ class NetworkSimulator(ConnectedRouting):
             wanted = IPv4Address(ip_text)
         except ValueError as exc:
             raise ValueError(f"'{ip_text}' is not a valid IPv4 address.") from exc
-        matches = [d for d in self.topology.devices if d.device_type == "pc" and d.ip_address == str(wanted)]
+        matches = [d for d in self.topology.devices if d.device_type in HOST_TYPES and d.ip_address == str(wanted)]
         if not matches:
             raise ValueError(f"Destination host {wanted} was not found in this topology.")
         if len(matches) > 1:
-            raise ValueError(f"More than one PC is configured with {wanted}; resolve the duplicate IP address.")
+            raise ValueError(f"More than one host is configured with {wanted}; resolve the duplicate IP address.")
         return matches[0]
 
     def reset(self) -> None:
@@ -181,12 +183,12 @@ class NetworkSimulator(ConnectedRouting):
             processed.add((node, incoming))
             device = self.topology.get_device(node)
             self.events.append(SimulationEvent("transmit", f"{self.topology.get_device(sender).name} -> {device.name}: {frame.payload}", sender, node, incoming, frame))
-            if device.device_type == "pc" and frame.vlan_tag is not None:
+            if device.device_type in HOST_TYPES and frame.vlan_tag is not None:
                 message = f"{device.name}: tagged frame rejected; endpoint has no 802.1Q subinterface."
                 trace.append(message)
                 self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                 continue
-            if device.device_type == "pc":
+            if device.device_type in HOST_TYPES:
                 if frame.destination_mac in (BROADCAST, self.mac_for(device)):
                     delivered.add(node)
                     trace.append(f"{device.name}: receives {frame.payload}.")
@@ -257,14 +259,14 @@ class NetworkSimulator(ConnectedRouting):
         self.events = []
         try:
             source = self.topology.get_device(source_id)
-            if source.device_type not in ("pc", "router"):
-                raise ValueError("Ping requires a PC or router.")
+            if source.device_type not in (*HOST_TYPES, "router"):
+                raise ValueError("Ping requires an endpoint or router.")
             target, _ = self.endpoint(destination_ip)
             if source.device_type == "router" or target is None or target.device_type == "router" or ttl != 128:
                 return self.diagnostic_ping(source,destination_ip,count,ttl,trace,EthernetFrame,SimulationEvent,SimulationResult)
             target = self._find_host(destination_ip)
             if target.id == source.id:
-                raise ValueError("Source and destination are the same PC.")
+                raise ValueError("Source and destination are the same host.")
             source_ip, source_net = self._interface(source)
             target_ip, target_net = self._interface(target)
             if target_ip not in source_net or source_ip not in target_net:
@@ -307,6 +309,30 @@ class NetworkSimulator(ConnectedRouting):
         except (KeyError, ValueError) as exc:
             self.events.append(SimulationEvent("drop", str(exc), target_id=source_id))
             return SimulationResult(False, [f"Ping failed: {exc}"], trace, list(self.events))
+
+    def udp_probe(self,source_id,destination,datagram):
+        """One-way modeled delivery, not a listening-port or application test."""
+        self.events=[]
+        trace=[]
+        try:
+            if not isinstance(datagram,UDPDatagram):
+                raise ValueError("Expected UDPDatagram.")
+            source=self.topology.get_device(source_id)
+            if source.device_type not in (*HOST_TYPES,"router"):
+                raise ValueError("UDP requires an endpoint or router.")
+            target,_=self.endpoint(destination)
+            if target is not None and target.id==source.id:
+                raise ValueError("Source and destination are the same device.")
+            origin=self._origin_ip(source,destination)
+            ttl,device,port=self._forward_ip(source,origin,destination,datagram.message_type,None,128,trace,EthernetFrame,SimulationEvent,udp=datagram)
+            message=f"UDP datagram delivered to {device.name}:{datagram.destination_port} (TTL {ttl}); no application response simulated."
+            trace.append(message)
+            self.events.append(SimulationEvent("complete",message,target_id=device.id))
+            return SimulationResult(True,[message],trace,list(self.events))
+        except (ValueError,KeyError) as exc:
+            message=f"UDP delivery failed: {exc}"
+            self.events.append(SimulationEvent("drop",message,target_id=source_id))
+            return SimulationResult(False,[message],trace,list(self.events))
 
     def ipconfig(self, device_id: str) -> list[str]:
         device = self.topology.get_device(device_id)

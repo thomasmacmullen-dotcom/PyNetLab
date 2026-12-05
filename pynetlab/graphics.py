@@ -13,11 +13,13 @@ DEVICE_COLORS = {
     "pc": QColor("#DCEEFF"),
     "switch": QColor("#DDF4E5"),
     "router": QColor("#FCE8D5"),
+    "server": QColor("#EDE9FE"),
 }
 DEVICE_ACCENTS = {
     "pc": QColor("#286090"),
     "switch": QColor("#247A4B"),
     "router": QColor("#A65B19"),
+    "server": QColor("#6D28D9"),
 }
 
 
@@ -62,7 +64,7 @@ class DeviceItem(QGraphicsObject):
         kind_font = QFont("Segoe UI", 8)
         painter.setFont(kind_font)
         painter.setPen(QColor("#4D5B68"))
-        kind_label = {"pc": "WORKSTATION", "switch": "SWITCH", "router": "ROUTER"}[self.device.device_type]
+        kind_label = {"pc": "WORKSTATION", "switch": "SWITCH", "router": "ROUTER", "server":"SERVER"}[self.device.device_type]
         painter.drawText(QRectF(8, 35, self.WIDTH - 16, 15), Qt.AlignmentFlag.AlignCenter, kind_label)
         label=self.device.ip_address if self.overlay_label is None else self.overlay_label
         if label:

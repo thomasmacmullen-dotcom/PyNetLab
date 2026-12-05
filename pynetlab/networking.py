@@ -8,6 +8,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
+from .vlans import access_vlan
 
 from .models import Device, Topology
 
@@ -35,6 +36,7 @@ class SimulationEvent:
     target_id: str = ""
     cable_id: str = ""
     frame: EthernetFrame | None = None
+    vlan: int | None = None
 
 
 
@@ -55,6 +57,7 @@ class NetworkSimulator(ConnectedRouting):
         self.arp_cache: dict[str, dict[str, str]] = {}
         self.mac_tables: dict[str, dict[str, str]] = {}
         self.router_arp: dict[str, dict[str, str]] = {}
+        self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
 
     @staticmethod
     def mac_for(device: Device) -> str:
@@ -87,14 +90,23 @@ class NetworkSimulator(ConnectedRouting):
         self.arp_cache.clear()
         self.mac_tables.clear()
         self.router_arp.clear()
+        self.vlan_mac_tables.clear()
 
     def mac_table(self, device_id: str) -> list[str]:
         device = self.topology.get_device(device_id)
         if device.device_type != "switch":
             raise ValueError("Select a switch.")
-        table = self.mac_tables.get(device_id, {})
-        return [f"{device.name} MAC table", "MAC address          Port (cable ID)",
-                *[f"{mac:<21}{port}" for mac, port in sorted(table.items())]]
+        tables = self.vlan_mac_tables.get(device_id, {})
+        cable_ports = {}
+        for cable in self.topology.cables:
+            if cable.source_id == device_id:
+                cable_ports[cable.id] = device.interface(cable.source_interface_id).name
+            elif cable.target_id == device_id:
+                cable_ports[cable.id] = device.interface(cable.target_interface_id).name
+        return [f"{device.name} MAC table", "VLAN  MAC address          Port",
+                *[f"{vid:<5} {mac:<21}{cable_ports.get(cid,cid)}"
+                  for vid, table in sorted(tables.items())
+                  for mac,cid in sorted(table.items())]]
 
     def _send(self, source: Device, frame: EthernetFrame, trace: list[str], outgoing_interface: str = "") -> set[str]:
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
@@ -110,6 +122,8 @@ class NetworkSimulator(ConnectedRouting):
                 endpoints[(cable.target_id, cable.id)] = cable.target_interface_id
         source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
                         if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
+        # Alpha 1 rejects physical switch cycles, even if VLAN configuration would break them.
+        # Access links are untagged; a receiving switch classifies on its own port.
         # Check the reachable switch domain for loops before delivering any frame.
         seen = set()
         def visit(node, incoming):
@@ -152,21 +166,29 @@ class NetworkSimulator(ConnectedRouting):
                 else:
                     self.events.append(SimulationEvent("filter", f"{device.name}:{interface.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
-            table = self.mac_tables.setdefault(node, {})
+            vid = access_vlan(device, endpoints[(node, incoming)])
+            if vid not in device.vlans:
+                self.events.append(SimulationEvent("drop", f"{device.name}: undefined VLAN {vid}.", sender,node,incoming,frame,vid))
+                continue
+            table = self.vlan_mac_tables.setdefault(node, {}).setdefault(vid, {})
+            # Preserve the original public VLAN 1 view for existing clients.
+            if vid == 1:
+                self.mac_tables[node] = table
             table[frame.source_mac] = incoming
-            trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]}.")
-            active = dict(ports[node])
+            trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
+            active = {p:d for p,d in ports[node] if access_vlan(device,endpoints[(node,p)]) == vid}
             destination = table.get(frame.destination_mac)
             if frame.destination_mac == BROADCAST or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")
-                outgoing = [(p, d) for p, d in ports[node] if p != incoming]
+                outgoing = [(p, d) for p, d in active.items() if p != incoming]
             elif destination == incoming:
                 trace.append(f"{device.name}: filters frame on incoming port.")
                 outgoing = []
             else:
                 trace.append(f"{device.name}: forwards unicast frame on port {destination[:8]}.")
                 outgoing = [(destination, active[destination])]
-            self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame))
+            trace[-1] += f" [VLAN {vid}]"
+            self.events.append(SimulationEvent("switch", trace[-1], sender, node, incoming, frame, vid))
             queue.extend((node, d, p) for p, d in outgoing)
         return delivered
 

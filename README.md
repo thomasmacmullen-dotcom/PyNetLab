@@ -1,3 +1,9 @@
+# PyNetLab 0.6 Alpha 1: Access VLANs
+
+Development build: create VLANs and assign switch ports using Configure VLANs or the switch console. Each switch learns MAC addresses per VLAN; flooding is confined to ingress VLAN. Switch-to-switch access links carry untagged frames, classified locally at both endpoints (mismatched access VLANs can bridge different VLAN numbers). No trunks, 802.1Q tags or STP yet. Physical switch cycles remain rejected. Format 3 persists VLAN configuration; v1/v2 migrate to default VLAN 1. Keep backups for v0.5. Save new projects separately.
+
+Commands: `show vlan brief`, `show mac address-table`, `show interfaces switchport`, `show running-config`, `vlan 10 Faculty`, `no vlan 10`, `switchport port1 access vlan 10`. Reassign ports before deleting a VLAN. Configuration changes through GUI or console reset learned tables.
+
 # PyNetLab 0.5
 
 PyNetLab is an educational Python/PySide6 desktop application for constructing, configuring and troubleshooting virtual Ethernet and IPv4 networks. Designed for undergraduate networking courses, it provides an accessible alternative to more complex network simulators. **All traffic is simulated in memory; no real packets are transmitted.**

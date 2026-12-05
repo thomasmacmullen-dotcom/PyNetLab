@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 Alpha 1 (development)
+
+Access VLANs, per-VLAN MAC tables and flooding, switch configuration editor and console, switch-local VLAN playback inspection, format 3 migration and classroom examples.
+
+
 ## 0.5.0 (2026-12-04)
 
 Stable IPv4 routing and internetworking milestone. Explicit interfaces, static/default routes, longest-prefix matching, multi-router forwarding, router console, TTL-aware diagnostics, ICMP error inspection and ten example projects. RC1 passed both automated workflows.

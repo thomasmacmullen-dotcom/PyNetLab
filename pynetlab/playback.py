@@ -117,6 +117,8 @@ class PlaybackDock(QDockWidget):
         self.timeline.blockSignals(False)
         self.timeline.scrollToItem(self.timeline.currentItem())
         lines = [event.kind.upper(), event.message]
+        if event.vlan is not None:
+            lines += [f"Switch-local VLAN: {event.vlan} (untagged access frame)"]
         frame = event.frame
         if frame:
             lines += ["", "Ethernet", f"Source MAC: {frame.source_mac}",

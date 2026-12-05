@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .vlans import vlan_lines, port_lines, change_vlan, delete_vlan, assign_port
 
 
 class CommandProcessor:
@@ -22,6 +23,8 @@ class CommandProcessor:
             device = self.simulator.topology.get_device(device_id)
         except KeyError as exc:
             return [str(exc)], []
+        if device.device_type == "switch" and verb != "reset":
+            return self.switch_command(device, parts), []
         if verb in ("ping", "tracert", "traceroute"):
             try:
                 if len(parts) == 2:
@@ -98,3 +101,32 @@ class CommandProcessor:
         except (ValueError, KeyError) as exc:
             return [f"Route configuration error: {exc}"]
         return ["Unknown router command. Type help."]
+
+    def switch_command(self, device, parts):
+        cmd=[p.lower() for p in parts]
+        sim=self.simulator
+        if cmd in (["help"],["?"]):
+            return ["show vlan brief","show mac address-table","show interfaces switchport",
+                    "show running-config","vlan <id> <name>","no vlan <id>",
+                    "switchport <port> access vlan <id>","reset"]
+        if cmd == ["show","vlan","brief"]:
+            return vlan_lines(device)
+        if cmd == ["show","mac","address-table"]:
+            return sim.mac_table(device.id)
+        if cmd == ["show","interfaces","switchport"]:
+            return port_lines(device)
+        if cmd == ["show","running-config"]:
+            return [device.name,*vlan_lines(device),*port_lines(device)]
+        try:
+            if cmd[0]=="vlan" and len(parts)>=3:
+                change_vlan(device,int(parts[1])," ".join(parts[2:]))
+            elif cmd[:2]==["no","vlan"] and len(parts)==3:
+                delete_vlan(device,int(parts[2]))
+            elif cmd[0]=="switchport" and len(parts)==5 and cmd[2:4]==["access","vlan"]:
+                assign_port(device,cmd[1],int(parts[4]))
+            else:
+                return ["Unknown switch command. Type help."]
+            sim.reset()
+            return ["VLAN configuration updated; learned tables cleared."]
+        except ValueError as exc:
+            return [f"VLAN configuration error: {exc}"]

@@ -157,6 +157,10 @@ class PlaybackDock(QDockWidget):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",
                           f"Sender IP: {frame.source_ip}", f"Target IP: {frame.destination_ip}"]
+            elif frame.udp is not None:
+                udp=frame.udp
+                lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 17 (UDP)","UDP (modeled)",f"Source port: {udp.source_port}",f"Destination port: {udp.destination_port}",f"Message: {udp.message_type}",f"Transaction ID: {udp.transaction_id}"]
+                lines.extend(f"{key}: {value}" for key,value in udp.data)
             else:
                 lines += ["EtherType: 0x0800", "IPv4 (simulated)",
                           f"Source IP: {frame.source_ip}", f"Destination IP: {frame.destination_ip}",

@@ -1,3 +1,7 @@
+# PyNetLab 0.6 Alpha 3: Router-on-a-stick
+
+Configure subinterfaces on a router using Configure subinterfaces or `subinterface eth0 10 192.168.10.1 255.255.255.0`. This unnumbers the physical parent; cables attach only to physical ports. Each logical port has its own modeled MAC and ARP table. Optional `native` uses untagged traffic; tagged frames are delivered only to matching enabled subinterfaces. The parent state controls logical interfaces. Connected and static routes use logical ports. Configure switch trunks and PC gateways to match. Console also supports `interface eth0.10`, `encapsulation dot1q 10 [native]`, `ip address <IP> <mask>`, `exit`, `no interface eth0.10`. Encapsulation is staged until the ip address command. Format 5 migrates formats 1–4. STP is deferred.
+
 # PyNetLab 0.6 Alpha 2: 802.1Q trunks
 
 Switch trunk ports transport multiple VLANs on one link. Non-native VLANs are tagged; native VLAN frames are untagged and classified by the receiving port. Tagged ingress on access ports and ordinary PC/router endpoints is rejected. Defined VLANs must also be allowed on trunks. Allowed lists accept comma-separated IDs, ranges and `all` (all locally defined VLANs). Native VLAN mismatches are reported and can bridge different VLAN numbers. Trunks are manually configured; no DTP, router subinterfaces or STP. Format 4 preserves trunk settings; formats 1–3 migrate. Use Configure VLANs, Apply selected port settings, then OK, or the switch console:

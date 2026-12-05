@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6 Alpha 3 (development)
+
+Router-on-a-stick, logical VLAN interfaces, parent state propagation, per-subinterface ARP and routes, tagged/native ingress and egress, staged GUI and console, format 5 migration, ten tests and three labs.
+
+
 ## 0.6 Alpha 2 (development)
 
 Modeled 802.1Q tags, access/trunk ingress and egress, native VLANs, allowed lists, mismatch warnings, staged trunk editor and commands, format 4 migration, inspector fields and three labs. Fix boolean VLAN ID validation before dictionary insertion.

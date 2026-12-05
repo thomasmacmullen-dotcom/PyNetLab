@@ -35,7 +35,7 @@ from .storage import load_topology, save_topology
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
 from .playback import PlaybackDock
-from .router_config import InterfaceDialog, RouteDialog
+from .router_config import InterfaceDialog, RouteDialog, SubinterfaceDialog
 from .switch_config import VlanDialog
 
 
@@ -113,7 +113,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 2 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Alpha 3 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -328,6 +328,10 @@ class MainWindow(QMainWindow):
         self.route_button.clicked.connect(self._configure_routes)
         self.route_button.setEnabled(False)
         layout.addWidget(self.route_button)
+        self.subinterface_button=QPushButton("Configure subinterfaces")
+        self.subinterface_button.clicked.connect(self._configure_subinterfaces)
+        self.subinterface_button.setEnabled(False)
+        layout.addWidget(self.subinterface_button)
         self.vlan_button = QPushButton("Configure VLANs")
         self.vlan_button.clicked.connect(self._configure_vlans)
         self.vlan_button.setEnabled(False)
@@ -339,6 +343,7 @@ class MainWindow(QMainWindow):
     def _set_property_fields_enabled(self, enabled: bool) -> None:
         self.interface_button.setEnabled(enabled)
         self.route_button.setEnabled(False)
+        self.subinterface_button.setEnabled(False)
         self.vlan_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
@@ -378,6 +383,16 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _configure_subinterfaces(self) -> None:
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)!=1 or selected[0].device.device_type!="router":
+            return
+        if SubinterfaceDialog(selected[0].device,self).exec():
+            self.playback.clear()
+            self.simulator.reset()
+            selected[0].refresh()
+            self._selection_changed()
 
     def _configure_vlans(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -484,6 +499,7 @@ class MainWindow(QMainWindow):
         self.gateway_edit.setText(device.default_gateway)
         self._set_property_fields_enabled(True)
         self.route_button.setEnabled(device.device_type == "router")
+        self.subinterface_button.setEnabled(device.device_type == "router")
         self.vlan_button.setEnabled(device.device_type == "switch")
 
     def _apply_properties(self) -> None:
@@ -545,7 +561,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.6 Alpha 2 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.6 Alpha 3 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -563,7 +579,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Alpha 2")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.6 Alpha 3")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -584,7 +600,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Alpha 2")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.6 Alpha 3")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

@@ -1,0 +1,632 @@
+{
+  "format_version": 5,
+  "devices": [
+    {
+      "id": "s",
+      "device_type": "switch",
+      "name": "Switch 1",
+      "x": 0,
+      "y": 100,
+      "ip_address": "",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "s-p0",
+          "device_id": "s",
+          "name": "port1",
+          "mac_address": "02:00:00:63:01:00",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p1",
+          "device_id": "s",
+          "name": "port2",
+          "mac_address": "02:00:00:63:01:01",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p2",
+          "device_id": "s",
+          "name": "port3",
+          "mac_address": "02:00:00:63:01:02",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p3",
+          "device_id": "s",
+          "name": "port4",
+          "mac_address": "02:00:00:63:01:03",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p4",
+          "device_id": "s",
+          "name": "port5",
+          "mac_address": "02:00:00:63:01:04",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p5",
+          "device_id": "s",
+          "name": "port6",
+          "mac_address": "02:00:00:63:01:05",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p6",
+          "device_id": "s",
+          "name": "port7",
+          "mac_address": "02:00:00:63:01:06",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p7",
+          "device_id": "s",
+          "name": "port8",
+          "mac_address": "02:00:00:63:01:07",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p8",
+          "device_id": "s",
+          "name": "port9",
+          "mac_address": "02:00:00:63:01:08",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p9",
+          "device_id": "s",
+          "name": "port10",
+          "mac_address": "02:00:00:63:01:09",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p10",
+          "device_id": "s",
+          "name": "port11",
+          "mac_address": "02:00:00:63:01:0a",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p11",
+          "device_id": "s",
+          "name": "port12",
+          "mac_address": "02:00:00:63:01:0b",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p12",
+          "device_id": "s",
+          "name": "port13",
+          "mac_address": "02:00:00:63:01:0c",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p13",
+          "device_id": "s",
+          "name": "port14",
+          "mac_address": "02:00:00:63:01:0d",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p14",
+          "device_id": "s",
+          "name": "port15",
+          "mac_address": "02:00:00:63:01:0e",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p15",
+          "device_id": "s",
+          "name": "port16",
+          "mac_address": "02:00:00:63:01:0f",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p16",
+          "device_id": "s",
+          "name": "port17",
+          "mac_address": "02:00:00:63:01:10",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p17",
+          "device_id": "s",
+          "name": "port18",
+          "mac_address": "02:00:00:63:01:11",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p18",
+          "device_id": "s",
+          "name": "port19",
+          "mac_address": "02:00:00:63:01:12",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p19",
+          "device_id": "s",
+          "name": "port20",
+          "mac_address": "02:00:00:63:01:13",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p20",
+          "device_id": "s",
+          "name": "port21",
+          "mac_address": "02:00:00:63:01:14",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p21",
+          "device_id": "s",
+          "name": "port22",
+          "mac_address": "02:00:00:63:01:15",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p22",
+          "device_id": "s",
+          "name": "port23",
+          "mac_address": "02:00:00:63:01:16",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "s-p23",
+          "device_id": "s",
+          "name": "port24",
+          "mac_address": "02:00:00:63:01:17",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default",
+        "10": "Faculty",
+        "20": "Students"
+      },
+      "access_vlans": {
+        "s-p0": 10,
+        "s-p1": 20
+      },
+      "trunks": {
+        "s-p23": {
+          "native": 1,
+          "allowed": [
+            10,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "id": "r",
+      "device_type": "router",
+      "name": "Router 1",
+      "x": 0,
+      "y": -140,
+      "ip_address": "",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "r-p0",
+          "device_id": "r",
+          "name": "eth0",
+          "mac_address": "02:00:00:63:02:00",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "r-p1",
+          "device_id": "r",
+          "name": "eth1",
+          "mac_address": "02:00:00:63:02:01",
+          "ip_address": "10.0.0.1",
+          "subnet_mask": "255.255.255.252",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "r-p2",
+          "device_id": "r",
+          "name": "eth2",
+          "mac_address": "02:00:00:63:02:02",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "r-p3",
+          "device_id": "r",
+          "name": "eth3",
+          "mac_address": "02:00:00:63:02:03",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "r-sub10",
+          "device_id": "r",
+          "name": "eth0.10",
+          "mac_address": "02:00:00:63:02:a",
+          "ip_address": "192.168.10.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "r-p0",
+          "vlan_id": 10,
+          "native": false
+        },
+        {
+          "id": "r-sub20",
+          "device_id": "r",
+          "name": "eth0.20",
+          "mac_address": "02:00:00:63:02:14",
+          "ip_address": "192.168.20.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "r-p0",
+          "vlan_id": 20,
+          "native": false
+        }
+      ],
+      "static_routes": [
+        {
+          "destination": "192.168.30.0/24",
+          "next_hop": "10.0.0.2",
+          "interface_id": "r-p1",
+          "metric": 1
+        }
+      ],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {}
+    },
+    {
+      "id": "a",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -250,
+      "y": 250,
+      "ip_address": "192.168.10.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.10.1",
+      "interfaces": [
+        {
+          "id": "a-p0",
+          "device_id": "a",
+          "name": "eth0",
+          "mac_address": "02:00:00:63:03:00",
+          "ip_address": "192.168.10.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {}
+    },
+    {
+      "id": "b",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 250,
+      "y": 250,
+      "ip_address": "192.168.30.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.30.1",
+      "interfaces": [
+        {
+          "id": "b-p0",
+          "device_id": "b",
+          "name": "eth0",
+          "mac_address": "02:00:00:63:04:00",
+          "ip_address": "192.168.30.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {}
+    },
+    {
+      "id": "c",
+      "device_type": "pc",
+      "name": "PC 3",
+      "x": 250,
+      "y": 100,
+      "ip_address": "192.168.20.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.20.1",
+      "interfaces": [
+        {
+          "id": "c-p0",
+          "device_id": "c",
+          "name": "eth0",
+          "mac_address": "02:00:00:63:05:00",
+          "ip_address": "192.168.20.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {}
+    },
+    {
+      "id": "q",
+      "device_type": "router",
+      "name": "Router 2",
+      "x": 350,
+      "y": -140,
+      "ip_address": "192.168.30.1",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "q-p0",
+          "device_id": "q",
+          "name": "eth0",
+          "mac_address": "02:00:00:63:06:00",
+          "ip_address": "192.168.30.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "q-p1",
+          "device_id": "q",
+          "name": "eth1",
+          "mac_address": "02:00:00:63:06:01",
+          "ip_address": "10.0.0.2",
+          "subnet_mask": "255.255.255.252",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "q-p2",
+          "device_id": "q",
+          "name": "eth2",
+          "mac_address": "02:00:00:63:06:02",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "q-p3",
+          "device_id": "q",
+          "name": "eth3",
+          "mac_address": "02:00:00:63:06:03",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [
+        {
+          "destination": "192.168.10.0/24",
+          "next_hop": "10.0.0.1",
+          "interface_id": "q-p1",
+          "metric": 1
+        },
+        {
+          "destination": "192.168.20.0/24",
+          "next_hop": "10.0.0.1",
+          "interface_id": "q-p1",
+          "metric": 1
+        }
+      ],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {}
+    }
+  ],
+  "cables": [
+    {
+      "id": "c0",
+      "source_id": "a",
+      "target_id": "s",
+      "source_interface_id": "a-p0",
+      "target_interface_id": "s-p0",
+      "enabled": true
+    },
+    {
+      "id": "c1",
+      "source_id": "r",
+      "target_id": "s",
+      "source_interface_id": "r-p0",
+      "target_interface_id": "s-p23",
+      "enabled": true
+    },
+    {
+      "id": "c2",
+      "source_id": "c",
+      "target_id": "s",
+      "source_interface_id": "c-p0",
+      "target_interface_id": "s-p1",
+      "enabled": true
+    },
+    {
+      "id": "c3",
+      "source_id": "b",
+      "target_id": "q",
+      "source_interface_id": "b-p0",
+      "target_interface_id": "q-p0",
+      "enabled": true
+    },
+    {
+      "id": "c4",
+      "source_id": "r",
+      "target_id": "q",
+      "source_interface_id": "r-p1",
+      "target_interface_id": "q-p1",
+      "enabled": true
+    }
+  ]
+}

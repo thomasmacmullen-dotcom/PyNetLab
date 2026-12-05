@@ -5,3 +5,5 @@ Open JSON files using File > Open. Run ping from PC 1 to PC 2 (192.168.1.11 for 
 ## VLAN labs (0.6)
 
 11 and 12: access VLAN isolation and broadcast containment. 13: VLAN 10 and 20 both cross the trunk. 14: VLAN 10 is native (untagged), VLAN 20 tagged. 15: Switch 2 excludes VLAN 10 from its trunk; PC 1 to PC 2 fails, PC 3 to PC 4 works. All use 192.168.1.10–13. Restore VLAN 10 with `switchport port24 trunk allowed vlan 10,20` on Switch 2.
+
+16: router-on-a-stick, PC 1 192.168.10.10 to PC 2 192.168.20.10 should succeed, TTL 127. 16b: VLAN 20 router subinterface incorrectly native; repair with `subinterface eth0 20 192.168.20.1 255.255.255.0`. 16c: PC 1 to PC 2 (192.168.30.10) crosses two routers, TTL 126. PC 3 is in VLAN 20.

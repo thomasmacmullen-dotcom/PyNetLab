@@ -9,6 +9,7 @@ from dataclasses import dataclass, field, replace
 from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
 from .vlans import ingress_vlan, eligible, egress_tag
+from .subinterfaces import interface_up, wire_tag, router_ingress
 
 from .models import Device, Topology
 
@@ -121,6 +122,13 @@ class NetworkSimulator(ConnectedRouting):
                 ports[cable.target_id].append((cable.id, cable.source_id))
                 endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
                 endpoints[(cable.target_id, cable.id)] = cable.target_interface_id
+        if source.device_type=="router" and outgoing_interface:
+            logical=source.interface(outgoing_interface)
+            if not interface_up(source,logical):
+                return set()
+            if logical.parent_id:
+                frame=replace(frame,vlan_tag=wire_tag(logical))
+                outgoing_interface=logical.parent_id
         source_ports = [(port, neighbor) for port, neighbor in ports[source.id]
                         if not outgoing_interface or endpoints[(source.id, port)] == outgoing_interface]
         # Alpha 1 rejects physical switch cycles, even if VLAN configuration would break them.
@@ -150,7 +158,7 @@ class NetworkSimulator(ConnectedRouting):
             processed.add((node, incoming))
             device = self.topology.get_device(node)
             self.events.append(SimulationEvent("transmit", f"{self.topology.get_device(sender).name} -> {device.name}: {frame.payload}", sender, node, incoming, frame))
-            if device.device_type != "switch" and frame.vlan_tag is not None:
+            if device.device_type == "pc" and frame.vlan_tag is not None:
                 message = f"{device.name}: tagged frame rejected; endpoint has no 802.1Q subinterface."
                 trace.append(message)
                 self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
@@ -164,7 +172,12 @@ class NetworkSimulator(ConnectedRouting):
                     self.events.append(SimulationEvent("filter", f"{device.name}: destination MAC does not match.", sender, node, incoming, frame))
                 continue
             if device.device_type != "switch":
-                interface = device.interface(endpoints[(node, incoming)])
+                interface = router_ingress(device,endpoints[(node,incoming)],frame.vlan_tag)
+                if interface is None:
+                    message=f"{device.name}: no enabled router interface for VLAN tag {frame.vlan_tag}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
+                    continue
                 if frame.destination_mac in (BROADCAST, interface.mac_address):
                     delivered.add(interface.id)
                     trace.append(f"{device.name}:{interface.name} receives {frame.payload}.")

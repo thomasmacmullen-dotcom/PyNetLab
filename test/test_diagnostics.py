@@ -53,4 +53,4 @@ class DiagnosticsTests(unittest.TestCase):
                 a=next(d for d in t.devices if d.name=="PC 1")
                 b=next(d for d in t.devices if d.name=="PC 2")
                 result=NetworkSimulator(t).ping(a.id,b.ip_address,1,ttl=8 if path.name.startswith("08") else 128)
-                self.assertEqual(result.success,not path.name.startswith(("07","08","09","15")),result.lines)
+                self.assertEqual(result.success,not path.name.startswith(("07","08","09","15","16b")),result.lines)

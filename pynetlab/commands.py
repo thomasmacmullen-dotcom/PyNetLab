@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
 from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
                     trunk_lines, set_mode, set_trunk, parse_allowed)
 
@@ -10,6 +11,7 @@ from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_por
 class CommandProcessor:
     def __init__(self, simulator: NetworkSimulator) -> None:
         self.simulator = simulator
+        self.interface_context = {}
 
     def execute(self, device_id: str, command: str) -> tuple[list[str], list[str]]:
         self.simulator.events = []
@@ -74,17 +76,56 @@ class CommandProcessor:
         if cmd in (["help"], ["?"]):
             return ["show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
-                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset"]
+                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset",
+                    "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
+                    "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
         if cmd == ["show", "ip", "route"]:
             return sim.routing_table(device)
         if cmd in (["show", "ip", "interface", "brief"], ["show", "interfaces"]):
-            return [f"{p.name} {p.ip_address or 'unassigned'} / {p.subnet_mask} {'enabled' if p.enabled else 'disabled'} {p.mac_address}" for p in device.interfaces]
+            return interface_lines(device)
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *[f"interface {p.name}: {p.ip_address or 'unassigned'} {p.subnet_mask} {'enabled' if p.enabled else 'disabled'}" for p in device.interfaces],
+            return [device.name, *interface_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd==["exit"]:
+                self.interface_context.pop(device.id,None)
+                return ["Exited interface configuration."]
+            if cmd[0]=="interface" and len(parts)==2:
+                parent,separator,vid=parts[1].rpartition(".")
+                if not separator or not any(p.name==parent and not p.parent_id for p in device.interfaces):
+                    raise ValueError("Use interface <physical-port.VLAN>.")
+                from .vlans import check_vid
+                vid=int(vid)
+                check_vid(vid)
+                existing=next((p for p in device.interfaces if p.name==parts[1] and p.parent_id),None)
+                self.interface_context[device.id]={"parent":parent,"vid":vid,"native":existing.native if existing else False}
+                return [f"Selected {parts[1]}; configure encapsulation and IPv4 address."]
+            if cmd[:2]==["encapsulation","dot1q"] and len(parts) in (3,4):
+                ctx=self.interface_context.get(device.id)
+                if ctx is None or int(parts[2])!=ctx["vid"] or (len(parts)==4 and cmd[3]!="native"):
+                    raise ValueError("Select a matching subinterface first.")
+                ctx["native"]=len(parts)==4
+                return ["Encapsulation staged; ip address applies configuration."]
+            if cmd[:2]==["ip","address"] and len(parts)==4:
+                ctx=self.interface_context.get(device.id)
+                if ctx is None:
+                    raise ValueError("Select a subinterface first.")
+                configure_subinterface(device,ctx["parent"],ctx["vid"],parts[2],parts[3],ctx["native"])
+                sim.reset()
+                return ["Subinterface configured; physical parent unnumbered."]
+            if cmd[0]=="subinterface" and len(parts) in (5,6):
+                if len(parts)==6 and cmd[5]!="native":
+                    raise ValueError("Optional argument must be native.")
+                configure_subinterface(device,parts[1],int(parts[2]),parts[3],parts[4],len(parts)==6)
+                sim.reset()
+                return ["Subinterface configured; physical parent unnumbered."]
+            if cmd[:2]==["no","interface"] and len(parts)==3:
+                remove_subinterface(device,parts[2])
+                self.interface_context.pop(device.id,None)
+                sim.reset()
+                return ["Subinterface removed."]
             if cmd[:2] == ["ip", "route"] and len(parts) in (5,6):
                 port = next((p for p in device.interfaces if p.name == parts[4]), None)
                 if port is None:

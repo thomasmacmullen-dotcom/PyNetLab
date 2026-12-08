@@ -1,10 +1,10 @@
-# PyNetLab 0.7 RC1
+# PyNetLab 0.7
 
 **An interactive network laboratory for computer science education.**
 
 PyNetLab is a Python/PySide6 desktop simulator for building, configuring, inspecting and troubleshooting Ethernet and IPv4 networks. All traffic is modeled in memory; no real packets, virtual machines or proprietary router images are required.
 
-This release candidate adds DHCP and DNS network services to stable v0.6. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.
+This stable release adds DHCP and DNS network services to stable v0.6. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.
 
 ## Features
 

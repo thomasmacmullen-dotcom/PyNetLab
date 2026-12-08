@@ -1,15 +1,15 @@
-# PyNetLab v0.7 RC1
+# PyNetLab v0.7: Network Services
 
-Release candidate for network services. Stable v0.6 remains unchanged and is the research baseline.
+Stable release prepared December 8, 2026. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.
 
 ## Highlights
-DHCP client/server, pools, exclusions, MAC reservations, runtime leases, DORA and relay; DNS A/CNAME/PTR, positive TTL cache, hostname ping/traceroute; graphical configuration and service status; five topology modes and eleven filters; 34 labs; format 7 compatibility.
+- DHCP server/client, DORA, pools, exclusions, MAC reservations, runtime leases and routed relay.
+- DNS A, CNAME and PTR records, routed UDP queries/replies, positive TTL caching and hostname diagnostics.
+- Graphical service editors, helper configuration, runtime lease/cache/relay tables.
+- Five topology views, eleven playback filters, 34 classroom labs, project format 7.
 
 ## Validation
-Beta 1 push and pull request workflows completed successfully. RC1 adds three GUI test methods (126 total expected) and more faithful migration fixtures. RC1 CI and manual acceptance must be confirmed before publication. Beta 1 manual MAC reservation check was not marked complete; RC1 includes a targeted automated reservation/exclusion test.
+Both RC1 GitHub Actions workflows completed successfully; RC1 contains 126 automated test methods. The maintainer accepted the release candidate. Stable metadata changes do not introduce protocol changes.
 
-## Known limits
-Modeled traffic only; DHCP duration metadata, one helper per interface, no relay chaining, simplified renew; local DNS only, no TCP fallback or recursion. Runtime state is not persisted. Formal license decision remains pending.
-
-## Release gate
-Confirm CI, complete manual MAC reservation and integrated campus checks, verify docs and tag stable v0.7 only after acceptance.
+## Known limitations
+All traffic is modeled. DHCP lease duration is metadata; renew repeats DORA; one helper per interface; no relay chaining or Option 82. DNS is local authoritative simulation with positive cache; no external recursion, TCP fallback or DNSSEC. Runtime leases and cache are not saved. UDP probes do not check application listeners. Formal software license selection remains pending.

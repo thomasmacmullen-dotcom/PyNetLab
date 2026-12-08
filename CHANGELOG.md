@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-08)
+
+Stable network services release. DHCP and DNS, graphical service configuration, five topology views, eleven event filters, 34 laboratory projects, and 126 regression test methods. Both RC1 workflows passed. Project format 7; formats 1–7 supported. The v0.6 research baseline is preserved.
+
 ## 0.7 RC1 (release candidate)
 
 Consolidated documentation and citation metadata, clarified playback legend and MAC reservation entry format, expanded compatibility fixtures, and added GUI regression coverage for reservations/exclusions, Cancel and integrated DHCP/DNS playback. No new protocols.

@@ -54,4 +54,4 @@ class ServiceTests(unittest.TestCase):
         c=CommandProcessor(self.sim)
         self.assertTrue(any("DNS (UDP 53): enabled" in s for s in c.execute(self.server.id,"service dns enable")[0]))
         self.assertTrue(any("delivered" in s for s in c.execute(self.pc.id,f"udp-probe {self.server.ip_address} 49152 53")[0]))
-        self.assertIn("Alpha 2",c.execute(self.pc.id,"ipconfig /renew")[0][0])
+        self.assertIn("DHCP addressing mode",c.execute(self.pc.id,"ipconfig /renew")[0][0])

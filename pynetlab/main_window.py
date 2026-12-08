@@ -117,7 +117,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.7 Alpha 1 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.7 Alpha 2 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -281,6 +281,7 @@ class MainWindow(QMainWindow):
         output, trace = self.command_processor.execute(device_id, command)
         self.last_trace=export_trace(f'{self.console_device.currentText()}> {command}',output,trace,self.simulator.events)
         self._refresh_stp_styles()
+        self._selection_changed()
         if self.simulator.events and self.visual_checkbox.isChecked():
             self.playback.show()
             self.playback.load(self.simulator.events)
@@ -682,7 +683,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.7 Alpha 1 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.7 Alpha 2 — Network Simulator")
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -700,7 +701,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.7 Alpha 1")
+            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.7 Alpha 2")
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -723,7 +724,7 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.7 Alpha 1")
+            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.7 Alpha 2")
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))

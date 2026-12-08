@@ -9,7 +9,7 @@ LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: dis
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -97,6 +97,7 @@ def matches(event,category):
         or category=="802.1Q" and (event.kind=="tag" or f is not None and f.vlan_tag is not None)
         or category=="IPv4 routing" and event.kind in ("route","ttl","encapsulate")
         or category=="ICMP" and payload.startswith("ICMP")
+        or category=="DHCP" and (event.kind=="dhcp" or payload.startswith("DHCP "))
         or category=="UDP" and f is not None and f.udp is not None
         or category=="STP" and event.kind.startswith("stp")
         or category=="Warnings / errors" and (event.kind in ("warning","drop","icmp_error") or payload in ("ICMP Time Exceeded","ICMP Destination Unreachable")))

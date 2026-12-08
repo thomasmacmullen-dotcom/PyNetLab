@@ -53,7 +53,9 @@ class SimulationResult:
     events: list[SimulationEvent] = field(default_factory=list)
 
 
-class NetworkSimulator(ConnectedRouting):
+from .dhcp import DHCP
+
+class NetworkSimulator(ConnectedRouting,DHCP):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
@@ -63,6 +65,8 @@ class NetworkSimulator(ConnectedRouting):
         self.mac_tables: dict[str, dict[str, str]] = {}
         self.router_arp: dict[str, dict[str, str]] = {}
         self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
+        self.dhcp_leases={}
+        self.dhcp_xid=0
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False
@@ -341,6 +345,8 @@ class NetworkSimulator(ConnectedRouting):
             f"   IPv4 Address . . . . . . . . . : {device.ip_address or 'Not configured'}",
             f"   Subnet Mask . . . . . . . . . : {device.subnet_mask or 'Not configured'}",
             f"   Default Gateway . . . . . . . : {device.default_gateway or 'Not configured'}",
+            f"   Address mode: {device.address_mode}",
+            f"   DNS server: {device.dns_server or 'Not configured'}",
             f"   Physical Address . . . . . . : {self.mac_for(device)}",
         ]
 

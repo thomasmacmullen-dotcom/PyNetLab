@@ -86,6 +86,7 @@ class Device:
     services: dict[str,bool] = field(default_factory=dict)
     address_mode: str = 'static'
     dns_server: str = ''
+    dhcp_pools: list[dict] = field(default_factory=list)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -272,9 +273,16 @@ class Topology:
             if device.device_type in HOST_TYPES:
                 device.interfaces[0].ip_address = device.ip_address
                 device.interfaces[0].subnet_mask = device.subnet_mask
+        records=[asdict(device) for device in self.devices]
+        for record in records:
+            if record['address_mode']=='dhcp':
+                record['ip_address']=record['default_gateway']=record['dns_server']=''
+                record['subnet_mask']='255.255.255.0'
+                record['interfaces'][0]['ip_address']=''
+                record['interfaces'][0]['subnet_mask']='255.255.255.0'
         return {
             "format_version": FORMAT_VERSION,
-            "devices": [asdict(device) for device in self.devices],
+            "devices": records,
             "cables": [asdict(cable) for cable in self.cables],
         }
 
@@ -376,6 +384,13 @@ class Topology:
             if version==7:
                 configure_services(device,raw.get('services',{}))
                 configure_client(device,raw.get('address_mode','static'),raw.get('dns_server',''))
+                from .dhcp import configure_pools
+                configure_pools(device,raw.get('dhcp_pools',[]))
+                if device.address_mode=='dhcp':
+                    device.ip_address=device.default_gateway=device.dns_server=''
+                    device.subnet_mask='255.255.255.0'
+                    device.interfaces[0].ip_address=''
+                    device.interfaces[0].subnet_mask=device.subnet_mask
             seen_ids.add(device.id)
             topology.devices.append(device)
 

@@ -1,3 +1,7 @@
+# PyNetLab 0.7 Alpha 2: DHCP server and client
+
+Set PC address mode to DHCP in Configure network services or `address-mode dhcp`, then `ipconfig /renew`. Configure server pools using the JSON editor (Insert example pool) or `dhcp-pool LAN 192.168.1.0/24 192.168.1.100 192.168.1.199 192.168.1.1 192.168.1.2 86400`, then `service dhcp enable`. `dhcp-reserve LAN <MAC> <IP>`, `dhcp-exclude LAN <start> <end>`, `show dhcp pools`, `show dhcp leases`, `show dhcp reservations`, `ipconfig /release`, `ipconfig /all`. DORA uses modeled Ethernet broadcasts and UDP 67/68. Offers selected by server name then ID. Lease duration is metadata; no wall-clock expiry, unicast renewal, relay, or DNS resolution. Leases and assigned addresses are not saved. Format 7 remains compatible. Six new labs 21–26.
+
 # PyNetLab 0.7 Alpha 1: Server architecture
 
 Development build. Add a Server from the palette, configure static IPv4, and select Configure network services to persist DHCP/DNS enable flags and DNS server address. Flags are configuration only; no DHCP or DNS handlers yet. `udp-probe <IP> <source-port> <destination-port>` delivers a one-way modeled datagram across the existing network; it does not check listening services or produce a response. UDP playback filter and inspector show ports. Format 7 migrates formats 1–6. Stable v0.6 remains tagged for research reproducibility.

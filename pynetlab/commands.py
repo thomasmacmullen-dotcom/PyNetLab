@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from .dhcp import configure_pools,pool_lines
 from .services import HOST_TYPES,UDPDatagram,service_lines,configure_services,configure_client
 from .stp import apply_config as apply_stp, show as show_stp
 from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
@@ -44,7 +45,32 @@ class CommandProcessor:
                     result=self.simulator.udp_probe(device_id,parts[1],UDPDatagram(int(parts[2]),int(parts[3]),"UDP probe"))
                     return result.lines,result.trace
                 if verb=="ipconfig" and parts[1:] in (["/renew"],["/release"]):
-                    return ["DHCP client operations are planned for Alpha 2."],[]
+                    result=self.simulator.dhcp_renew(device_id) if parts[1]=="/renew" else self.simulator.dhcp_release(device_id)
+                    return result.lines,result.trace
+                if verb=="address-mode" and len(parts)==2:
+                    if device.address_mode=="dhcp" and parts[1]=="static":
+                        self.simulator.dhcp_release(device_id)
+                    configure_client(device,parts[1],device.dns_server)
+                    return service_lines(device),[]
+                if device.device_type=="server":
+                    if parts==["show","dhcp","pools"] or parts==["show","dhcp","reservations"]:
+                        return pool_lines(device),[]
+                    if parts==["show","dhcp","leases"]:
+                        return self.simulator.dhcp_lease_lines(device),[]
+                    if verb=="dhcp-pool" and len(parts)==8:
+                        name,network,start,end,gateway,dns,duration=parts[1:]
+                        pool=dict(name=name,network=network,start=start,end=end,gateway="" if gateway=="none" else gateway,dns="" if dns=="none" else dns,lease_seconds=int(duration))
+                        configure_pools(device,[p for p in device.dhcp_pools if p["name"]!=name]+[pool])
+                        return pool_lines(device),[]
+                    if verb in ("dhcp-reserve","dhcp-exclude") and len(parts)==4:
+                        from copy import deepcopy
+                        pools=deepcopy(device.dhcp_pools)
+                        pool=next((p for p in pools if p["name"]==parts[1]),None)
+                        if pool is None: raise ValueError("Pool not found.")
+                        if verb=="dhcp-reserve": pool["reservations"][parts[2]]=parts[3]
+                        else: pool["exclusions"].append(parts[2:4])
+                        configure_pools(device,pools)
+                        return pool_lines(device),[]
             except ValueError as exc:
                 return [str(exc)],[]
         if device.device_type == "switch" and verb != "reset":
@@ -72,7 +98,7 @@ class CommandProcessor:
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  show services", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable"] if device.device_type=="server" else []), "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  show services", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 Alpha 2 (development)
+
+DHCP server/client, validated pools, exclusions, MAC reservations, synchronous DORA via existing L2 forwarding, deterministic offer selection, runtime leases, release/renew, DHCP filter, six labs and regression coverage. No relay or lease clock yet.
+
 ## 0.7 Alpha 1 (development)
 
 Server endpoint, persisted service flags and client settings, minimal UDP model, routed one-way probe, inspector/filter/export support and format 7. DHCP/DNS protocol handlers deferred.

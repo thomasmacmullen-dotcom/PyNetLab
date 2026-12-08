@@ -39,10 +39,15 @@ def configure_client(device,mode,dns):
         if addr.is_unspecified or addr.is_multicast or str(addr)=="255.255.255.255":
             raise ValueError("DNS must be a unicast IPv4 address.")
         dns=str(addr)
+    if mode=="dhcp" and device.address_mode!="dhcp":
+        device.ip_address=device.default_gateway=""
+        device.interfaces[0].ip_address=""
+        device.subnet_mask=device.interfaces[0].subnet_mask="255.255.255.0"
+        dns=""
     device.address_mode,device.dns_server=mode,dns
 
 def service_lines(device):
-    lines=[f"{device.name} service configuration (Alpha 1; protocol handlers pending)"]
+    lines=[f"{device.name} service configuration (DHCP operational; DNS handler pending)"]
     if device.device_type=="server":
         lines.extend(f"{name.upper()} (UDP {port}): {'enabled' if device.services.get(name) else 'disabled'}" for name,port in SERVICE_PORTS.items())
     return lines+[f"Address mode: {device.address_mode}",f"DNS server: {device.dns_server or 'not configured'}"]

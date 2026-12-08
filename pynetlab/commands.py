@@ -4,6 +4,7 @@ from __future__ import annotations
 import shlex
 from .networking import NetworkSimulator
 from .dhcp import configure_pools,pool_lines
+from .relay import configure_helpers,helper_lines
 from .services import HOST_TYPES,UDPDatagram,service_lines,configure_services,configure_client
 from .stp import apply_config as apply_stp, show as show_stp
 from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
@@ -121,11 +122,13 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
+        if cmd == ["show","dhcp","relay"]:
+            return helper_lines(device)
         if cmd == ["show", "ip", "route"]:
             return sim.routing_table(device)
         if cmd in (["show", "ip", "interface", "brief"], ["show", "interfaces"]):
@@ -133,9 +136,19 @@ class CommandProcessor:
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *interface_lines(device),
+            return [device.name, *interface_lines(device), *helper_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd[:2]==["ip","helper-address"] and len(parts)==4 or cmd[:3]==["no","ip","helper-address"] and len(parts)==4:
+                removing=cmd[0]=="no"
+                name=parts[3] if removing else parts[2]
+                port=next((p for p in device.interfaces if p.name==name),None)
+                if port is None: raise ValueError("Unknown interface.")
+                helpers=dict(device.dhcp_helpers)
+                if removing: helpers.pop(port.id,None)
+                else: helpers[port.id]=parts[3]
+                configure_helpers(device,helpers)
+                return helper_lines(device)
             if cmd==["exit"]:
                 self.interface_context.pop(device.id,None)
                 return ["Exited interface configuration."]

@@ -1,3 +1,7 @@
+# PyNetLab 0.7 Alpha 3: DHCP relay
+
+Router console: `ip helper-address eth0 192.168.30.2` or `ip helper-address eth0.10 192.168.30.2`; `no ip helper-address eth0.10`; `show dhcp relay`. One helper per interface; format 7 persists settings. Relay accepts local broadcasts on actual ingress interfaces and routes UDP 67→67 messages to a server, selects a pool using giaddr, routes replies back to giaddr and broadcasts on the originating segment. Both routes and VLAN forwarding must work. DHCP release uses routed unicast. No multi-relay chaining, timers or Option 82. Examples 27–28 demonstrate physical and logical relay interfaces.
+
 # PyNetLab 0.7 Alpha 2: DHCP server and client
 
 Set PC address mode to DHCP in Configure network services or `address-mode dhcp`, then `ipconfig /renew`. Configure server pools using the JSON editor (Insert example pool) or `dhcp-pool LAN 192.168.1.0/24 192.168.1.100 192.168.1.199 192.168.1.1 192.168.1.2 86400`, then `service dhcp enable`. `dhcp-reserve LAN <MAC> <IP>`, `dhcp-exclude LAN <start> <end>`, `show dhcp pools`, `show dhcp leases`, `show dhcp reservations`, `ipconfig /release`, `ipconfig /all`. DORA uses modeled Ethernet broadcasts and UDP 67/68. Offers selected by server name then ID. Lease duration is metadata; no wall-clock expiry, unicast renewal, relay, or DNS resolution. Leases and assigned addresses are not saved. Format 7 remains compatible. Six new labs 21–26.

@@ -6,3 +6,6 @@ Use a copy when editing a supplied lab. In the routing loop example use a small 
 
 ## DHCP labs (0.7 Alpha 2)
 21–22: PC 1 `ipconfig /renew`, inspect DHCP filter. 23: renew PC 1 then PC 2 (exhaustion), release PC 1 then renew PC 2. 24: PC 1 receives reserved .105. 25: compare two offers, first server by name selected. 26: renew fails because server is in another VLAN; move its switch port to VLAN 10 to repair. Leases are runtime only. Relay is deferred.
+
+## DHCP relay labs (0.7 Alpha 3)
+27: PC 1 `ipconfig /renew` obtains 192.168.10.100 through Router 1 eth0; remove its helper to break allocation. 28: PC 1 and PC 2 obtain 192.168.10.100 and 192.168.20.100 through router subinterfaces. Inspect DHCP filter for giaddr and UDP 67→67; ping the server at 192.168.30.2. Release/renew to repeat.

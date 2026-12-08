@@ -1,12 +1,13 @@
 """Educational DHCPv4: synchronous DORA over actual modeled L2 delivery.
 
-Broadcast offers/ACKs are used throughout initial allocation. No relay, timers,
+Broadcast offers/ACKs are used throughout initial allocation. Relay supported; no timers,
 retransmission, real sockets or RFC-complete renewal state machine.
 """
 from dataclasses import dataclass,asdict
 from ipaddress import IPv4Address,IPv4Network
 import re
 from .services import UDPDatagram
+from .relay import Relay
 
 @dataclass(frozen=True)
 class Pool:
@@ -99,7 +100,7 @@ class Lease:
     pool:str
     duration:int
 
-class DHCP:
+class DHCP(Relay):
     def _clear_client(self,client):
         client.ip_address=client.default_gateway=client.dns_server=""
         client.subnet_mask="255.255.255.0"
@@ -122,15 +123,18 @@ class DHCP:
         lines.extend(f"{x.address} {x.mac} {x.pool} {x.duration}s" for x in self.dhcp_leases.values() if x.server_id==server.id)
         return lines if len(lines)>1 else lines+["No active leases."]
 
-    def _dhcp_frame(self,source,kind,xid,trace,server=None,address="",client=None,pool=None,release=False):
-        from .networking import EthernetFrame,SimulationEvent,BROADCAST
-        server_message=kind in ("Offer","ACK")
-        client=client or source
+    def _dhcp_data(self,client,server=None,address='',pool=None):
         data=[("Client MAC",self.mac_for(client))]
         if server: data.append(("Server identifier",server.ip_address))
         if address: data.append(("Requested/offered IPv4",address))
         if pool:
             data.extend([("Subnet mask",str(IPv4Network(pool["network"]).netmask)),("Gateway",pool["gateway"]),("DNS",pool["dns"]),("Lease seconds",str(pool["lease_seconds"]))])
+        return data
+
+    def _dhcp_frame(self,source,kind,xid,trace,server=None,address="",client=None,pool=None,release=False):
+        from .networking import EthernetFrame,SimulationEvent,BROADCAST
+        server_message=kind in ("Offer","ACK")
+        data=self._dhcp_data(client or source,server,address,pool)
         udp=UDPDatagram(67 if server_message else 68,68 if server_message else 67,"DHCP "+kind,xid,tuple(data))
         frame=EthernetFrame(self.mac_for(source),self.mac_for(server) if release and server else BROADCAST,"DHCP "+kind,source.ip_address if server_message or release else "0.0.0.0",server.ip_address if release and server else "255.255.255.255",udp=udp)
         message=f"{source.name}: DHCP {kind} (transaction {xid})"
@@ -175,11 +179,12 @@ class DHCP:
             xid=self.dhcp_xid
             recipients=self._dhcp_frame(client,"Discover",xid,trace)
             offers=[]
-            for server in sorted(self.topology.devices,key=lambda d:(d.name,d.id)):
-                if server.id not in recipients or server.device_type!="server" or not server.services.get("dhcp") or not server.ip_address:
-                    continue
-                try: ip=IPv4Address(server.ip_address)
+            paths=[(s,None,None) for s in self.topology.devices if s.id in recipients and s.device_type=='server' and s.services.get('dhcp') and s.ip_address]
+            paths.extend(self._relay_paths(recipients,trace))
+            for server,router,port in sorted(paths,key=lambda x:(x[0].name,x[0].id,x[1].id if x[1] else '',x[2].id if x[2] else '')):
+                try: ip=IPv4Address(port.ip_address if port else server.ip_address)
                 except ValueError: continue
+                if router and not self._relay_request(router,port,server,'Discover',xid,client,trace): continue
                 for pool in server.dhcp_pools:
                     if ip not in IPv4Network(pool["network"]):
                         continue
@@ -189,15 +194,19 @@ class DHCP:
                         trace.append(message)
                         self.events.append(SimulationEvent("warning",message,target_id=server.id))
                         continue
-                    if client.id in self._dhcp_frame(server,"Offer",xid,trace,server,addr,client,pool):
-                        offers.append((server,pool,addr))
+                    delivered=self._relay_reply(router,port,server,"Offer",xid,client,trace,addr,pool) if router else client.id in self._dhcp_frame(server,"Offer",xid,trace,server,addr,client,pool)
+                    if delivered:
+                        offers.append((server,pool,addr,router,port))
                     break
             if not offers:
                 raise ValueError("No DHCP offer received (no reachable server, matching pool, or available address).")
-            server,pool,addr=offers[0]
-            if server.id not in self._dhcp_frame(client,"Request",xid,trace,server,addr,client):
+            server,pool,addr,router,port=offers[0]
+            request=self._dhcp_frame(client,"Request",xid,trace,server,addr,client)
+            reached=(port.id in request and self._relay_request(router,port,server,"Request",xid,client,trace,addr)) if router else server.id in request
+            if not reached:
                 raise ValueError("DHCP Request did not reach selected server.")
-            if client.id not in self._dhcp_frame(server,"ACK",xid,trace,server,addr,client,pool):
+            ack=self._relay_reply(router,port,server,"ACK",xid,client,trace,addr,pool) if router else client.id in self._dhcp_frame(server,"ACK",xid,trace,server,addr,client,pool)
+            if not ack:
                 raise ValueError("DHCP ACK did not reach client.")
             self.dhcp_leases[client.id]=Lease(server.id,client.id,self.mac_for(client),addr,pool["name"],pool["lease_seconds"])
             client.ip_address=addr
@@ -228,7 +237,10 @@ class DHCP:
             server=self.topology.get_device(lease.server_id)
             self.dhcp_xid=(self.dhcp_xid+1)&0xffffffff
             try:
-                reached=server.id in self._dhcp_frame(client,"Release",self.dhcp_xid,trace,server,lease.address,client,release=True)
+                from .networking import EthernetFrame,SimulationEvent
+                udp=UDPDatagram(68,67,"DHCP Release",self.dhcp_xid,tuple(self._dhcp_data(client,server,lease.address)))
+                _,target,_=self._forward_ip(client,client.ip_address,server.ip_address,udp.message_type,None,128,trace,EthernetFrame,SimulationEvent,udp=udp)
+                reached=target.id==server.id
             except ValueError:
                 reached=False
             if not reached:

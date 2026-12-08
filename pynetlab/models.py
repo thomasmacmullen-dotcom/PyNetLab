@@ -87,6 +87,7 @@ class Device:
     address_mode: str = 'static'
     dns_server: str = ''
     dhcp_pools: list[dict] = field(default_factory=list)
+    dhcp_helpers: dict[str,str] = field(default_factory=dict)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -386,6 +387,8 @@ class Topology:
                 configure_client(device,raw.get('address_mode','static'),raw.get('dns_server',''))
                 from .dhcp import configure_pools
                 configure_pools(device,raw.get('dhcp_pools',[]))
+                from .relay import configure_helpers
+                configure_helpers(device,raw.get('dhcp_helpers',{}))
                 if device.address_mode=='dhcp':
                     device.ip_address=device.default_gateway=device.dns_server=''
                     device.subnet_mask='255.255.255.0'

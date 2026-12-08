@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 Alpha 3 (development)
+
+DHCP relay per router interface, giaddr scope selection, routed requests/replies, routed release, helper commands and persistence, trace metadata, two new labs and tests. DNS deferred.
+
 ## 0.7 Alpha 2 (development)
 
 DHCP server/client, validated pools, exclusions, MAC reservations, synchronous DORA via existing L2 forwarding, deterministic offer selection, runtime leases, release/renew, DHCP filter, six labs and regression coverage. No relay or lease clock yet.

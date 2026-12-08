@@ -113,6 +113,7 @@ def export_trace(command,output,trace,events):
             lines.append(f"    IP: {f.source_ip} -> {f.destination_ip}, TTL {f.ttl}")
             if f.udp:
                 lines.append(f"    UDP: {f.udp.source_port} -> {f.udp.destination_port}; transaction {f.udp.transaction_id}; {f.udp.message_type}")
+                lines.extend(f"    {key}: {value}" for key,value in f.udp.data)
             elif f.payload.startswith("ICMP"):
                 lines.append(f"    ICMP code {f.icmp_code}")
     return "\n".join(lines)+"\n"
@@ -126,7 +127,9 @@ def network_summary(t,sim):
         if d.device_type in HOST_TYPES: lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
         if d.device_type in HOST_TYPES: lines.extend(service_lines(d))
         if d.device_type=="switch": lines.extend(vlan_lines(d)+trunk_lines(d,t)+show_stp(t,d,tree,root_only=True))
-        if d.device_type=="router": lines.extend(sim.routing_table(d))
+        if d.device_type=="router":
+            from .relay import helper_lines
+            lines.extend(sim.routing_table(d)+helper_lines(d))
         lines.append("")
     lines.append("LINKS")
     for c in t.cables: lines.append(cable_description(t,c,tree,"VLAN")[3].replace("\n"," | "))

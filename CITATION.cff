@@ -5,6 +5,6 @@ type: software
 authors:
   - family-names: MacMullen
     given-names: Thomas
-version: "0.6.0"
+version: "0.7.0"
 repository-code: "https://github.com/thomasmacmullen-dotcom/PyNetLab"
-date-released: "2026-12-05"
+date-released: "2026-12-08"

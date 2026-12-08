@@ -90,6 +90,108 @@ class GuiSmokeTests(unittest.TestCase):
             self.window._run_command()
         self.assertTrue(any(p.name=="eth0.10" and p.ip_address=="192.168.10.1" for p in router.interfaces))
 
+    def test_service_editor_staging(self):
+        from pynetlab.service_config import ServiceDialog,PoolEditor,RecordEditor
+        from pynetlab.models import Topology
+        from pynetlab.dhcp import configure_pools
+        from pynetlab.dns import configure_records
+        s=Topology().add_device("server")
+        dialog=ServiceDialog(s)
+        pool=PoolEditor(dict(name="LAN",network="192.168.1.0/24",start="192.168.1.100",end="192.168.1.105",gateway="192.168.1.1"))
+        configure_pools(dialog.staged,[pool.value()])
+        record=RecordEditor(dict(name="server.test",type="A",value=s.ip_address,ttl=300))
+        configure_records(dialog.staged,[record.value()])
+        dialog.refresh()
+        self.assertEqual(dialog.pool_table.rowCount(),1)
+        self.assertEqual(dialog.record_table.rowCount(),1)
+        self.assertEqual(s.dhcp_pools,[])
+        dialog.dhcp.setChecked(True)
+        dialog.save()
+        self.assertEqual(len(s.dhcp_pools),1)
+        self.assertTrue(s.services["dhcp"])
+        self.assertEqual(len(s.dns_records),1)
+
+    def test_service_runtime_and_relay_dialogs(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.service_config import RuntimeDialog,HelperDialog
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"32_campus_network_services.json")
+        sim=NetworkSimulator(t)
+        self.assertTrue(sim.dhcp_renew("a").success)
+        self.assertTrue(sim.dns_lookup("a","web.campus.test")[0].success)
+        dialog=RuntimeDialog(sim)
+        self.assertEqual(dialog.leases.rowCount(),1)
+        self.assertEqual(dialog.cache.rowCount(),1)
+        self.assertEqual(dialog.helpers.rowCount(),2)
+        helper=HelperDialog(t.get_device("r"))
+        helper.fields["r-sub10"].clear()
+        helper.save()
+        self.assertNotIn("r-sub10",t.get_device("r").dhcp_helpers)
+        dialog.refresh()
+        self.assertEqual(dialog.helpers.rowCount(),1)
+
+    def test_pool_editor_reservation_and_exclusion(self):
+        from pynetlab.service_config import PoolEditor,ServiceDialog
+        from pynetlab.dhcp import configure_pools
+        from pynetlab.models import Topology
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.services import configure_client,configure_services
+        t=Topology()
+        a=t.add_device("pc")
+        b=t.add_device("pc")
+        s=t.add_device("server")
+        sw=t.add_device("switch")
+        for device in (a,b,s): t.connect(device.id,sw.id)
+        for device in (a,b): configure_client(device,"dhcp","")
+        configure_services(s,{"dhcp":True})
+        dialog=ServiceDialog(s)
+        editor=PoolEditor(dict(name="LAN",network="192.168.1.0/24",start="192.168.1.100",end="192.168.1.105"))
+        editor.exclusions.setPlainText("192.168.1.100-192.168.1.101")
+        editor.reservations.setPlainText(a.interfaces[0].mac_address+", 192.168.1.105")
+        configure_pools(dialog.staged,[editor.value()])
+        dialog.refresh()
+        self.assertEqual(s.dhcp_pools,[])
+        dialog.save()
+        sim=NetworkSimulator(t)
+        self.assertTrue(sim.dhcp_renew(a.id).success)
+        self.assertEqual(a.ip_address,"192.168.1.105")
+        self.assertTrue(sim.dhcp_renew(b.id).success)
+        self.assertEqual(b.ip_address,"192.168.1.102")
+
+    def test_service_dialog_cancel(self):
+        from pynetlab.service_config import ServiceDialog
+        from pynetlab.models import Topology
+        from pynetlab.dns import configure_records
+        s=Topology().add_device("server")
+        dialog=ServiceDialog(s)
+        configure_records(dialog.staged,[dict(name="test.example",type="A",value=s.ip_address)])
+        dialog.dns_service.setChecked(True)
+        dialog.reject()
+        self.assertEqual(s.dns_records,[])
+        self.assertFalse(s.services["dns"])
+
+    def test_campus_service_playback(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.commands import CommandProcessor
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"32_campus_network_services.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window.command_processor=CommandProcessor(window.simulator)
+        window._rebuild_scene()
+        window._refresh_console_devices()
+        window.view_mode.setCurrentText("Services")
+        window.console_device.setCurrentIndex(window.console_device.findData("a"))
+        window.command_edit.setText("ipconfig /renew")
+        window._run_command()
+        window.playback.filter.setCurrentText("DHCP")
+        self.assertGreater(len(window.playback.events),0)
+        window.command_edit.setText("ping web.campus.test")
+        window._run_command()
+        window.playback.filter.setCurrentText("DNS")
+        self.assertGreater(len(window.playback.events),0)
+        self.assertIn("QTYPE",window.last_trace)
+        window.playback.step()
 
 if __name__ == "__main__":
     unittest.main()

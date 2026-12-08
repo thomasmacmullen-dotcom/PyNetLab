@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.7.0 (2026-12-08)
+
+Stable network services release. DHCP and DNS, graphical service configuration, five topology views, eleven event filters, 34 laboratory projects, and 126 regression test methods. Both RC1 workflows passed. Project format 7; formats 1–7 supported. The v0.6 research baseline is preserved.
+
+## 0.7 RC1 (release candidate)
+
+Consolidated documentation and citation metadata, clarified playback legend and MAC reservation entry format, expanded compatibility fixtures, and added GUI regression coverage for reservations/exclusions, Cancel and integrated DHCP/DNS playback. No new protocols.
+
+## 0.7 Beta 1 (development)
+
+Graphical DHCP pool and DNS record management, helper editor, runtime status tables, Services view, playback color improvements, classroom guide and GUI regression tests.
+
+## 0.7 Alpha 4 (development)
+
+DNS A/CNAME/PTR records, modeled UDP queries and responses, positive TTL cache, hostname diagnostics, DNS filter, record editor, four labs, regression tests. No external DNS access.
+
+## 0.7 Alpha 3 (development)
+
+DHCP relay per router interface, giaddr scope selection, routed requests/replies, routed release, helper commands and persistence, trace metadata, two new labs and tests. DNS deferred.
+
+## 0.7 Alpha 2 (development)
+
+DHCP server/client, validated pools, exclusions, MAC reservations, synchronous DORA via existing L2 forwarding, deterministic offer selection, runtime leases, release/renew, DHCP filter, six labs and regression coverage. No relay or lease clock yet.
+
+## 0.7 Alpha 1 (development)
+
+Server endpoint, persisted service flags and client settings, minimal UDP model, routed one-way probe, inspector/filter/export support and format 7. DHCP/DNS protocol handlers deferred.
+
 ## 0.6.0 (December 5, 2026)
 
 Stable release: VLAN isolation, 802.1Q trunks, router-on-a-stick, common spanning tree, four teaching views, eight playback filters, text exports, 22 classroom labs, educator and student guides, citation metadata, and 85 regression test methods. Project format 6; no additional runtime dependencies. RC1 automated validation passed.

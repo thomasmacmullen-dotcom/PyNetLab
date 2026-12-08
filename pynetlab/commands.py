@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
+from ipaddress import IPv4Address
+from .dns import configure_records,record_lines,hostname,reverse_name
+from .dhcp import configure_pools,pool_lines
+from .relay import configure_helpers,helper_lines
+from .services import HOST_TYPES,UDPDatagram,service_lines,configure_services,configure_client
 from .stp import apply_config as apply_stp, show as show_stp
 from .subinterfaces import configure_subinterface, remove_subinterface, interface_lines, interface_up
 from .vlans import (vlan_lines, port_lines, change_vlan, delete_vlan, assign_port,
@@ -27,6 +32,72 @@ class CommandProcessor:
             device = self.simulator.topology.get_device(device_id)
         except KeyError as exc:
             return [str(exc)], []
+        if device.device_type in HOST_TYPES:
+            try:
+                if verb=="nslookup" and len(parts) in (2,3):
+                    result,_=self.simulator.dns_lookup(device_id,parts[1],server_ip=parts[2] if len(parts)==3 else None,use_cache=False)
+                    return result.lines,result.trace
+                if parts==["ipconfig","/displaydns"]:
+                    return self.simulator.dns_cache_lines(device),[]
+                if parts==["ipconfig","/flushdns"]:
+                    self.simulator.dns_cache.pop(device_id,None)
+                    return ["DNS cache cleared."],[]
+                if parts==["show","services"]:
+                    return service_lines(device),[]
+                if verb=="service" and len(parts)==3 and device.device_type=="server":
+                    if parts[1] not in ("dhcp","dns") or parts[2] not in ("enable","disable"):
+                        raise ValueError("Use service dhcp|dns enable|disable.")
+                    configure_services(device,{**device.services,parts[1]:parts[2]=="enable"})
+                    return service_lines(device),[]
+                if verb=="dns-server" and len(parts)==2:
+                    configure_client(device,device.address_mode,"" if parts[1]=="none" else parts[1])
+                    return service_lines(device),[]
+                if verb=="udp-probe" and len(parts)==4:
+                    result=self.simulator.udp_probe(device_id,parts[1],UDPDatagram(int(parts[2]),int(parts[3]),"UDP probe"))
+                    return result.lines,result.trace
+                if verb=="ipconfig" and parts[1:] in (["/renew"],["/release"]):
+                    result=self.simulator.dhcp_renew(device_id) if parts[1]=="/renew" else self.simulator.dhcp_release(device_id)
+                    return result.lines,result.trace
+                if verb=="address-mode" and len(parts)==2:
+                    if device.address_mode=="dhcp" and parts[1]=="static":
+                        self.simulator.dhcp_release(device_id)
+                    configure_client(device,parts[1],device.dns_server)
+                    return service_lines(device),[]
+                if device.device_type=="server":
+                    if parts==["show","dns","records"]:
+                        return record_lines(device),[]
+                    if verb=="dns-record" and len(parts) in (4,5):
+                        name,kind,value=parts[1:4]
+                        kind=kind.upper()
+                        name=reverse_name(name) if kind=="PTR" else hostname(name)
+                        record=dict(name=name,type=kind,value=value,ttl=int(parts[4]) if len(parts)==5 else 300)
+                        configure_records(device,[r for r in device.dns_records if (r["name"],r["type"])!=(name,kind)]+[record])
+                        return record_lines(device),[]
+                    if parts[:2]==["no","dns-record"] and len(parts)==4:
+                        kind=parts[3].upper()
+                        name=reverse_name(parts[2]) if kind=="PTR" else hostname(parts[2])
+                        configure_records(device,[r for r in device.dns_records if (r["name"],r["type"])!=(name,kind)])
+                        return record_lines(device),[]
+                    if parts==["show","dhcp","pools"] or parts==["show","dhcp","reservations"]:
+                        return pool_lines(device),[]
+                    if parts==["show","dhcp","leases"]:
+                        return self.simulator.dhcp_lease_lines(device),[]
+                    if verb=="dhcp-pool" and len(parts)==8:
+                        name,network,start,end,gateway,dns,duration=parts[1:]
+                        pool=dict(name=name,network=network,start=start,end=end,gateway="" if gateway=="none" else gateway,dns="" if dns=="none" else dns,lease_seconds=int(duration))
+                        configure_pools(device,[p for p in device.dhcp_pools if p["name"]!=name]+[pool])
+                        return pool_lines(device),[]
+                    if verb in ("dhcp-reserve","dhcp-exclude") and len(parts)==4:
+                        from copy import deepcopy
+                        pools=deepcopy(device.dhcp_pools)
+                        pool=next((p for p in pools if p["name"]==parts[1]),None)
+                        if pool is None: raise ValueError("Pool not found.")
+                        if verb=="dhcp-reserve": pool["reservations"][parts[2]]=parts[3]
+                        else: pool["exclusions"].append(parts[2:4])
+                        configure_pools(device,pools)
+                        return pool_lines(device),[]
+            except ValueError as exc:
+                return [str(exc)],[]
         if device.device_type == "switch" and verb != "reset":
             return self.switch_command(device, parts), []
         if verb in ("ping", "tracert", "traceroute"):
@@ -37,12 +108,22 @@ class CommandProcessor:
                     value = int(parts[3])
                 else:
                     raise ValueError("Use ping <IP> [-i TTL] or tracert <IP> [-h max-hops].")
-                result = (self.simulator.ping(device_id,parts[1],ttl=value) if verb=="ping"
-                          else self.simulator.trace_route(device_id,parts[1],value))
+                destination=parts[1]
+                dns=None
+                try: IPv4Address(destination)
+                except ValueError:
+                    if device.device_type not in HOST_TYPES: raise ValueError("Hostname diagnostics require a PC or server.")
+                    dns,destination=self.simulator.dns_lookup(device_id,destination,"A")
+                    if not dns.success: return dns.lines,dns.trace
+                result = (self.simulator.ping(device_id,destination,ttl=value) if verb=="ping"
+                          else self.simulator.trace_route(device_id,destination,value))
+                if dns:
+                    self.simulator.events=dns.events+result.events
+                    return dns.lines+result.lines,dns.trace+result.trace
                 return result.lines,result.trace
             except ValueError as exc:
                 return [str(exc)],[]
-        if verb == "route" and parts[1:] == ["print"] and device.device_type == "pc":
+        if verb == "route" and parts[1:] == ["print"] and device.device_type in HOST_TYPES:
             try:
                 ip, net = self.simulator._interface(device)
                 return [f"{device.name} routing table",f"{net} on-link via {ip}",
@@ -52,7 +133,7 @@ class CommandProcessor:
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  ping <IPv4 address> [-i TTL]", "  tracert <IPv4 address> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  show services", "  nslookup <name|IP> [server-IP]", "  ipconfig /displaydns|/flushdns", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dns records","  dns-record <name> <A|CNAME|PTR> <value> [TTL]","  no dns-record <name> <type>","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address or hostname> [-i TTL]", "  tracert <IPv4 address or hostname> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []
@@ -75,11 +156,13 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
-                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address> [-i TTL]", "tracert <IPv4 address> [-h max-hops]", "reset",
+                    "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
+        if cmd == ["show","dhcp","relay"]:
+            return helper_lines(device)
         if cmd == ["show", "ip", "route"]:
             return sim.routing_table(device)
         if cmd in (["show", "ip", "interface", "brief"], ["show", "interfaces"]):
@@ -87,9 +170,19 @@ class CommandProcessor:
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *interface_lines(device),
+            return [device.name, *interface_lines(device), *helper_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd[:2]==["ip","helper-address"] and len(parts)==4 or cmd[:3]==["no","ip","helper-address"] and len(parts)==4:
+                removing=cmd[0]=="no"
+                name=parts[3] if removing else parts[2]
+                port=next((p for p in device.interfaces if p.name==name),None)
+                if port is None: raise ValueError("Unknown interface.")
+                helpers=dict(device.dhcp_helpers)
+                if removing: helpers.pop(port.id,None)
+                else: helpers[port.id]=parts[3]
+                configure_helpers(device,helpers)
+                return helper_lines(device)
             if cmd==["exit"]:
                 self.interface_context.pop(device.id,None)
                 return ["Exited interface configuration."]

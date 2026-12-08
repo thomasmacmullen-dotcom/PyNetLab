@@ -36,7 +36,7 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag | Cyan: TTL")
+        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag / DHCP | Cyan: TTL / DNS")
         legend.setWordWrap(True)
         layout.addWidget(legend)
         self.filter=QComboBox()
@@ -157,6 +157,10 @@ class PlaybackDock(QDockWidget):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",
                           f"Sender IP: {frame.source_ip}", f"Target IP: {frame.destination_ip}"]
+            elif frame.udp is not None:
+                udp=frame.udp
+                lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 17 (UDP)","UDP (modeled)",f"Source port: {udp.source_port}",f"Destination port: {udp.destination_port}",f"Message: {udp.message_type}",f"Transaction ID: {udp.transaction_id}"]
+                lines.extend(f"{key}: {value}" for key,value in udp.data)
             else:
                 lines += ["EtherType: 0x0800", "IPv4 (simulated)",
                           f"Source IP: {frame.source_ip}", f"Destination IP: {frame.destination_ip}",
@@ -191,10 +195,14 @@ class PlaybackDock(QDockWidget):
         else:
             return
         color = {"drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA", "tag":"#7C3AED", "stp":"#16803C", "stp_block":"#D97706", "warning":"#D97706"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
+        if event.kind not in ("drop","warning","icmp_error") and event.frame:
+            if event.frame.payload.startswith("DHCP "): color="#7C3AED"
+            elif event.frame.payload.startswith("DNS "): color="#0891B2"
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)
             self.marker.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.marker.setBrush(QBrush(QColor(color)))
         self.marker.setPos(point)
 
     def closeEvent(self, event):

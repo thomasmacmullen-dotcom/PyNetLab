@@ -1,6 +1,7 @@
 """Connected IPv4 forwarding over recorded Ethernet delivery; no real packets."""
 from ipaddress import IPv4Address, ip_network
 from .models import make_static_route
+from .services import HOST_TYPES
 from .subinterfaces import interface_up
 
 class ConnectedRouting:
@@ -40,8 +41,8 @@ class ConnectedRouting:
         return lines
 
     def _resolve(self, device, port, address, trace, Frame):
-        ip = device.ip_address if device.device_type == "pc" else port.ip_address
-        cache = (self.arp_cache.setdefault(device.id, {}) if device.device_type == "pc"
+        ip = device.ip_address if device.device_type in HOST_TYPES else port.ip_address
+        cache = (self.arp_cache.setdefault(device.id, {}) if device.device_type in HOST_TYPES
                  else self.router_arp.setdefault(port.id, {}))
         candidates = []
         for other in self.topology.devices:
@@ -50,7 +51,7 @@ class ConnectedRouting:
             for iface in other.interfaces:
                 if other.device_type == "switch" or not interface_up(other,iface):
                     continue
-                other_ip = other.ip_address if other.device_type == "pc" and iface is other.interfaces[0] else iface.ip_address
+                other_ip = other.ip_address if other.device_type in HOST_TYPES and iface is other.interfaces[0] else iface.ip_address
                 if other_ip == address:
                     candidates.append((other, iface))
         if address in cache:
@@ -61,15 +62,15 @@ class ConnectedRouting:
             cache.pop(address, None)
         trace.append(f"ARP: {device.name}:{port.name} asks who has {address}.")
         recipients = self._send(device, Frame(port.mac_address, "ff:ff:ff:ff:ff:ff", "ARP request", ip, address), trace, port.id)
-        matches = [(d, i) for d, i in candidates if (d.id if d.device_type == "pc" else i.id) in recipients]
+        matches = [(d, i) for d, i in candidates if (d.id if d.device_type in HOST_TYPES else i.id) in recipients]
         if len(matches) != 1:
             raise ValueError(f"{device.name}:{port.name}: ARP failed or duplicate address for {address}.")
         other, iface = matches[0]
         reply = self._send(other, Frame(iface.mac_address, port.mac_address, "ARP reply", address, ip), trace, iface.id)
-        if (device.id if device.device_type == "pc" else port.id) not in reply:
+        if (device.id if device.device_type in HOST_TYPES else port.id) not in reply:
             raise ValueError(f"ARP reply for {address} failed.")
         cache[address] = iface.mac_address
-        reverse = (self.arp_cache.setdefault(other.id, {}) if other.device_type == "pc"
+        reverse = (self.arp_cache.setdefault(other.id, {}) if other.device_type in HOST_TYPES
                    else self.router_arp.setdefault(iface.id, {}))
         reverse[ip] = port.mac_address
         return other, iface
@@ -78,7 +79,7 @@ class ConnectedRouting:
         address = str(IPv4Address(address))
         matches = []
         for device in self.topology.devices:
-            if device.device_type == "pc" and device.ip_address == address:
+            if device.device_type in HOST_TYPES and device.ip_address == address:
                 matches.append((device, device.interfaces[0]))
             elif device.device_type == "router":
                 matches.extend((device, p) for p in device.interfaces if interface_up(device,p) and p.ip_address == address)
@@ -106,9 +107,9 @@ class ConnectedRouting:
 
     def _origin_ip(self, device, destination):
         port, _, _ = self._egress(device, destination)
-        return device.ip_address if device.device_type == "pc" else port.ip_address
+        return device.ip_address if device.device_type in HOST_TYPES else port.ip_address
 
-    def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None):
+    def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None, udp=None):
         """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
         destination = str(IPv4Address(destination))
         device = source
@@ -118,12 +119,12 @@ class ConnectedRouting:
                 next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
             except ValueError as exc:
                 raise ForwardingError(str(exc), device, port, 3, 1) from exc
-            frame = Frame(port.mac_address, incoming.mac_address, payload, str(source_ip), destination, sequence, ttl, code, quoted)
+            frame = Frame(port.mac_address, incoming.mac_address, payload, str(source_ip), destination, sequence, ttl, code, quoted, udp=udp)
             delivered = self._send(device, frame, trace, port.id)
-            key = next_device.id if next_device.device_type == "pc" else incoming.id
+            key = next_device.id if next_device.device_type in HOST_TYPES else incoming.id
             if key not in delivered:
                 raise ForwardingError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.", device, port, 3, 1)
-            if next_device.device_type == "pc":
+            if next_device.device_type in HOST_TYPES:
                 if next_device.ip_address != destination:
                     raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
                 return ttl, next_device, incoming
@@ -225,7 +226,7 @@ class ConnectedRouting:
         try:
             source = self.topology.get_device(source_id)
             destination = str(IPv4Address(destination))
-            if source.device_type not in ("pc","router"):
+            if source.device_type not in (*HOST_TYPES,"router"):
                 raise ValueError("Traceroute requires a PC or router.")
             if not 1 <= max_hops <= 30:
                 raise ValueError("Maximum hops must be from 1 to 30.")

@@ -1,28 +1,25 @@
-# PyNetLab 0.6
+# PyNetLab 0.7
 
 **An interactive network laboratory for computer science education.**
 
-PyNetLab is a Python/PySide6 desktop simulator designed for undergraduate computer networking courses. Build, configure, inspect and troubleshoot Ethernet and IPv4 networks without virtual machines, proprietary router images or real network traffic. All packets are simulated in memory.
+PyNetLab is a Python/PySide6 desktop simulator for building, configuring, inspecting and troubleshooting Ethernet and IPv4 networks. All traffic is modeled in memory; no real packets, virtual machines or proprietary router images are required.
 
-Version 0.6 is the stable release for network segmentation and spanning tree.
+This stable release adds DHCP and DNS network services to stable v0.6. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.
 
 ## Features
 
-- Drag-and-drop PCs, switches and routers; explicit physical cable endpoints.
-- IPv4 addresses, subnet masks, default gateways and interface states.
-- Ethernet learning, flooding, filtering, ARP and ICMP echo.
-- Connected, static and default routes, longest-prefix matching, TTL and traceroute.
-- VLAN databases, access ports, per-VLAN MAC tables and broadcast isolation.
-- Modeled IEEE 802.1Q trunking, allowed lists, native VLANs and mismatch warnings.
-- Router-on-a-stick with logical interfaces, independent ARP tables and static route integration.
-- Common spanning tree, root elections, path costs, port roles and instantaneous reconvergence.
-- Four topology views (Physical, VLAN, STP, IP), labels and tooltips.
-- Recorded packet playback, eight event filters, detailed inspector and trace export.
-- Network configuration summaries and 22 example labs, including deliberate troubleshooting faults.
+- PCs, switches, routers and servers; explicit physical interfaces.
+- Ethernet switching, ARP, ICMP, static/default routes, TTL, traceroute.
+- VLANs, 802.1Q trunks, router-on-a-stick, simplified common spanning tree.
+- DHCP pools, exclusions, reservations, runtime leases, DORA, release/renew and per-interface relay.
+- DNS A, CNAME and PTR records, routed UDP queries/replies, positive TTL cache, hostname diagnostics.
+- Graphical pool, record and relay editors; runtime lease/cache/relay tables.
+- Five topology views, eleven playback filters, packet inspection, trace and network summary export.
+- 34 classroom examples, including deliberate faults. Project formats 1–7 can be opened; saves use format 7.
 
 ## Installation
 
-Python 3.10+ and PySide6 6.6 or later (below 7) are required. In Windows PowerShell, from the extracted project folder:
+Python 3.10+ and PySide6 6.6 or later (below 7). From the extracted project directory:
 
 ```powershell
 py -3 -m venv .venv
@@ -30,78 +27,51 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-On Linux/macOS use `python3 -m venv .venv` and `.venv/bin/python` instead. Windows is the primary manual testing platform.
-
 ## Quick start
 
-Open File > Open and choose `examples/20_segmented_campus.json`. Choose Teaching > Fit topology, select VLAN or STP view, and select PC 1 in the console.
+Open examples/32_campus_network_services.json. Choose Services view, select PC 1 in the console and run:
 
 ```text
-ping 192.168.20.10
-tracert 192.168.20.10
+ipconfig /renew
+ipconfig /all
+nslookup web.campus.test
+ping web.campus.test
+tracert web.campus.test
 ```
 
-Expected: successful ping with reply TTL 127 and a trace through Router 1. Inspect the recorded events using Step or Play and choose the 802.1Q or IPv4 routing filter. Select a forwarding switch link and use Toggle link to observe reconvergence. Export evidence using Teaching > Export last trace.
-
-## Configure a topology
-
-Use the device palette, drag devices into position, and select Connect devices to attach available physical ports. Select a PC to set its address and gateway; select a router to configure interfaces, routes and subinterfaces; select a switch to configure VLANs and spanning tree. Apply staged port settings in the VLAN dialog before selecting another port, then choose OK.
-
-For router-on-a-stick, configure VLANs and a trunk on the switch, then configure router logical interfaces. Adding a subinterface clears its parent's IPv4 address; physical cables cannot attach to logical interfaces. Remove static routes referencing a parent or subinterface before converting or deleting it.
+Repeat on PC 2. Expected addresses: 192.168.10.100 and 192.168.20.100; DNS server 192.168.30.2. Open Teaching > Network service status. Use DHCP and DNS playback filters; export a trace before running another command.
 
 ## Console reference
 
 | Device | Commands |
 |---|---|
-| PC | `ipconfig`, `arp -a`, `arp -d`, `route print` |
-| PC/router | `ping <IP> [-i TTL]`, `tracert <IP> [-h hops]`, `traceroute <IP> [-h hops]` |
-| Router | `show ip route`, `show ip interface brief`, `show interfaces`, `show arp`, `show running-config` |
-| Router | `ip route <CIDR> <next-hop> <interface> [metric]`, `no ip route <CIDR> <next-hop> <interface>` |
-| Router | `subinterface <parent> <VLAN> <IP> <mask> [native]`, `no interface <parent.VLAN>` |
-| Router | `interface eth0.10`, `encapsulation dot1q 10 [native]`, `ip address <IP> <mask>`, `exit` |
-| Switch | `show vlan brief`, `show mac address-table`, `show interfaces switchport`, `show interfaces trunk`, `show running-config` |
-| Switch | `vlan <id> <name>`, `no vlan <id>`, `switchport <port> access vlan <id>` |
-| Switch | `switchport <port> mode access\|trunk`, `switchport <port> trunk allowed vlan <list\|all>`, `switchport <port> trunk native vlan <id>` |
-| Switch | `show spanning-tree [root\|detail]`, `spanning-tree priority <priority>`, `spanning-tree <port> cost <cost>`, `spanning-tree enable\|disable` |
-| All | `help`, `reset` (clear learned tables) |
+| PC/server | help, ping IP/hostname, tracert IP/hostname, ipconfig, ipconfig /all, arp -a, arp -d, route print |
+| PC | address-mode dhcp, ipconfig /renew, ipconfig /release, address-mode static |
+| PC/server | dns-server IP, nslookup name/IP [server-IP], ipconfig /displaydns, ipconfig /flushdns, udp-probe IP source-port destination-port |
+| Server | service dhcp enable, service dns enable, show dhcp pools, show dhcp leases, show dhcp reservations, show dns records |
+| Server | dhcp-pool NAME CIDR START END GATEWAY DNS SECONDS; dhcp-reserve NAME MAC IP; dhcp-exclude NAME START END |
+| Server | dns-record NAME A/CNAME/PTR VALUE [TTL]; no dns-record NAME TYPE |
+| Router | show ip route, show interfaces, ip route CIDR NEXT-HOP INTERFACE [METRIC], show dhcp relay, ip helper-address INTERFACE IP, no ip helper-address INTERFACE |
+| Switch | show vlan brief, show interfaces trunk, show mac address-table, show spanning-tree |
 
-The command syntax is educational and Cisco-inspired, not a complete IOS implementation. Traceroute uses one probe per hop; ping TTL defaults to 128. Static next hops must be on-link.
+Use help on the selected device for command details. The graphical editors support the same service configuration.
 
 ## Classroom resources
 
-- [Educator guide](docs/EDUCATOR_GUIDE.md)
-- [Student guide](docs/STUDENT_GUIDE.md)
-- [Complete lab catalog](docs/LAB_CATALOG.md)
-- [Example projects](examples/README.md)
-
-All 22 examples can be opened directly. Examples 07, 08, 09, 15 and 16b intentionally contain faults. Use the lab catalog for actual destinations, tasks and expected results. The Teaching menu exports the full last command trace regardless of the current playback filter.
-
-## Compatibility and modeling limitations
-
-Project format 6 migrates formats 1–5. Older files default to VLAN 1 and enabled STP where applicable. Back up files before saving in the new format; older versions cannot reliably read new configurations.
-
-- VLAN tags are modeled, with PCP/DEI fixed at zero. Trunks are configured manually; no DTP.
-- Logical router interfaces have independent simulated MAC addresses.
-- Common STP applies to all VLANs; convergence is immediate, not timer-driven. BPDU summaries are not wire packets. Mixed STP-disabled components are conservatively unmanaged and unsafe cycles reject traffic.
-- One physical cable per device pair. No RSTP, PVST, link aggregation or shared LAN segments.
-- Packets are simplified; no real timings, wire checksums or PCAP. Replay does not rewind learned tables.
-- No dynamic routing, ECMP, IPv6, NAT, DHCP, DNS, TCP/UDP applications or real network access.
-- No automatic assessment or LMS integration yet.
-
-## Architecture
-
-`models.py` defines topology and persistence; `networking.py` implements Ethernet/ARP; `routing.py` implements IPv4 and diagnostics; `vlans.py`, `subinterfaces.py` and `stp.py` handle logical connectivity; `education.py` describes teaching views and reports; `commands.py` interprets simulated commands. Qt GUI code lives in `main_window.py`, `graphics.py`, configuration dialogs and `playback.py`.
+- [Network services teaching guide](docs/NETWORK_SERVICES_GUIDE.md)
+- [Laboratory catalog](docs/LAB_CATALOG.md)
+- [Student guide](docs/STUDENT_GUIDE.md) and [educator guide](docs/EDUCATOR_GUIDE.md) (core networking foundations)
+- [Release notes](RELEASE_NOTES.md), [changelog](CHANGELOG.md), [citation](CITATION.cff)
 
 ## Testing
 
 ```powershell
+$env:QT_QPA_PLATFORM = "offscreen"
 python -m unittest discover -s test -v
 ```
 
-GitHub Actions runs the suite with Python 3.11 and Qt offscreen. Install dependencies before testing. See the Actions tab for actual results by commit.
+## Limitations
 
-## Citation and contributions
+Educational simulation, not a full protocol implementation or packet capture. Playback replays completed commands. STP convergence is instantaneous. DHCP renew repeats broadcast DORA, lease duration is metadata, one helper per interface, no relay chaining or Option 82. DNS supports one value per name/type, local authoritative records, positive cache and no external recursion, TCP fallback or DNSSEC. Leases and dynamically assigned addresses and DNS caches are not persisted. Runtime tables are refreshable snapshots. UDP probes do not validate an application listener. No new dependencies in v0.7.
 
-See [CITATION.cff](CITATION.cff), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
-
-A formal software license remains pending maintainer approval. Public repository visibility does not itself grant a general license for reuse or redistribution.
+A formal open-source license has not yet been selected.

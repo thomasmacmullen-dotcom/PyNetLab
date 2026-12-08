@@ -106,6 +106,8 @@ def remove_subinterface(device,name):
         raise ValueError("Subinterface not found.")
     if any(r.interface_id==port.id for r in device.static_routes):
         raise ValueError("Remove static routes using this subinterface first.")
+    if port.id in device.dhcp_helpers:
+        raise ValueError('Remove DHCP helper from this subinterface first.')
     device.interfaces.remove(port)
 
 def interface_lines(device):

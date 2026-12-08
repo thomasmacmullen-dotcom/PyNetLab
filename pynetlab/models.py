@@ -9,8 +9,10 @@ from ipaddress import IPv4Address, IPv4Network
 from typing import Any
 
 
-SUPPORTED_DEVICE_TYPES = {"pc", "switch", "router"}
-FORMAT_VERSION = 6
+from .services import HOST_TYPES,configure_services,configure_client
+
+SUPPORTED_DEVICE_TYPES = {"pc", "switch", "router", "server"}
+FORMAT_VERSION = 7
 
 
 @dataclass
@@ -81,10 +83,18 @@ class Device:
     stp_enabled: bool = True
     bridge_priority: int = 32768
     stp_costs: dict[str, int] = field(default_factory=dict)
+    services: dict[str,bool] = field(default_factory=dict)
+    address_mode: str = 'static'
+    dns_server: str = ''
+    dhcp_pools: list[dict] = field(default_factory=list)
+    dhcp_helpers: dict[str,str] = field(default_factory=dict)
+    dns_records: list[dict] = field(default_factory=list)
 
     def __post_init__(self):
+        if self.device_type=='server' and not self.services:
+            self.services={'dhcp':False,'dns':False}
         if not self.interfaces:
-            names = {"pc": ["eth0"], "router": [f"eth{i}" for i in range(4)], "switch": [f"port{i}" for i in range(1, 25)]}[self.device_type]
+            names = {"pc": ["eth0"], "server": ["eth0"], "router": [f"eth{i}" for i in range(4)], "switch": [f"port{i}" for i in range(1, 25)]}[self.device_type]
             self.interfaces = [make_interface(self.id, name, self.ip_address if i == 0 and self.device_type != "switch" else "", self.subnet_mask) for i, name in enumerate(names)]
 
     def interface(self, interface_id: str) -> NetworkInterface:
@@ -116,16 +126,20 @@ class Topology:
             raise ValueError(f"Unsupported device type: {device_type}")
 
         number = 1
-        label_prefix = {"pc": "PC", "switch": "Switch", "router": "Router"}[kind]
+        label_prefix = {"pc": "PC", "switch": "Switch", "router": "Router", "server":"Server"}[kind]
         while any(d.name == f"{label_prefix} {number}" or (kind == "pc" and d.ip_address == f"192.168.1.{9 + number}") for d in self.devices):
             number += 1
-        label = {"pc": "PC", "switch": "Switch", "router": "Router"}[kind]
+        label = {"pc": "PC", "switch": "Switch", "router": "Router", "server":"Server"}[kind]
         defaults = {
             "pc": ((f"192.168.1.{9 + number}" if number <= 245 else ""), "255.255.255.0", "192.168.1.1"),
             "switch": ("", "255.255.255.0", ""),
             "router": ("192.168.1.1", "255.255.255.0", ""),
+            "server": ("", "255.255.255.0", "192.168.1.1"),
         }
         ip_address, subnet_mask, gateway = defaults[kind]
+        if kind=="server":
+            used={d.ip_address for d in self.devices}|{p.ip_address for d in self.devices for p in d.interfaces}
+            ip_address=next((f"192.168.1.{v}" for v in range(2,255) if f"192.168.1.{v}" not in used),"")
         device = Device(
             id=str(uuid4()),
             device_type=kind,
@@ -258,12 +272,19 @@ class Topology:
     def to_dict(self) -> dict[str, Any]:
         # Legacy PC fields are still writable by existing clients during Alpha 1.
         for device in self.devices:
-            if device.device_type == "pc":
+            if device.device_type in HOST_TYPES:
                 device.interfaces[0].ip_address = device.ip_address
                 device.interfaces[0].subnet_mask = device.subnet_mask
+        records=[asdict(device) for device in self.devices]
+        for record in records:
+            if record['address_mode']=='dhcp':
+                record['ip_address']=record['default_gateway']=record['dns_server']=''
+                record['subnet_mask']='255.255.255.0'
+                record['interfaces'][0]['ip_address']=''
+                record['interfaces'][0]['subnet_mask']='255.255.255.0'
         return {
             "format_version": FORMAT_VERSION,
-            "devices": [asdict(device) for device in self.devices],
+            "devices": records,
             "cables": [asdict(cable) for cable in self.cables],
         }
 
@@ -272,7 +293,7 @@ class Topology:
         if not isinstance(data, dict):
             raise ValueError("The project file must contain a JSON object")
         version = data.get("format_version")
-        if version not in (1, 2, 3, 4, 5, FORMAT_VERSION):
+        if version not in (1, 2, 3, 4, 5, 6, FORMAT_VERSION):
             raise ValueError(f"Unsupported project format version: {version!r}")
         raw_devices = data.get("devices", [])
         raw_cables = data.get("cables", [])
@@ -303,7 +324,7 @@ class Topology:
                 raise ValueError(f"Unsupported device type in project: {device.device_type}")
             if not device.id or device.id in seen_ids:
                 raise ValueError("Device IDs must be non-empty and unique")
-            if version in (2, 3, 4, 5, 6):
+            if version in (2, 3, 4, 5, 6, 7):
                 raw_interfaces = raw.get("interfaces")
                 if not isinstance(raw_interfaces, list) or not raw_interfaces:
                     raise ValueError("Device interfaces must be a nonempty list")
@@ -319,7 +340,7 @@ class Topology:
                     device.ip_address = device.interfaces[0].ip_address
                     device.subnet_mask = device.interfaces[0].subnet_mask
             from .subinterfaces import validate_subinterfaces
-            if version not in (5, 6) and any(i.parent_id or i.vlan_id is not None or i.native for i in device.interfaces):
+            if version not in (5, 6, 7) and any(i.parent_id or i.vlan_id is not None or i.native for i in device.interfaces):
                 raise ValueError("Subinterfaces require project format 5.")
             validate_subinterfaces(device)
             raw_routes = raw.get("static_routes", [])
@@ -339,7 +360,7 @@ class Topology:
                     device.static_routes.append(route)
                 except (TypeError, ValueError, KeyError) as exc:
                     raise ValueError(f"Invalid static route: {exc}") from exc
-            if version in (3, 4, 5, 6):
+            if version in (3, 4, 5, 6, 7):
                 from .vlans import validate_config
                 raw_vlans = raw.get("vlans", {"1": "Default"})
                 raw_ports = raw.get("access_vlans", {})
@@ -350,16 +371,32 @@ class Topology:
                     if len(device.vlans) != len(raw_vlans):
                         raise ValueError("Duplicate VLAN ID")
                     device.access_vlans = dict(raw_ports)
-                    device.trunks = raw.get("trunks", {}) if version in (4, 5, 6) else {}
+                    device.trunks = raw.get("trunks", {}) if version in (4, 5, 6, 7) else {}
                     validate_config(device, device.vlans, device.access_vlans, device.trunks)
                 except (TypeError, ValueError) as exc:
                     raise ValueError(f"Invalid VLAN configuration: {exc}") from exc
-            if version==6:
+            if version in (6,7):
                 from .stp import validate_config
                 device.stp_enabled=raw.get("stp_enabled",True)
                 device.bridge_priority=raw.get("bridge_priority",32768)
                 device.stp_costs=raw.get("stp_costs",{})
                 validate_config(device,device.stp_enabled,device.bridge_priority,device.stp_costs)
+            if version<7 and device.device_type=='server':
+                raise ValueError('Server devices require project format 7.')
+            if version==7:
+                configure_services(device,raw.get('services',{}))
+                configure_client(device,raw.get('address_mode','static'),raw.get('dns_server',''))
+                from .dhcp import configure_pools
+                configure_pools(device,raw.get('dhcp_pools',[]))
+                from .relay import configure_helpers
+                configure_helpers(device,raw.get('dhcp_helpers',{}))
+                from .dns import configure_records
+                configure_records(device,raw.get('dns_records',[]))
+                if device.address_mode=='dhcp':
+                    device.ip_address=device.default_gateway=device.dns_server=''
+                    device.subnet_mask='255.255.255.0'
+                    device.interfaces[0].ip_address=''
+                    device.interfaces[0].subnet_mask=device.subnet_mask
             seen_ids.add(device.id)
             topology.devices.append(device)
 
@@ -395,7 +432,7 @@ class Topology:
                 raise ValueError("Duplicate cable connection in project")
             seen_cable_ids.add(cable.id)
             seen_pairs.add(pair)
-            if version in (2, 3, 4, 5, 6) and (not cable.source_interface_id or not cable.target_interface_id):
+            if version in (2, 3, 4, 5, 6, 7) and (not cable.source_interface_id or not cable.target_interface_id):
                 raise ValueError("Missing cable interface endpoint")
             cable.source_interface_id = topology._allocate(cable.source_id, cable.source_interface_id, legacy=version == 1)
             cable.target_interface_id = topology._allocate(cable.target_id, cable.target_interface_id, legacy=version == 1)

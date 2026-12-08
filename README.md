@@ -1,3 +1,7 @@
+# PyNetLab 0.7 Beta 1: Network service teaching tools
+
+Feature consolidation: graphical DHCP pool and DNS record editors, exclusion/reservation fields, router helper dialog, Teaching > Network service status (lease, cache and relay tables), Services topology view, DHCP/DNS playback colors. Console commands remain supported. Staged configuration commits only on OK. Status tables are snapshots refreshed on demand. No new protocols or dependencies; format 7 unchanged. See docs/NETWORK_SERVICES_GUIDE.md.
+
 # PyNetLab 0.7 Alpha 4: DNS services
 
 Enable DNS on a server, configure A/CNAME/PTR records in Configure network services or `dns-record web.campus.test A 192.168.30.2 300`. Set endpoint DNS server with `dns-server 192.168.30.2` or obtain via DHCP. `nslookup <name|IP> [server-IP]` queries the server directly (bypasses cache); `ping <hostname>` and `tracert <hostname>` resolve with a positive TTL cache; `ipconfig /displaydns`, `ipconfig /flushdns`, `show dns records`, `no dns-record <name> <type>`. Queries and responses use routed UDP port 53 and ephemeral ports; DNS filter and trace inspector show question, answers, status and transaction. Local server lookup is in-process. No recursive resolution, external DNS, TCP fallback, negative caching or multiple values per record type. Runtime cache expires via monotonic clock and is not saved; simulation reset clears cache. Format 7 unchanged. Labs 29–32.

@@ -1,3 +1,3 @@
 """PyNetLab: a lightweight visual network topology and simulation lab."""
 
-__version__ = "0.7.0a4"
+__version__ = "0.7.0b1"

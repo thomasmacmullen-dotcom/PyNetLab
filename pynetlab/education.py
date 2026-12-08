@@ -4,11 +4,12 @@ from .subinterfaces import interface_lines
 from .services import service_lines,HOST_TYPES
 from .stp import show as show_stp
 
-MODES=("Physical","VLAN","STP","IP")
+MODES=("Physical","VLAN","STP","IP","Services")
 LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: disabled/unsafe",
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
-"IP":"Node addresses and cable interface names; hover for details"}
+"IP":"Node addresses and cable interface names; hover for details",
+"Services":"Server service flags, DHCP client address status, relay interface counts; hover for configuration"}
 FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
@@ -76,6 +77,19 @@ def node_description(t,d,tree,mode):
     elif mode=="STP" and d.device_type=="switch":
         label=("Unsafe loop" if d.id in tree.unsafe else "STP unmanaged") if d.id in tree.unmanaged else "ROOT BRIDGE" if tree.roots.get(d.id)==d.id else f"Root cost: {tree.distances.get(d.id,0)}"
         notes.append(label)
+    elif mode=="Services":
+        if d.device_type=="server":
+            enabled=[k.upper() for k,v in d.services.items() if v]
+            label=" + ".join(enabled) if enabled else "Services off"
+            notes.extend(service_lines(d))
+            notes.append(f"DHCP pools: {len(d.dhcp_pools)}; DNS records: {len(d.dns_records)}")
+        elif d.device_type=="pc":
+            label=("DHCP: "+(d.ip_address or "unassigned")) if d.address_mode=="dhcp" else "Static IPv4"
+            notes.extend(service_lines(d))
+        elif d.device_type=="router":
+            from .relay import helper_lines
+            label=f"Relay interfaces: {len(d.dhcp_helpers)}"
+            notes.extend(helper_lines(d))
     elif mode=="IP":
         addresses=[]
         for p in d.interfaces:

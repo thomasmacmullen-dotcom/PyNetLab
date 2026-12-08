@@ -195,10 +195,14 @@ class PlaybackDock(QDockWidget):
         else:
             return
         color = {"drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA", "tag":"#7C3AED", "stp":"#16803C", "stp_block":"#D97706", "warning":"#D97706"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
+        if event.kind not in ("drop","warning","icmp_error") and event.frame:
+            if event.frame.payload.startswith("DHCP "): color="#7C3AED"
+            elif event.frame.payload.startswith("DNS "): color="#0891B2"
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)
             self.marker.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.marker.setBrush(QBrush(QColor(color)))
         self.marker.setPos(point)
 
     def closeEvent(self, event):

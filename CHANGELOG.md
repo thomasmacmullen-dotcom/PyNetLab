@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 Beta 1 (development)
+
+Graphical DHCP pool and DNS record management, helper editor, runtime status tables, Services view, playback color improvements, classroom guide and GUI regression tests.
+
 ## 0.7 Alpha 4 (development)
 
 DNS A/CNAME/PTR records, modeled UDP queries and responses, positive TTL cache, hostname diagnostics, DNS filter, record editor, four labs, regression tests. No external DNS access.

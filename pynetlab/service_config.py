@@ -52,7 +52,7 @@ class PoolEditor(QDialog):
         layout.addWidget(QLabel("Excluded ranges: one address or start-end per line"))
         self.exclusions=QPlainTextEdit("\n".join("-".join(x) for x in pool.get("exclusions",[])))
         layout.addWidget(self.exclusions)
-        layout.addWidget(QLabel("Reservations: MAC, IPv4 (one pair per line)"))
+        layout.addWidget(QLabel("Reservations: MAC, IPv4 (one pair per line; e.g. 02:00:00:00:00:01, 192.168.1.105)"))
         self.reservations=QPlainTextEdit("\n".join(f"{mac}, {ip}" for mac,ip in pool.get("reservations",{}).items()))
         layout.addWidget(self.reservations)
         buttons(self,layout)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 RC1 (release candidate)
+
+Consolidated documentation and citation metadata, clarified playback legend and MAC reservation entry format, expanded compatibility fixtures, and added GUI regression coverage for reservations/exclusions, Cancel and integrated DHCP/DNS playback. No new protocols.
+
 ## 0.7 Beta 1 (development)
 
 Graphical DHCP pool and DNS record management, helper editor, runtime status tables, Services view, playback color improvements, classroom guide and GUI regression tests.

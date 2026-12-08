@@ -201,3 +201,101 @@ Project: [20_segmented_campus.json](../examples/20_segmented_campus.json)
 - Command: `ping 192.168.20.10`.
 - Expected initial result: Success.
 - Evidence: explain the result using relevant console output, topology view and simulation events.
+
+# Network services laboratories (v0.7)
+
+## 21: dhcp basics
+
+Project: [21_dhcp_basics.json](../examples/21_dhcp_basics.json)
+
+Task and expected outcome: Renew PC 1; inspect allocated address.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 22: dhcp dora
+
+Project: [22_dhcp_dora.json](../examples/22_dhcp_dora.json)
+
+Task and expected outcome: Renew PC 1; inspect all four DORA messages.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 23: dhcp pool exhaustion
+
+Project: [23_dhcp_pool_exhaustion.json](../examples/23_dhcp_pool_exhaustion.json)
+
+Task and expected outcome: Renew PC 1 then PC 2; second fails until first releases.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 24: dhcp reservations
+
+Project: [24_dhcp_reservations.json](../examples/24_dhcp_reservations.json)
+
+Task and expected outcome: Renew PC 1; expected 192.168.1.105.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 25: dhcp multiple servers
+
+Project: [25_dhcp_multiple_servers.json](../examples/25_dhcp_multiple_servers.json)
+
+Task and expected outcome: Renew PC 1; inspect competing offers and selection of Server 1.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 26: dhcp vlan isolation
+
+Project: [26_dhcp_vlan_isolation.json](../examples/26_dhcp_vlan_isolation.json)
+
+Task and expected outcome: Renew PC 1; intentional failure until server access port is in VLAN 10.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 27: dhcp relay
+
+Project: [27_dhcp_relay.json](../examples/27_dhcp_relay.json)
+
+Task and expected outcome: Renew PC 1; expected 192.168.10.100; ping 192.168.30.2.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 28: dhcp campus
+
+Project: [28_dhcp_campus.json](../examples/28_dhcp_campus.json)
+
+Task and expected outcome: Renew both PCs; expected .10.100 and .20.100 in their respective subnets.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 29: dns basics
+
+Project: [29_dns_basics.json](../examples/29_dns_basics.json)
+
+Task and expected outcome: Run nslookup web.campus.test; expected 192.168.1.2.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 30: dns aliases
+
+Project: [30_dns_aliases.json](../examples/30_dns_aliases.json)
+
+Task and expected outcome: Ping www.campus.test twice; inspect cache; nslookup 192.168.1.2.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 31: dns troubleshooting
+
+Project: [31_dns_troubleshooting.json](../examples/31_dns_troubleshooting.json)
+
+Task and expected outcome: IP ping succeeds; name lookup fails until DNS server corrected to 192.168.1.2.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## 32: campus network services
+
+Project: [32_campus_network_services.json](../examples/32_campus_network_services.json)
+
+Task and expected outcome: Renew both clients, then ping web.campus.test; expected success through router.
+
+Evidence: export a trace, explain relevant protocol fields and identify any required repair.

@@ -1,4 +1,4 @@
-# Network Services Teaching Guide (v0.7 Beta 1)
+# Network Services Teaching Guide (v0.7 RC1)
 
 ## Learning goals
 Trace DHCP DORA; distinguish broadcasts from relayed UDP; configure pools, exclusions and reservations; explain DNS A/CNAME/PTR, TTL and caching; diagnose addressing, routing and name resolution separately.

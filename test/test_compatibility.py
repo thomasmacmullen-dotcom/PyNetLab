@@ -17,7 +17,7 @@ class CompatibilityTests(unittest.TestCase):
                 data["format_version"]=version
                 for d in data["devices"]:
                     if version<7:
-                        for key in ("services","address_mode","dns_server"): d.pop(key,None)
+                        for key in ("services","address_mode","dns_server","dhcp_pools","dhcp_helpers","dns_records"): d.pop(key,None)
                     if version<6:
                         for key in ("stp_enabled","bridge_priority","stp_costs"): d.pop(key,None)
                     if version<5:

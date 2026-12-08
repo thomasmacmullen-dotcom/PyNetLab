@@ -55,7 +55,10 @@ class SimulationResult:
 
 from .dhcp import DHCP
 
-class NetworkSimulator(ConnectedRouting,DHCP):
+from .dns import DNS
+from time import monotonic
+
+class NetworkSimulator(ConnectedRouting,DHCP,DNS):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
@@ -67,6 +70,9 @@ class NetworkSimulator(ConnectedRouting,DHCP):
         self.vlan_mac_tables: dict[str, dict[int, dict[str, str]]] = {}
         self.dhcp_leases={}
         self.dhcp_xid=0
+        self.dns_cache={}
+        self.dns_xid=0
+        self.dns_clock=monotonic
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False
@@ -100,6 +106,7 @@ class NetworkSimulator(ConnectedRouting,DHCP):
         return matches[0]
 
     def reset(self) -> None:
+        self.dns_cache.clear()
         self.arp_cache.clear()
         self.mac_tables.clear()
         self.router_arp.clear()

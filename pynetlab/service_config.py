@@ -4,15 +4,16 @@ from copy import deepcopy
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QFormLayout,QLabel,QCheckBox,QLineEdit,QDialogButtonBox,QMessageBox,QComboBox,QPlainTextEdit,QPushButton)
 from .services import configure_services,configure_client
 from .dhcp import configure_pools
+from .dns import configure_records
 
 class ServiceDialog(QDialog):
     def __init__(self,device,parent=None):
         super().__init__(parent)
         self.device=device
         self.setWindowTitle(f"{device.name} network services")
-        self.resize(600,440)
+        self.resize(650,680)
         layout=QVBoxLayout(self)
-        note=QLabel("DHCP uses explicit ipconfig /renew and /release. DNS resolution is planned for Alpha 4.")
+        note=QLabel("DHCP uses explicit ipconfig /renew and /release. DNS supports A, CNAME and PTR records.")
         note.setWordWrap(True)
         layout.addWidget(note)
         form=QFormLayout()
@@ -25,8 +26,9 @@ class ServiceDialog(QDialog):
         self.mode.currentTextChanged.connect(lambda mode:self.dns.setEnabled(mode=="static"))
         self.dns.setEnabled(device.address_mode=="static")
         self.dhcp=QCheckBox("DHCP (UDP 67)")
-        self.dns_service=QCheckBox("DNS (UDP 53; configuration only)")
+        self.dns_service=QCheckBox("DNS (UDP 53)")
         self.pools=QPlainTextEdit()
+        self.records=QPlainTextEdit()
         if device.device_type=="server":
             self.dhcp.setChecked(device.services.get("dhcp",False))
             self.dns_service.setChecked(device.services.get("dns",False))
@@ -40,6 +42,12 @@ class ServiceDialog(QDialog):
             template=QPushButton("Insert example pool")
             template.clicked.connect(self.example)
             layout.addWidget(template)
+            layout.addWidget(QLabel("DNS records (JSON list: name, type, value, ttl)"))
+            self.records.setPlainText(json.dumps(device.dns_records,indent=2))
+            layout.addWidget(self.records)
+            example_dns=QPushButton("Insert example DNS record")
+            example_dns.clicked.connect(self.example_dns)
+            layout.addWidget(example_dns)
         buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
@@ -51,6 +59,13 @@ class ServiceDialog(QDialog):
             self.pools.setPlainText(json.dumps(pools,indent=2))
         except (ValueError,AttributeError):
             QMessageBox.warning(self,"Invalid JSON","Correct the pool list first.")
+    def example_dns(self):
+        try:
+            records=json.loads(self.records.toPlainText())
+            records.append(dict(name="server.campus.test",type="A",value=self.device.ip_address,ttl=300))
+            self.records.setPlainText(json.dumps(records,indent=2))
+        except (ValueError,AttributeError):
+            QMessageBox.warning(self,"Invalid JSON","Correct the DNS list first.")
     def save(self):
         staged=deepcopy(self.device)
         try:
@@ -58,9 +73,10 @@ class ServiceDialog(QDialog):
             if staged.device_type=="server":
                 configure_services(staged,{"dhcp":self.dhcp.isChecked(),"dns":self.dns_service.isChecked()})
                 configure_pools(staged,json.loads(self.pools.toPlainText()))
+                configure_records(staged,json.loads(self.records.toPlainText()))
         except ValueError as exc:
             QMessageBox.warning(self,"Invalid configuration",str(exc))
             return
-        for key in ("services","dhcp_pools","address_mode","dns_server","ip_address","subnet_mask","default_gateway","interfaces"):
+        for key in ("services","dhcp_pools","dns_records","address_mode","dns_server","ip_address","subnet_mask","default_gateway","interfaces"):
             setattr(self.device,key,getattr(staged,key))
         self.accept()

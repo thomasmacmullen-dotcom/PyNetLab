@@ -47,7 +47,7 @@ def configure_client(device,mode,dns):
     device.address_mode,device.dns_server=mode,dns
 
 def service_lines(device):
-    lines=[f"{device.name} service configuration (DHCP operational; DNS handler pending)"]
+    lines=[f"{device.name} service configuration (DHCP and DNS operational)"]
     if device.device_type=="server":
         lines.extend(f"{name.upper()} (UDP {port}): {'enabled' if device.services.get(name) else 'disabled'}" for name,port in SERVICE_PORTS.items())
     return lines+[f"Address mode: {device.address_mode}",f"DNS server: {device.dns_server or 'not configured'}"]

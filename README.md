@@ -1,3 +1,7 @@
+# PyNetLab 0.7 Alpha 4: DNS services
+
+Enable DNS on a server, configure A/CNAME/PTR records in Configure network services or `dns-record web.campus.test A 192.168.30.2 300`. Set endpoint DNS server with `dns-server 192.168.30.2` or obtain via DHCP. `nslookup <name|IP> [server-IP]` queries the server directly (bypasses cache); `ping <hostname>` and `tracert <hostname>` resolve with a positive TTL cache; `ipconfig /displaydns`, `ipconfig /flushdns`, `show dns records`, `no dns-record <name> <type>`. Queries and responses use routed UDP port 53 and ephemeral ports; DNS filter and trace inspector show question, answers, status and transaction. Local server lookup is in-process. No recursive resolution, external DNS, TCP fallback, negative caching or multiple values per record type. Runtime cache expires via monotonic clock and is not saved; simulation reset clears cache. Format 7 unchanged. Labs 29–32.
+
 # PyNetLab 0.7 Alpha 3: DHCP relay
 
 Router console: `ip helper-address eth0 192.168.30.2` or `ip helper-address eth0.10 192.168.30.2`; `no ip helper-address eth0.10`; `show dhcp relay`. One helper per interface; format 7 persists settings. Relay accepts local broadcasts on actual ingress interfaces and routes UDP 67→67 messages to a server, selects a pool using giaddr, routes replies back to giaddr and broadcasts on the originating segment. Both routes and VLAN forwarding must work. DHCP release uses routed unicast. No multi-relay chaining, timers or Option 82. Examples 27–28 demonstrate physical and logical relay interfaces.

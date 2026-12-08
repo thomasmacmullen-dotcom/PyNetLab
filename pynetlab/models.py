@@ -88,6 +88,7 @@ class Device:
     dns_server: str = ''
     dhcp_pools: list[dict] = field(default_factory=list)
     dhcp_helpers: dict[str,str] = field(default_factory=dict)
+    dns_records: list[dict] = field(default_factory=list)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -389,6 +390,8 @@ class Topology:
                 configure_pools(device,raw.get('dhcp_pools',[]))
                 from .relay import configure_helpers
                 configure_helpers(device,raw.get('dhcp_helpers',{}))
+                from .dns import configure_records
+                configure_records(device,raw.get('dns_records',[]))
                 if device.address_mode=='dhcp':
                     device.ip_address=device.default_gateway=device.dns_server=''
                     device.subnet_mask='255.255.255.0'

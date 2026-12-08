@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7 Alpha 4 (development)
+
+DNS A/CNAME/PTR records, modeled UDP queries and responses, positive TTL cache, hostname diagnostics, DNS filter, record editor, four labs, regression tests. No external DNS access.
+
 ## 0.7 Alpha 3 (development)
 
 DHCP relay per router interface, giaddr scope selection, routed requests/replies, routed release, helper commands and persistence, trace metadata, two new labs and tests. DNS deferred.

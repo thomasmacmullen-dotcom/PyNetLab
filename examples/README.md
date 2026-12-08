@@ -9,3 +9,6 @@ Use a copy when editing a supplied lab. In the routing loop example use a small 
 
 ## DHCP relay labs (0.7 Alpha 3)
 27: PC 1 `ipconfig /renew` obtains 192.168.10.100 through Router 1 eth0; remove its helper to break allocation. 28: PC 1 and PC 2 obtain 192.168.10.100 and 192.168.20.100 through router subinterfaces. Inspect DHCP filter for giaddr and UDP 67→67; ping the server at 192.168.30.2. Release/renew to repeat.
+
+## DNS labs (0.7 Alpha 4)
+29: `nslookup web.campus.test`, `ping web.campus.test`. 30: `ping www.campus.test` twice, `ipconfig /displaydns`, flush and repeat; `nslookup 192.168.1.2` for PTR. 31: IP ping works but DNS initially fails; `dns-server 192.168.1.2` repairs it. 32: renew both DHCP clients, then ping `web.campus.test` through the routed campus.

@@ -9,7 +9,7 @@ LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: dis
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -97,6 +97,7 @@ def matches(event,category):
         or category=="802.1Q" and (event.kind=="tag" or f is not None and f.vlan_tag is not None)
         or category=="IPv4 routing" and event.kind in ("route","ttl","encapsulate")
         or category=="ICMP" and payload.startswith("ICMP")
+        or category=="DNS" and (event.kind=="dns" or payload.startswith("DNS "))
         or category=="DHCP" and (event.kind=="dhcp" or payload.startswith("DHCP "))
         or category=="UDP" and f is not None and f.udp is not None
         or category=="STP" and event.kind.startswith("stp")
@@ -126,6 +127,10 @@ def network_summary(t,sim):
         lines.extend([f"=== {d.name} ({d.device_type}) ===",*interface_lines(d)])
         if d.device_type in HOST_TYPES: lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
         if d.device_type in HOST_TYPES: lines.extend(service_lines(d))
+        if d.device_type=="server":
+            from .dns import record_lines
+            from .dhcp import pool_lines
+            lines.extend(record_lines(d)+pool_lines(d)+sim.dhcp_lease_lines(d))
         if d.device_type=="switch": lines.extend(vlan_lines(d)+trunk_lines(d,t)+show_stp(t,d,tree,root_only=True))
         if d.device_type=="router":
             from .relay import helper_lines

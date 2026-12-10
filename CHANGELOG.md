@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Alpha 5 (development)
+
+Optional Reno congestion control, fast retransmit/recovery, slow start and congestion avoidance, timeout response, CSV history export, three labs and eight tests.
+
 ## 0.8 Alpha 4 (development)
 
 Sliding byte windows, receiver flow control, out-of-order buffering, zero-window pause and explicit window update/resume, two labs and six tests.

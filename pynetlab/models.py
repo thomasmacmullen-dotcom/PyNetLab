@@ -98,6 +98,10 @@ class Device:
     tcp_send_window: int = 0
     tcp_receive_window: int = 65535
     tcp_auto_read: bool = True
+    tcp_congestion: str = "off"
+    tcp_initial_cwnd: int = 1
+    tcp_ssthresh: int = 16
+    tcp_drop_once: int = 0
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -414,6 +418,8 @@ class Topology:
                 from .reliable import configure_reliability,configure_flow
                 configure_reliability(device,raw.get('tcp_mss',500),raw.get('tcp_loss',0),raw.get('tcp_ack_loss',0))
                 configure_flow(device,raw.get('tcp_send_window',0),raw.get('tcp_receive_window',65535),raw.get('tcp_auto_read',True))
+                from .congestion import configure_congestion
+                configure_congestion(device,raw.get('tcp_congestion','off'),raw.get('tcp_initial_cwnd',1),raw.get('tcp_ssthresh',16),raw.get('tcp_drop_once',0))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

@@ -10,7 +10,7 @@ LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: dis
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details",
 "Services":"Server service flags, DHCP client address status, relay interface counts; hover for configuration"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS","UDP application","TCP","TCP states","TCP reliability","TCP flow control")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS","UDP application","TCP","TCP states","TCP reliability","TCP flow control","TCP congestion")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -116,6 +116,7 @@ def matches(event,category):
         or category=="TCP" and (event.kind.startswith("tcp_") or f is not None and f.tcp is not None)
         or category=="TCP reliability" and (event.kind in ("tcp_data","tcp_ack","tcp_duplicate","tcp_retransmit","tcp_timeout") or event.kind=="drop" and "TCP" in event.message or f is not None and f.tcp is not None and (bool(f.tcp.payload) or f.tcp.flags==("ACK",)))
         or category=="TCP flow control" and event.kind in ("tcp_window","tcp_buffer","tcp_ack")
+        or category=="TCP congestion" and event.kind=="tcp_congestion"
         or category=="TCP states" and event.kind=="tcp_state"
         or category=="UDP application" and (event.kind=="udp_delivery" or payload=="UDP Message")
         or category=="UDP" and f is not None and f.udp is not None
@@ -152,7 +153,7 @@ def network_summary(t,sim):
             lines.extend(service_lines(d)+sim.udp_listener_lines(d)+sim.tcp_listener_lines(d)+sim.tcp_connection_lines(d))
             lines.append(f"Controlled UDP loss interval: {d.udp_drop_every}")
             lines.append(f"TCP MSS: {d.tcp_mss}; data loss: {d.tcp_loss}; ACK loss: {d.tcp_ack_loss}")
-            lines.extend(sim.tcp_statistics_lines(d)+sim.tcp_window_lines(d))
+            lines.extend(sim.tcp_statistics_lines(d)+sim.tcp_window_lines(d)+sim.tcp_congestion_lines(d))
         if d.device_type=="server":
             from .dns import record_lines
             from .dhcp import pool_lines

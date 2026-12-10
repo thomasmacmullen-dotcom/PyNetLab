@@ -4,6 +4,7 @@ from ipaddress import IPv4Address
 from .services import HOST_TYPES
 from .transport import port_number
 from .reliable import ReliableTCP
+from .congestion import new_reno
 
 def configure_tcp(device,listeners):
     if not isinstance(listeners,list) or (listeners and device.device_type not in HOST_TYPES):
@@ -67,6 +68,8 @@ class TCPConnection:
     client_pending:bytearray=field(default_factory=bytearray)
     server_pending:bytearray=field(default_factory=bytearray)
     peak_flight:int=0
+    client_reno:object=None
+    server_reno:object=None
 
 class TCP(ReliableTCP):
     def tcp_listener_lines(self,device):
@@ -128,6 +131,10 @@ class TCP(ReliableTCP):
             self._tcp_state(conn,"client","ESTABLISHED",trace)
             self._tcp_wire(source,target,TCPSegment(sport,port,("ACK",),conn.client_next,conn.server_next,window=source.tcp_receive_window),trace)
             self._tcp_state(conn,"server","ESTABLISHED",trace)
+            conn.client_reno=new_reno(source)
+            conn.server_reno=new_reno(target)
+            for state,ack in ((conn.client_reno,conn.client_acked),(conn.server_reno,conn.server_acked)):
+                if state: state.record(0,"connection established",ack,0)
             return SimulationResult(True,[f"TCP connection {conn.id} established.",*self.tcp_connection_lines(source)],trace,list(self.events))
         except (ValueError,KeyError) as exc:
             msg=f"TCP connect failed: {exc}"

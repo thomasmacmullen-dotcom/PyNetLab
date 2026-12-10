@@ -18,7 +18,9 @@ def configure_flow(device,send_window=0,receive_window=65535,auto_read=True):
     device.tcp_receive_window=receive_window
     device.tcp_auto_read=auto_read
 
-class ReliableTCP:
+from .congestion import CongestionTCP
+
+class ReliableTCP(CongestionTCP):
     def tcp_received_lines(self,device):
         rows=[]
         for c in self.tcp_connections.values():
@@ -111,6 +113,13 @@ class ReliableTCP:
                 pending.extend(data)
             elif not pending: raise ValueError("No pending TCP data.")
             initial=len(pending)
+            reno=getattr(conn,first+"_reno")
+            def congestion(reason):
+                if reno is None: return
+                ack=getattr(conn,first+"_acked")
+                flight=getattr(conn,first+"_next")-ack
+                reno.record(conn.simulated_ms,reason,ack,flight)
+                event("tcp_congestion",f"{reason}: cwnd={reno.cwnd:.2f} bytes; ssthresh={reno.ssthresh:.2f}; {reno.phase}; flight={flight}",a.id)
             if getattr(conn,first+"_acked")!=getattr(conn,first+"_next"): raise ValueError("Unacknowledged data remains; abort connection.")
             def rwnd():
                 return max(0,z.tcp_receive_window-getattr(conn,last+"_unread")-sum(map(len,ooo.values())))
@@ -121,10 +130,13 @@ class ReliableTCP:
                     conn.retransmissions+=1
                     event("tcp_retransmit",f"Retransmit SEQ={seq} LEN={len(chunk)}",a.id)
                 conn.data_attempts+=1
+                if reno is not None: reno.attempts+=1
                 seg=TCPSegment(ap,zp,("PSH","ACK"),seq,getattr(conn,first+"_expected"),window=own_window(),payload=chunk)
                 try:
                     self._tcp_wire(a,z,seg,trace)
-                    if a.tcp_loss and conn.data_attempts%a.tcp_loss==0:
+                    one_loss=reno is not None and a.tcp_drop_once and not reno.drop_consumed and reno.attempts==a.tcp_drop_once
+                    if one_loss: reno.drop_consumed=True
+                    if one_loss or (a.tcp_loss and conn.data_attempts%a.tcp_loss==0):
                         conn.data_dropped+=1
                         event("drop",f"Controlled TCP data loss SEQ={seq} before receiver acceptance.",z.id)
                         return None
@@ -160,16 +172,27 @@ class ReliableTCP:
                         event("drop",f"Controlled TCP ACK loss ACK={expected} before sender acceptance.",a.id)
                         return
                     old=getattr(conn,first+"_acked")
+                    old_window=getattr(conn,first+"_peer_window")
                     if expected>=old:
                         setattr(conn,first+"_acked",expected)
                         setattr(conn,first+"_peer_window",window)
                     conn.simulated_ms+=1
+                    if reno is not None:
+                        if expected>old:
+                            congestion(reno.advance(expected-old,expected))
+                        elif expected==old and getattr(conn,first+"_next")>old and window==old_window:
+                            reno.duplicate_acks+=1
+                            if reno.recovery:
+                                reno.cwnd+=reno.mss
+                                congestion("additional duplicate ACK")
+                            else: congestion(f"duplicate ACK {reno.duplicate_acks}")
                     event("tcp_ack",f"Cumulative ACK={expected}; rwnd={window}; bytes in flight={getattr(conn,first+'_next')-getattr(conn,first+'_acked')}",a.id)
                 except ValueError as exc:
                     event("drop",f"TCP ACK forwarding failed: {exc}",a.id)
             while pending:
                 base=getattr(conn,first+"_next")
-                limit=min(a.tcp_send_window or a.tcp_mss,getattr(conn,first+"_peer_window"),len(pending))
+                cap=a.tcp_send_window or (65535 if reno is not None else a.tcp_mss)
+                limit=min(cap,getattr(conn,first+"_peer_window"),len(pending),max(1,int(reno.cwnd)) if reno is not None else 65535)
                 if limit==0:
                     msg=f"TCP zero window: {len(pending)} bytes pending; receiver tcp read then sender tcp resume."
                     event("tcp_window",msg,a.id)
@@ -188,7 +211,15 @@ class ReliableTCP:
                     event("tcp_window",f"Send SEQ={seq}; bytes in flight={flight}; send limit={limit}.",a.id)
                     reply=deliver(seq,chunk)
                     if reply is not None: replies.append(reply)
-                for reply in replies: acknowledge(reply)
+                for reply in replies:
+                    acknowledge(reply)
+                    if reno is not None and not reno.recovery and reno.duplicate_acks>=3:
+                        missing=getattr(conn,first+"_acked")
+                        if missing in outstanding and missing<getattr(conn,first+"_next"):
+                            reno.fast(getattr(conn,first+"_next")-missing,getattr(conn,first+"_next"))
+                            congestion("fast retransmit after three duplicate ACKs")
+                            recovered=deliver(missing,outstanding[missing],True)
+                            if recovered is not None: acknowledge(recovered)
                 end=base+len(batch)
                 attempts={}
                 while getattr(conn,first+"_acked")<end:
@@ -197,6 +228,9 @@ class ReliableTCP:
                     attempts[seq]=attempts.get(seq,0)+1
                     conn.timeouts+=1
                     conn.simulated_ms+=1000
+                    if reno is not None:
+                        reno.timeout(getattr(conn,first+"_next")-seq)
+                        congestion("retransmission timeout")
                     event("tcp_timeout",f"Simulated retransmission timeout (1000 ms), SEQ={seq}",a.id)
                     if attempts[seq]>=5: raise ValueError("Retry limit reached; connection requires abort.")
                     reply=deliver(seq,outstanding[seq],True)

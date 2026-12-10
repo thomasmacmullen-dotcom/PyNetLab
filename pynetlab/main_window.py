@@ -117,7 +117,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.8 Alpha 4 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.8 Alpha 5 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -189,7 +189,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Network service status',self._show_service_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -586,6 +586,16 @@ class MainWindow(QMainWindow):
                 self.statusBar().showMessage(f"Saved {selected}",4000)
             except OSError as exc:
                 QMessageBox.warning(self,"Export failed",str(exc))
+
+    def _export_congestion(self):
+        from PySide6.QtWidgets import QFileDialog,QMessageBox
+        from pathlib import Path
+        path,_=QFileDialog.getSaveFileName(self,"Export TCP congestion history","tcp-congestion.csv","CSV files (*.csv)")
+        if not path: return
+        try:
+            Path(path).write_text(self.simulator.tcp_congestion_csv(),encoding="utf-8")
+        except OSError as exc:
+            QMessageBox.warning(self,"Export failed",str(exc))
 
     def _export_trace(self):
         if self.last_trace is None:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Alpha 2 (development)
+
+TCP segment metadata, routed connection establishment/refusal/termination, endpoint states, listener persistence, playback inspector, three labs and ten regression tests.
+
 ## 0.8 Alpha 1 (development)
 
 Generic UDP application transport, listeners, inboxes, closed-port ICMP, deterministic delivery loss, format 8 migration, three labs and eight tests.

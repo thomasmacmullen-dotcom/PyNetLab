@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import shlex
 from .networking import NetworkSimulator
-from .transport import configure_transport
+from .transport import configure_transport,port_number
+from .tcp import configure_tcp
 from ipaddress import IPv4Address
 from .dns import configure_records,record_lines,hostname,reverse_name
 from .dhcp import configure_pools,pool_lines
@@ -35,6 +36,29 @@ class CommandProcessor:
             return [str(exc)], []
         if device.device_type in HOST_TYPES:
             try:
+                if parts==["show","tcp","listeners"]:
+                    return self.simulator.tcp_listener_lines(device),[]
+                if parts==["show","tcp","connections"]:
+                    return self.simulator.tcp_connection_lines(device),[]
+                if verb=="tcp" and len(parts)==3 and parts[1] in ("listen","unlisten"):
+                    port=port_number(int(parts[2]))
+                    listeners=set(device.tcp_listeners)
+                    if parts[1]=="listen": listeners.add(port)
+                    else: listeners.discard(port)
+                    configure_tcp(device,list(listeners))
+                    return self.simulator.tcp_listener_lines(device),[]
+                if verb=="tcp" and len(parts) in (4,5) and parts[1]=="connect":
+                    result=self.simulator.tcp_connect(device_id,parts[2],int(parts[3]),int(parts[4]) if len(parts)==5 else None)
+                    return result.lines,result.trace
+                if verb=="tcp" and len(parts)==3 and parts[1]=="close":
+                    result=self.simulator.tcp_close(device_id,int(parts[2]))
+                    return result.lines,result.trace
+                if verb=="tcp" and len(parts)==3 and parts[1]=="abort":
+                    return self.simulator.tcp_abort(device_id,int(parts[2])),[]
+                if parts==["tcp","clear"]:
+                    for key,conn in list(self.simulator.tcp_connections.items()):
+                        if device_id in (conn.client_id,conn.server_id) and conn.client_state==conn.server_state=="CLOSED": del self.simulator.tcp_connections[key]
+                    return ["Closed TCP connection history cleared."],[]
                 if parts==["show","udp","listeners"]:
                     return self.simulator.udp_listener_lines(device),[]
                 if parts==["show","udp","received"]:
@@ -157,7 +181,7 @@ class CommandProcessor:
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  show services", "  udp listen|close <port>", "  udp send <IPv4> <port> \"message\" [source-port]", "  udp loss <every-N|0>", "  show udp listeners", "  show udp received", "  udp clear", "  nslookup <name|IP> [server-IP]", "  ipconfig /displaydns|/flushdns", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dns records","  dns-record <name> <A|CNAME|PTR> <value> [TTL]","  no dns-record <name> <type>","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address or hostname> [-i TTL]", "  tracert <IPv4 address or hostname> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  show services", "  tcp listen|unlisten <port>", "  tcp connect <IPv4> <port> [source-port]", "  tcp close|abort <connection-id>", "  show tcp listeners", "  show tcp connections", "  tcp clear", "  udp listen|close <port>", "  udp send <IPv4> <port> \"message\" [source-port]", "  udp loss <every-N|0>", "  show udp listeners", "  show udp received", "  udp clear", "  nslookup <name|IP> [server-IP]", "  ipconfig /displaydns|/flushdns", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dns records","  dns-record <name> <A|CNAME|PTR> <value> [TTL]","  no dns-record <name> <type>","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address or hostname> [-i TTL]", "  tracert <IPv4 address or hostname> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []

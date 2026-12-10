@@ -1,3 +1,7 @@
+# PyNetLab 0.8 Alpha 2: TCP connection establishment
+
+TCP listeners, routed SYN/SYN-ACK/ACK and RST/ACK, independent endpoint states, multiple connections, four-segment orderly close and modeled instantaneous TIME-WAIT completion. Console: tcp listen 8080; tcp connect 192.168.1.2 8080 [source-port]; show tcp connections; show tcp listeners; tcp close ID; tcp unlisten 8080; tcp abort ID (local cleanup, not wire RST); tcp clear (closed history). Fixed initial sequence numbers for demonstrations. No data transfer, handshake retransmission, real timers or half-close yet. Failed handshakes retain partial state until cleanup. Format 8 optional persisted TCP listeners; connections are runtime only. Labs 36, 37, 45. TCP and TCP states filters.
+
 # PyNetLab 0.8 Alpha 1: Generalized UDP
 
 Generic UDP listeners on PCs/servers, payload delivery, inbox, closed-port ICMP type 3/code 3, deterministic application-delivery loss every Nth send, persisted listener/loss configuration (format 8). Commands: udp listen 9000; udp send 192.168.1.2 9000 "Hello" [source-port]; show udp received; show udp listeners; udp close 9000; udp loss 2 (0 disables); udp clear. Generic ports 53/67/68 reserved for existing DHCP/DNS. Payload maximum 1472 UTF-8 bytes, inbox latest 100. Loss is applied after routed delivery before application receipt, not a physical link fault. No real sockets, automatic retransmission or TCP yet. Labs 33–35. Formats 1–8 supported.

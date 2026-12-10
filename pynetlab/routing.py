@@ -109,7 +109,7 @@ class ConnectedRouting:
         port, _, _ = self._egress(device, destination)
         return device.ip_address if device.device_type in HOST_TYPES else port.ip_address
 
-    def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None, udp=None):
+    def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None, udp=None, tcp=None):
         """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
         destination = str(IPv4Address(destination))
         device = source
@@ -119,7 +119,7 @@ class ConnectedRouting:
                 next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
             except ValueError as exc:
                 raise ForwardingError(str(exc), device, port, 3, 1) from exc
-            frame = Frame(port.mac_address, incoming.mac_address, payload, str(source_ip), destination, sequence, ttl, code, quoted, udp=udp)
+            frame = Frame(port.mac_address, incoming.mac_address, payload, str(source_ip), destination, sequence, ttl, code, quoted, udp=udp,tcp=tcp)
             delivered = self._send(device, frame, trace, port.id)
             key = next_device.id if next_device.device_type in HOST_TYPES else incoming.id
             if key not in delivered:

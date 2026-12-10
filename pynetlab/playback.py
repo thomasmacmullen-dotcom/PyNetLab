@@ -36,7 +36,7 @@ class PlaybackDock(QDockWidget):
         self.speed.setRange(1, 8)
         self.speed.setValue(3)
         layout.addWidget(self.speed)
-        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag / DHCP | Cyan: TTL / DNS | Teal: UDP application")
+        legend=QLabel("Orange: ARP / STP blocked / warning | Blue: echo request | Green: echo reply / STP | Red: drop / ICMP error | Purple: routing / VLAN tag / DHCP | Cyan: TTL / DNS | Teal: UDP application | Blue: TCP | Red: RST")
         legend.setWordWrap(True)
         layout.addWidget(legend)
         self.filter=QComboBox()
@@ -157,6 +157,9 @@ class PlaybackDock(QDockWidget):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",
                           f"Sender IP: {frame.source_ip}", f"Target IP: {frame.destination_ip}"]
+            elif frame.tcp is not None:
+                seg=frame.tcp
+                lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 6 (TCP)",f"Source port: {seg.source_port}",f"Destination port: {seg.destination_port}",f"Flags: {'+'.join(seg.flags)}",f"Sequence: {seg.sequence}",f"Acknowledgment: {seg.acknowledgment}",f"Window: {seg.window}",f"Payload bytes: {len(seg.payload)}"]
             elif frame.udp is not None:
                 udp=frame.udp
                 lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 17 (UDP)","UDP (modeled)",f"Source port: {udp.source_port}",f"Destination port: {udp.destination_port}",f"Message: {udp.message_type}",f"Transaction ID: {udp.transaction_id}"]
@@ -199,6 +202,7 @@ class PlaybackDock(QDockWidget):
             if event.frame.payload.startswith("DHCP "): color="#7C3AED"
             elif event.frame.payload.startswith("DNS "): color="#0891B2"
             elif event.frame.payload=="UDP Message": color="#0D9488"
+            elif event.frame.tcp: color="#DC2626" if "RST" in event.frame.tcp.flags else "#2563EB"
         if self.marker is None:
             self.marker = self.window.scene.addEllipse(-7, -7, 14, 14, QPen(QColor("white"), 2), QBrush(QColor(color)))
             self.marker.setZValue(10)

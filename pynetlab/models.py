@@ -91,6 +91,7 @@ class Device:
     dns_records: list[dict] = field(default_factory=list)
     udp_listeners: list[int] = field(default_factory=list)
     udp_drop_every: int = 0
+    tcp_listeners: list[int] = field(default_factory=list)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -402,6 +403,8 @@ class Topology:
             if version==8:
                 from .transport import configure_transport
                 configure_transport(device,raw.get('udp_listeners',[]),raw.get('udp_drop_every',0))
+                from .tcp import configure_tcp
+                configure_tcp(device,raw.get('tcp_listeners',[]))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

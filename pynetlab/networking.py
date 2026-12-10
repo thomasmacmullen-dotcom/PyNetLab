@@ -14,6 +14,7 @@ from .stp import calculate, signature
 
 from .models import Device, Topology
 from .services import HOST_TYPES,UDPDatagram
+from .tcp import TCPSegment,TCP
 
 BROADCAST = "ff:ff:ff:ff:ff:ff"
 
@@ -31,6 +32,7 @@ class EthernetFrame:
     quoted_packet: str | None = None
     vlan_tag: int | None = None
     udp: UDPDatagram | None = None
+    tcp: TCPSegment | None = None
 
 
 @dataclass(frozen=True)
@@ -60,7 +62,7 @@ from time import monotonic
 
 from .transport import Transport
 
-class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport):
+class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
@@ -78,6 +80,8 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport):
         self.udp_received={}
         self.udp_attempts={}
         self.udp_xid=0
+        self.tcp_connections={}
+        self.tcp_next_id=0
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False

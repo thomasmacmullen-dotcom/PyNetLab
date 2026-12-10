@@ -10,7 +10,7 @@ LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: dis
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details",
 "Services":"Server service flags, DHCP client address status, relay interface counts; hover for configuration"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS","UDP application")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS","UDP application","TCP","TCP states")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -113,6 +113,8 @@ def matches(event,category):
         or category=="ICMP" and payload.startswith("ICMP")
         or category=="DNS" and (event.kind=="dns" or payload.startswith("DNS "))
         or category=="DHCP" and (event.kind=="dhcp" or payload.startswith("DHCP "))
+        or category=="TCP" and (event.kind=="tcp_state" or f is not None and f.tcp is not None)
+        or category=="TCP states" and event.kind=="tcp_state"
         or category=="UDP application" and (event.kind=="udp_delivery" or payload=="UDP Message")
         or category=="UDP" and f is not None and f.udp is not None
         or category=="STP" and event.kind.startswith("stp")
@@ -127,7 +129,10 @@ def export_trace(command,output,trace,events):
             f=event.frame
             lines.append(f"    {f.payload}: {f.source_mac} -> {f.destination_mac}, VID {f.vlan_tag if f.vlan_tag is not None else 'untagged'}")
             lines.append(f"    IP: {f.source_ip} -> {f.destination_ip}, TTL {f.ttl}")
-            if f.udp:
+            if f.tcp:
+                seg=f.tcp
+                lines.append(f"    TCP: {seg.source_port} -> {seg.destination_port}; flags {'+'.join(seg.flags)}; SEQ {seg.sequence}; ACK {seg.acknowledgment}; window {seg.window}; payload {len(seg.payload)} bytes")
+            elif f.udp:
                 lines.append(f"    UDP: {f.udp.source_port} -> {f.udp.destination_port}; transaction {f.udp.transaction_id}; {f.udp.message_type}")
                 lines.extend(f"    {key}: {value}" for key,value in f.udp.data)
             elif f.payload.startswith("ICMP"):
@@ -142,7 +147,7 @@ def network_summary(t,sim):
         lines.extend([f"=== {d.name} ({d.device_type}) ===",*interface_lines(d)])
         if d.device_type in HOST_TYPES: lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
         if d.device_type in HOST_TYPES:
-            lines.extend(service_lines(d)+sim.udp_listener_lines(d))
+            lines.extend(service_lines(d)+sim.udp_listener_lines(d)+sim.tcp_listener_lines(d)+sim.tcp_connection_lines(d))
             lines.append(f"Controlled UDP loss interval: {d.udp_drop_every}")
         if d.device_type=="server":
             from .dns import record_lines

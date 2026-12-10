@@ -94,3 +94,9 @@ class ReliableTests(unittest.TestCase):
         t.cables[0].enabled=False
         self.assertFalse(sim.tcp_send("a",1,"hello").success)
         self.assertEqual(sim.tcp_connections[1].client_state,"ERROR")
+
+    def test_all_example_projects_load(self):
+        for path in sorted((Path(__file__).resolve().parents[1]/"examples").glob("*.json")):
+            with self.subTest(project=path.name):
+                t=load_topology(path)
+                Topology.from_dict(t.to_dict())

@@ -308,10 +308,7 @@
       "access_vlans": {},
       "udp_listeners": [],
       "udp_drop_every": 0,
-      "tcp_listeners": [],
-      "tcp_mss": 5,
-      "tcp_loss": 0,
-      "tcp_ack_loss": 0
+      "tcp_listeners": []
     },
     {
       "id": "s",

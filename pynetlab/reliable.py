@@ -180,7 +180,8 @@ class ReliableTCP(CongestionTCP):
                     if reno is not None:
                         if expected>old:
                             congestion(reno.advance(expected-old,expected))
-                        elif expected==old and getattr(conn,first+"_next")>old and window==old_window:
+                        elif expected==old and getattr(conn,first+"_next")>old and (window==old_window or window<old_window):
+                            # Buffered out-of-order bytes reduce this model’s advertised free capacity; count these gap ACKs, not standalone window updates.
                             reno.duplicate_acks+=1
                             if reno.recovery:
                                 reno.cwnd+=reno.mss

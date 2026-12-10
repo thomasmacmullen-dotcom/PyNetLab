@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Alpha 1 (development)
+
+Generic UDP application transport, listeners, inboxes, closed-port ICMP, deterministic delivery loss, format 8 migration, three labs and eight tests.
+
 ## 0.7.0 (2026-12-08)
 
 Stable network services release. DHCP and DNS, graphical service configuration, five topology views, eleven event filters, 34 laboratory projects, and 126 regression test methods. Both RC1 workflows passed. Project format 7; formats 1–7 supported. The v0.6 research baseline is preserved.

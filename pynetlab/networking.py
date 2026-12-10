@@ -58,7 +58,9 @@ from .dhcp import DHCP
 from .dns import DNS
 from time import monotonic
 
-class NetworkSimulator(ConnectedRouting,DHCP,DNS):
+from .transport import Transport
+
+class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
@@ -73,6 +75,9 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS):
         self.dns_cache={}
         self.dns_xid=0
         self.dns_clock=monotonic
+        self.udp_received={}
+        self.udp_attempts={}
+        self.udp_xid=0
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False

@@ -1,3 +1,7 @@
+# PyNetLab 0.8 Alpha 1: Generalized UDP
+
+Generic UDP listeners on PCs/servers, payload delivery, inbox, closed-port ICMP type 3/code 3, deterministic application-delivery loss every Nth send, persisted listener/loss configuration (format 8). Commands: udp listen 9000; udp send 192.168.1.2 9000 "Hello" [source-port]; show udp received; show udp listeners; udp close 9000; udp loss 2 (0 disables); udp clear. Generic ports 53/67/68 reserved for existing DHCP/DNS. Payload maximum 1472 UTF-8 bytes, inbox latest 100. Loss is applied after routed delivery before application receipt, not a physical link fault. No real sockets, automatic retransmission or TCP yet. Labs 33–35. Formats 1–8 supported.
+
 # PyNetLab 0.7
 
 **An interactive network laboratory for computer science education.**

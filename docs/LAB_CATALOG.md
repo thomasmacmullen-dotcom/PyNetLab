@@ -299,3 +299,25 @@ Project: [32_campus_network_services.json](../examples/32_campus_network_service
 Task and expected outcome: Renew both clients, then ping web.campus.test; expected success through router.
 
 Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+
+## Transport laboratories (v0.8)
+
+| Lab | Objective and task |
+|---|---|
+| [33: udp basics](../examples/33_udp_basics.json) | Send UDP to port 9000 and inspect inbox. |
+| [34: udp closed port](../examples/34_udp_closed_port.json) | Send to closed port 9000; inspect ICMP unreachable. |
+| [35: udp packet loss](../examples/35_udp_packet_loss.json) | Send multiple datagrams; compare controlled loss. |
+| [36: tcp handshake](../examples/36_tcp_handshake.json) | Connect to TCP 8080; inspect three-way handshake. |
+| [37: tcp connection refused](../examples/37_tcp_connection_refused.json) | Connect to closed TCP port; inspect RST. |
+| [38: tcp data transfer](../examples/38_tcp_data_transfer.json) | Send 14-byte ASCII message with MSS 5; inspect SEQ/ACK. |
+| [39: tcp retransmission](../examples/39_tcp_retransmission.json) | Repeat with every second data attempt lost; inspect retransmissions. |
+| [40: tcp sliding window](../examples/40_tcp_sliding_window.json) | Inspect peak flight and gap buffering with 15-byte sender window. |
+| [41: tcp flow control](../examples/41_tcp_flow_control.json) | Fill 10-byte receiver buffer; read 5 bytes and resume. |
+| [42: tcp slow start](../examples/42_tcp_slow_start.json) | Send 35 bytes; inspect exponential cwnd growth. |
+| [43: tcp congestion avoidance](../examples/43_tcp_congestion_avoidance.json) | Send 40 bytes; compare additive increase. |
+| [44: tcp fast retransmit](../examples/44_tcp_fast_retransmit.json) | Send 40 bytes with first attempt lost; inspect fast retransmit. |
+| [45: tcp connection termination](../examples/45_tcp_connection_termination.json) | Establish then close TCP; inspect FIN/ACK states. |
+| [46: campus transport services](../examples/46_campus_transport_services.json) | Renew DHCP, resolve DNS, send UDP and TCP through router; export Reno history. |
+
+Submit trace, prediction, observed result and explanation. See [Transport guide](TRANSPORT_GUIDE.md).

@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.8.0 (2026-12-10)
+
+Stable transport layer release prepared from accepted RC1 Hotfix 1: UDP, TCP connections, reliable delivery, sliding windows, flow control, optional simplified Reno, transport editor and dashboard, native congestion charts and buffer diagrams, 48 labs, six topology views, 17 playback filters, format 8 and 182 tests. Both accepted candidate workflows passed; v0.6 research baseline preserved.
+
+## 0.8 RC1 Hotfix 1 (development)
+
+Preserve selected TCP connection and endpoint direction during dashboard refresh using explicit stable keys rather than Qt tuple lookup. Retain zero-window regression and add repeated-refresh, multiple-connection and removed-selection coverage.
+
+## 0.8 RC1 (development)
+
+Feature freeze; proportional sender/receiver diagrams, stale selection handling, reject mid-connection Reno MSS changes, preserve read outcome on failed window update, six additional regression tests and consolidated release documentation.
+
+## 0.8 Beta 1 (development)
+
+Staged transport configuration, runtime dashboard, native congestion history chart, Transport view, campus lab and six regression tests.
+
+## 0.8 Alpha 5 (development)
+
+Optional Reno congestion control, fast retransmit/recovery, slow start and congestion avoidance, timeout response, CSV history export, three labs and eight tests.
+
+## 0.8 Alpha 4 (development)
+
+Sliding byte windows, receiver flow control, out-of-order buffering, zero-window pause and explicit window update/resume, two labs and six tests.
+
+## 0.8 Alpha 3 (development)
+
+Reliable stop-and-wait TCP transfer, byte sequence numbers, MSS, cumulative acknowledgments, deterministic data/ACK loss, simulated retransmission timeout, duplicate suppression, statistics and two labs; ten new tests.
+
+## 0.8 Alpha 2 (development)
+
+TCP segment metadata, routed connection establishment/refusal/termination, endpoint states, listener persistence, playback inspector, three labs and ten regression tests.
+
+## 0.8 Alpha 1 (development)
+
+Generic UDP application transport, listeners, inboxes, closed-port ICMP, deterministic delivery loss, format 8 migration, three labs and eight tests.
+
 ## 0.7.0 (2026-12-08)
 
 Stable network services release. DHCP and DNS, graphical service configuration, five topology views, eleven event filters, 34 laboratory projects, and 126 regression test methods. Both RC1 workflows passed. Project format 7; formats 1–7 supported. The v0.6 research baseline is preserved.

@@ -1,77 +1,62 @@
-# PyNetLab 0.7
+# PyNetLab v0.8
 
-**An interactive network laboratory for computer science education.**
-
-PyNetLab is a Python/PySide6 desktop simulator for building, configuring, inspecting and troubleshooting Ethernet and IPv4 networks. All traffic is modeled in memory; no real packets, virtual machines or proprietary router images are required.
-
-This stable release adds DHCP and DNS network services to stable v0.6. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.
-
-## Features
-
-- PCs, switches, routers and servers; explicit physical interfaces.
-- Ethernet switching, ARP, ICMP, static/default routes, TTL, traceroute.
-- VLANs, 802.1Q trunks, router-on-a-stick, simplified common spanning tree.
-- DHCP pools, exclusions, reservations, runtime leases, DORA, release/renew and per-interface relay.
-- DNS A, CNAME and PTR records, routed UDP queries/replies, positive TTL cache, hostname diagnostics.
-- Graphical pool, record and relay editors; runtime lease/cache/relay tables.
-- Five topology views, eleven playback filters, packet inspection, trace and network summary export.
-- 34 classroom examples, including deliberate faults. Project formats 1–7 can be opened; saves use format 7.
-
-## Installation
-
-Python 3.10+ and PySide6 6.6 or later (below 7). From the extracted project directory:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe run.py
-```
+PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
 ## Quick start
 
-Open examples/32_campus_network_services.json. Choose Services view, select PC 1 in the console and run:
+Install Python 3.11 or newer, then:
 
-```text
-ipconfig /renew
-ipconfig /all
-nslookup web.campus.test
-ping web.campus.test
-tracert web.campus.test
+```sh
+python -m pip install -r requirements.txt
+python run.py
 ```
 
-Repeat on PC 2. Expected addresses: 192.168.10.100 and 192.168.20.100; DNS server 192.168.30.2. Open Teaching > Network service status. Use DHCP and DNS playback filters; export a trace before running another command.
+Open a project from examples/ and save a separate copy before editing. Select a device and use the console help command. Use the Teaching menu to fit the topology, inspect runtime status and export evidence.
 
-## Console reference
+## Features
 
-| Device | Commands |
-|---|---|
-| PC/server | help, ping IP/hostname, tracert IP/hostname, ipconfig, ipconfig /all, arp -a, arp -d, route print |
-| PC | address-mode dhcp, ipconfig /renew, ipconfig /release, address-mode static |
-| PC/server | dns-server IP, nslookup name/IP [server-IP], ipconfig /displaydns, ipconfig /flushdns, udp-probe IP source-port destination-port |
-| Server | service dhcp enable, service dns enable, show dhcp pools, show dhcp leases, show dhcp reservations, show dns records |
-| Server | dhcp-pool NAME CIDR START END GATEWAY DNS SECONDS; dhcp-reserve NAME MAC IP; dhcp-exclude NAME START END |
-| Server | dns-record NAME A/CNAME/PTR VALUE [TTL]; no dns-record NAME TYPE |
-| Router | show ip route, show interfaces, ip route CIDR NEXT-HOP INTERFACE [METRIC], show dhcp relay, ip helper-address INTERFACE IP, no ip helper-address INTERFACE |
-| Switch | show vlan brief, show interfaces trunk, show mac address-table, show spanning-tree |
+- Ethernet switching, MAC learning, ARP, ICMP ping and traceroute.
+- Connected/static IPv4 routing, longest prefix matching, VLAN access ports, 802.1Q trunks, router-on-a-stick and common-tree STP.
+- DHCP client/server, relay, pools, reservations and exclusions; DNS A, CNAME and PTR with positive TTL cache.
+- UDP listeners, received datagrams, closed-port ICMP and deterministic loss.
+- TCP listeners, three-way handshake, refusal, graceful termination, byte-oriented reliable data, cumulative ACKs, retransmission, out-of-order buffering and flow control.
+- Optional simplified TCP Reno slow start, congestion avoidance, fast retransmit/recovery and fixed-timeout recovery.
+- Six topology views and seventeen packet/event filters; packet inspector, trace export, transport status, native congestion chart, window and buffer diagrams, CSV export.
+- 48 example projects; project format 8 supports migration from versions 1–7.
 
-Use help on the selected device for command details. The graphical editors support the same service configuration.
+## Transport quick start
 
-## Classroom resources
+Open examples/38_tcp_data_transfer.json. Select PC 1:
 
-- [Network services teaching guide](docs/NETWORK_SERVICES_GUIDE.md)
+```text
+tcp connect 192.168.1.2 8080
+tcp send 1 "Hello, Server!"
+show tcp window
+```
+
+Select Server 1: show tcp received. Configure transport from a selected host's property panel. Use Teaching > Transport status to inspect actual recorded data. Configure MSS, Reno and receive capacity before connecting. See the transport guide for experiments.
+
+## Documentation
+
+- [Student guide](docs/STUDENT_GUIDE.md)
+- [Educator guide](docs/EDUCATOR_GUIDE.md)
 - [Laboratory catalog](docs/LAB_CATALOG.md)
-- [Student guide](docs/STUDENT_GUIDE.md) and [educator guide](docs/EDUCATOR_GUIDE.md) (core networking foundations)
-- [Release notes](RELEASE_NOTES.md), [changelog](CHANGELOG.md), [citation](CITATION.cff)
+- [Network services guide](docs/NETWORK_SERVICES_GUIDE.md)
+- [Transport guide](docs/TRANSPORT_GUIDE.md)
+- [Release notes](RELEASE_NOTES.md)
+- [Changelog](CHANGELOG.md)
+- [Citation](CITATION.cff)
 
-## Testing
+## Tests
 
-```powershell
-$env:QT_QPA_PLATFORM = "offscreen"
+```sh
 python -m unittest discover -s test -v
 ```
 
-## Limitations
+Set QT_QPA_PLATFORM=offscreen for headless GUI tests. The accepted RC1 Hotfix 1 passed all 182 automated tests in both GitHub Actions workflows. This stable version contains the same protocol implementation.
 
-Educational simulation, not a full protocol implementation or packet capture. Playback replays completed commands. STP convergence is instantaneous. DHCP renew repeats broadcast DORA, lease duration is metadata, one helper per interface, no relay chaining or Option 82. DNS supports one value per name/type, local authoritative records, positive cache and no external recursion, TCP fallback or DNSSEC. Leases and dynamically assigned addresses and DNS caches are not persisted. Runtime tables are refreshable snapshots. UDP probes do not validate an application listener. No new dependencies in v0.7.
+## Model scope
 
-A formal open-source license has not yet been selected.
+Deterministic in-memory simulation with completed-command playback and snapshots. No real sockets, physical congestion queues, timed STP convergence, adaptive RTO, SACK, ECN or live TCP scheduling. Reno is a simplified single-loss teaching model. Controlled loss occurs before endpoint acceptance after modeled forwarding. Zero-window recovery requires explicit read/resume. Runtime connection/lease/cache state is not saved. Software license selection remains pending.
+
+The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline; do not substitute v0.8 results for the baseline.

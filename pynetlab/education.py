@@ -4,13 +4,13 @@ from .subinterfaces import interface_lines
 from .services import service_lines,HOST_TYPES
 from .stp import show as show_stp
 
-MODES=("Physical","VLAN","STP","IP","Services")
-LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: disabled/unsafe",
+MODES=("Physical","VLAN","STP","IP","Services","Transport")
+LEGENDS={"Transport":"Host UDP/TCP listeners and established connections; hover for port and window details","Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: disabled/unsafe",
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details",
 "Services":"Server service flags, DHCP client address status, relay interface counts; hover for configuration"}
-FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS")
+FILTERS=("All events","ARP","Ethernet switching","802.1Q","IPv4 routing","ICMP","STP","Warnings / errors","UDP","DHCP","DNS","UDP application","TCP","TCP states","TCP reliability","TCP flow control","TCP congestion")
 PALETTE=("#2563EB","#16803C","#BE185D","#B45309","#0E7490","#7C3AED","#475569")
 
 def endpoints(t,c):
@@ -59,7 +59,7 @@ def cable_description(t,c,tree,mode):
         if mode!="Physical": label=(label+" | " if label else "")+"Down"
     return color,dash,label,"\n".join(notes)
 
-def node_description(t,d,tree,mode):
+def node_description(t,d,tree,mode,sim=None):
     from ipaddress import IPv4Network
     notes=[d.name,d.device_type.title()]
     label=d.ip_address
@@ -77,6 +77,13 @@ def node_description(t,d,tree,mode):
     elif mode=="STP" and d.device_type=="switch":
         label=("Unsafe loop" if d.id in tree.unsafe else "STP unmanaged") if d.id in tree.unmanaged else "ROOT BRIDGE" if tree.roots.get(d.id)==d.id else f"Root cost: {tree.distances.get(d.id,0)}"
         notes.append(label)
+    elif mode=="Transport":
+        if d.device_type in HOST_TYPES:
+            active=[c for c in sim.tcp_connections.values() if d.id in (c.client_id,c.server_id) and c.client_state==c.server_state=="ESTABLISHED"] if sim else []
+            label=f"UDP {len(d.udp_listeners)} | TCP {len(d.tcp_listeners)} | Conn {len(active)}"
+            notes.extend([f"UDP ports: {d.udp_listeners}",f"TCP ports: {d.tcp_listeners}",f"Reno: {d.tcp_congestion}; MSS: {d.tcp_mss}"])
+            if sim: notes.extend(sim.tcp_connection_lines(d)+sim.tcp_window_lines(d))
+        else: label="IPv4 forwarding" if d.device_type=="router" else "Ethernet forwarding"
     elif mode=="Services":
         if d.device_type=="server":
             enabled=[k.upper() for k,v in d.services.items() if v]
@@ -113,6 +120,12 @@ def matches(event,category):
         or category=="ICMP" and payload.startswith("ICMP")
         or category=="DNS" and (event.kind=="dns" or payload.startswith("DNS "))
         or category=="DHCP" and (event.kind=="dhcp" or payload.startswith("DHCP "))
+        or category=="TCP" and (event.kind.startswith("tcp_") or f is not None and f.tcp is not None)
+        or category=="TCP reliability" and (event.kind in ("tcp_data","tcp_ack","tcp_duplicate","tcp_retransmit","tcp_timeout") or event.kind=="drop" and "TCP" in event.message or f is not None and f.tcp is not None and (bool(f.tcp.payload) or f.tcp.flags==("ACK",)))
+        or category=="TCP flow control" and event.kind in ("tcp_window","tcp_buffer","tcp_ack")
+        or category=="TCP congestion" and event.kind=="tcp_congestion"
+        or category=="TCP states" and event.kind=="tcp_state"
+        or category=="UDP application" and (event.kind=="udp_delivery" or payload=="UDP Message")
         or category=="UDP" and f is not None and f.udp is not None
         or category=="STP" and event.kind.startswith("stp")
         or category=="Warnings / errors" and (event.kind in ("warning","drop","icmp_error") or payload in ("ICMP Time Exceeded","ICMP Destination Unreachable")))
@@ -126,7 +139,10 @@ def export_trace(command,output,trace,events):
             f=event.frame
             lines.append(f"    {f.payload}: {f.source_mac} -> {f.destination_mac}, VID {f.vlan_tag if f.vlan_tag is not None else 'untagged'}")
             lines.append(f"    IP: {f.source_ip} -> {f.destination_ip}, TTL {f.ttl}")
-            if f.udp:
+            if f.tcp:
+                seg=f.tcp
+                lines.append(f"    TCP: {seg.source_port} -> {seg.destination_port}; flags {'+'.join(seg.flags)}; SEQ {seg.sequence}; ACK {seg.acknowledgment}; window {seg.window}; payload {len(seg.payload)} bytes")
+            elif f.udp:
                 lines.append(f"    UDP: {f.udp.source_port} -> {f.udp.destination_port}; transaction {f.udp.transaction_id}; {f.udp.message_type}")
                 lines.extend(f"    {key}: {value}" for key,value in f.udp.data)
             elif f.payload.startswith("ICMP"):
@@ -140,7 +156,11 @@ def network_summary(t,sim):
     for d in t.devices:
         lines.extend([f"=== {d.name} ({d.device_type}) ===",*interface_lines(d)])
         if d.device_type in HOST_TYPES: lines.append(f"PC IP: {d.ip_address}/{d.subnet_mask}; Gateway: {d.default_gateway or 'none'}")
-        if d.device_type in HOST_TYPES: lines.extend(service_lines(d))
+        if d.device_type in HOST_TYPES:
+            lines.extend(service_lines(d)+sim.udp_listener_lines(d)+sim.tcp_listener_lines(d)+sim.tcp_connection_lines(d))
+            lines.append(f"Controlled UDP loss interval: {d.udp_drop_every}")
+            lines.append(f"TCP MSS: {d.tcp_mss}; data loss: {d.tcp_loss}; ACK loss: {d.tcp_ack_loss}")
+            lines.extend(sim.tcp_statistics_lines(d)+sim.tcp_window_lines(d)+sim.tcp_congestion_lines(d))
         if d.device_type=="server":
             from .dns import record_lines
             from .dhcp import pool_lines

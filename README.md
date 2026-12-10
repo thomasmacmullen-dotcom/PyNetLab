@@ -1,4 +1,4 @@
-# PyNetLab v0.8 RC1
+# PyNetLab v0.8
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
@@ -53,7 +53,7 @@ Select Server 1: show tcp received. Configure transport from a selected host's p
 python -m unittest discover -s test -v
 ```
 
-Set QT_QPA_PLATFORM=offscreen for headless GUI tests. RC1 includes 181 automated test methods; validation results are recorded separately. This is a release candidate, not a stable release.
+Set QT_QPA_PLATFORM=offscreen for headless GUI tests. The accepted RC1 Hotfix 1 passed all 182 automated tests in both GitHub Actions workflows. This stable version contains the same protocol implementation.
 
 ## Model scope
 

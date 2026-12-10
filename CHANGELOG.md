@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 (2026-12-10)
+
+Stable transport layer release prepared from accepted RC1 Hotfix 1: UDP, TCP connections, reliable delivery, sliding windows, flow control, optional simplified Reno, transport editor and dashboard, native congestion charts and buffer diagrams, 48 labs, six topology views, 17 playback filters, format 8 and 182 tests. Both accepted candidate workflows passed; v0.6 research baseline preserved.
+
 ## 0.8 RC1 Hotfix 1 (development)
 
 Preserve selected TCP connection and endpoint direction during dashboard refresh using explicit stable keys rather than Qt tuple lookup. Retain zero-window regression and add repeated-refresh, multiple-connection and removed-selection coverage.

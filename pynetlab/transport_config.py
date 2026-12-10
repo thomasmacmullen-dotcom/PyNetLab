@@ -196,14 +196,23 @@ class TransportStatus(QDialog):
         fill(self.connections,[(c.id,f"{name(c.client_id)}:{c.client_port}",c.client_state,f"{name(c.server_id)}:{c.server_port}",c.server_state,c.retransmissions,c.timeouts,c.peak_flight) for c in sim.tcp_connections.values()])
         fill(self.inbox,[(name(did),f"{v.source_ip}:{v.source_port}",v.destination_port,v.text) for did,rows in sim.udp_received.items() for v in rows])
         old=self.choice.currentData()
-        self.choice.blockSignals(True)
-        self.choice.clear()
-        for c in sim.tcp_connections.values():
-            for side in ("client","server"):
-                self.choice.addItem(f"Connection {c.id} | {side}: {name(getattr(c,side+'_id'))}",(c.id,side))
-        idx=self.choice.findData(old)
-        if idx>=0: self.choice.setCurrentIndex(idx)
-        self.choice.blockSignals(False)
+        # Compare stable connection/direction keys in Python rather than relying
+        # on QVariant matching of tuple-valued user data in QComboBox.findData.
+        old_key=tuple(old) if old is not None else None
+        previous_block=self.choice.blockSignals(True)
+        try:
+            self.choice.clear()
+            selected_index=-1
+            for c in sim.tcp_connections.values():
+                for side in ("client","server"):
+                    key=(c.id,side)
+                    self.choice.addItem(f"Connection {c.id} | {side}: {name(getattr(c,side+'_id'))}",key)
+                    if key==old_key:
+                        selected_index=self.choice.count()-1
+            if selected_index>=0:
+                self.choice.setCurrentIndex(selected_index)
+        finally:
+            self.choice.blockSignals(previous_block)
         self.detail()
     def detail(self,*args):
         key=self.choice.currentData()

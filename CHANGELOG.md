@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 RC1 Hotfix 1 (development)
+
+Preserve selected TCP connection and endpoint direction during dashboard refresh using explicit stable keys rather than Qt tuple lookup. Retain zero-window regression and add repeated-refresh, multiple-connection and removed-selection coverage.
+
 ## 0.8 RC1 (development)
 
 Feature freeze; proportional sender/receiver diagrams, stale selection handling, reject mid-connection Reno MSS changes, preserve read outcome on failed window update, six additional regression tests and consolidated release documentation.

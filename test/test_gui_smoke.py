@@ -280,6 +280,30 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertIsNone(dlg.diagram.values)
         dlg.diagram.grab()
 
+    def test_transport_refresh_preserves_connection_direction(self):
+        from pathlib import Path
+        from pynetlab.transport_config import TransportStatus
+        from pynetlab.networking import NetworkSimulator
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"41_tcp_flow_control.json")
+        sim=NetworkSimulator(t)
+        self.assertTrue(sim.tcp_connect("a","192.168.1.2",8080).success)
+        self.assertTrue(sim.tcp_connect("a","192.168.1.2",8080).success)
+        dlg=TransportStatus(sim)
+        self.assertEqual(dlg.choice.count(),4)
+        for index,key in ((3,(2,"server")),(2,(2,"client")),(1,(1,"server"))):
+            dlg.choice.setCurrentIndex(index)
+            for _ in range(3):
+                dlg.refresh()
+                self.assertEqual(tuple(dlg.choice.currentData()),key)
+        # When the selected connection disappears, fall back to an existing one.
+        del sim.tcp_connections[1]
+        dlg.refresh()
+        self.assertEqual(tuple(dlg.choice.currentData()),(2,"client"))
+        sim.tcp_connections.clear()
+        dlg.refresh()
+        self.assertIsNone(dlg.choice.currentData())
+        self.assertIsNone(dlg.diagram.values)
+
 if __name__ == "__main__":
     unittest.main()
 

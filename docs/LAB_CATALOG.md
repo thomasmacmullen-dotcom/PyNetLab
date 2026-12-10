@@ -299,3 +299,24 @@ Project: [32_campus_network_services.json](../examples/32_campus_network_service
 Task and expected outcome: Renew both clients, then ping web.campus.test; expected success through router.
 
 Evidence: export a trace, explain relevant protocol fields and identify any required repair.
+
+## Transport laboratories (v0.8)
+
+| Lab | Topic |
+|---|---|
+| 33 | [udp basics](../examples/33_udp_basics.json) |
+| 34 | [udp closed port](../examples/34_udp_closed_port.json) |
+| 35 | [udp packet loss](../examples/35_udp_packet_loss.json) |
+| 36 | [tcp handshake](../examples/36_tcp_handshake.json) |
+| 37 | [tcp connection refused](../examples/37_tcp_connection_refused.json) |
+| 38 | [tcp data transfer](../examples/38_tcp_data_transfer.json) |
+| 39 | [tcp retransmission](../examples/39_tcp_retransmission.json) |
+| 40 | [tcp sliding window](../examples/40_tcp_sliding_window.json) |
+| 41 | [tcp flow control](../examples/41_tcp_flow_control.json) |
+| 42 | [tcp slow start](../examples/42_tcp_slow_start.json) |
+| 43 | [tcp congestion avoidance](../examples/43_tcp_congestion_avoidance.json) |
+| 44 | [tcp fast retransmit](../examples/44_tcp_fast_retransmit.json) |
+| 45 | [tcp connection termination](../examples/45_tcp_connection_termination.json) |
+| 46 | [campus transport services](../examples/46_campus_transport_services.json) |
+
+See [Transport guide](TRANSPORT_GUIDE.md).

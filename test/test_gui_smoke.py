@@ -193,5 +193,66 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertIn("QTYPE",window.last_trace)
         window.playback.step()
 
+    def test_transport_editor_staging(self):
+        from pynetlab.transport_config import TransportDialog
+        from pynetlab.models import Topology
+        s=Topology().add_device("server")
+        dlg=TransportDialog(s)
+        dlg.fields["udp_listeners"].setText("9000, 9001")
+        dlg.fields["tcp_listeners"].setText("8080")
+        dlg.mode.setCurrentText("reno")
+        dlg.fields["tcp_mss"].setValue(5)
+        self.assertEqual(s.tcp_listeners,[])
+        dlg.save()
+        self.assertEqual(s.udp_listeners,[9000,9001])
+        self.assertEqual(s.tcp_listeners,[8080])
+        self.assertEqual(s.tcp_congestion,"reno")
+        dlg.fields["udp_listeners"].setText("53")
+        with self.assertRaises(ValueError): dlg.save()
+        self.assertEqual(s.udp_listeners,[9000,9001])
+    def test_transport_editor_cancel(self):
+        from pynetlab.transport_config import TransportDialog
+        from pynetlab.models import Topology
+        s=Topology().add_device("pc")
+        dlg=TransportDialog(s)
+        dlg.fields["tcp_listeners"].setText("8080")
+        dlg.reject()
+        self.assertEqual(s.tcp_listeners,[])
+    def test_transport_status_empty(self):
+        from pynetlab.transport_config import TransportStatus
+        dlg=TransportStatus(self.window.simulator)
+        self.assertEqual(dlg.connections.rowCount(),0)
+        self.assertEqual(dlg.plot.history,[])
+    def test_transport_status_campus(self):
+        from pathlib import Path
+        from pynetlab.transport_config import TransportStatus
+        from pynetlab.networking import NetworkSimulator
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"46_campus_transport_services.json")
+        sim=NetworkSimulator(t)
+        self.assertTrue(sim.dhcp_renew("a").success)
+        self.assertTrue(sim.udp_send("a","192.168.30.2",9000,"campus").success)
+        self.assertTrue(sim.tcp_connect("a","192.168.30.2",8080).success)
+        self.assertTrue(sim.tcp_send("a",1,"x"*40).success)
+        dlg=TransportStatus(sim)
+        self.assertEqual(dlg.connections.rowCount(),1)
+        self.assertEqual(dlg.inbox.rowCount(),1)
+        self.assertGreater(len(dlg.plot.history),1)
+        self.assertGreater(dlg.history.rowCount(),1)
+        dlg.plot.grab()
+        self.assertEqual(sim.tcp_connections[1].client_reno.fast_retransmits,1)
+    def test_transport_selection(self):
+        self.window._add_device("pc")
+        self.window._add_device("switch")
+        pc,sw=self.window.topology.devices
+        self.window.scene.clearSelection()
+        self.window.node_items[pc.id].setSelected(True)
+        self.assertTrue(self.window.transport_button.isEnabled())
+        self.window.scene.clearSelection()
+        self.window.node_items[sw.id].setSelected(True)
+        self.assertFalse(self.window.transport_button.isEnabled())
+        self.window.view_mode.setCurrentText("Transport")
+        self.assertIn("UDP",self.window.node_items[pc.id].overlay_label)
+
 if __name__ == "__main__":
     unittest.main()
+

@@ -1,3 +1,7 @@
+# PyNetLab 0.8 Beta 1: Transport educational visualization
+
+Select a PC/server and click Configure transport to edit listeners, loss, MSS, flow control and Reno settings. Teaching > Transport status displays runtime listeners, connections, UDP inbox, byte/window/buffer statistics and actual per-direction Reno history with a native Qt chart. Transport topology view shows listener counts and established connections. Lab 46 integrates DHCP relay, DNS, routed UDP and TCP Reno. No new dependencies; project format 8 retained. Dashboard is a snapshot, not live animation. Configure MSS and initial Reno/receive windows before establishing connections. Six new regression tests.
+
 # PyNetLab 0.8 Alpha 5: TCP Reno congestion control
 
 Optional per-direction Reno with byte cwnd/ssthresh, slow start, additive increase, three duplicate ACK fast retransmit, fast recovery and timeout reduction. Configure before connecting: tcp congestion reno|off; tcp cwnd N; tcp ssthresh N (MSS units); tcp drop-once N (one controlled data attempt, 0 disables). show tcp congestion; show tcp congestion-history; Teaching > Export TCP congestion history (CSV). Reno limits batches together with rwnd and explicit sender cap; window 0 means no extra cap in Reno, one MSS otherwise. Mode and initial windows captured on connection establishment; keep MSS constant during a Reno connection. Simplified batched single-loss Reno, not NewReno, no adaptive timers, no real-time scheduling; fixed 1000 ms timeout. Format 8 retained, Reno off by default. Labs 42–44 use MSS 5. 

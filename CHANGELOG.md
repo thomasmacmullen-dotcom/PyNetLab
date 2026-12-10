@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Beta 1 (development)
+
+Staged transport configuration, runtime dashboard, native congestion history chart, Transport view, campus lab and six regression tests.
+
 ## 0.8 Alpha 5 (development)
 
 Optional Reno congestion control, fast retransmit/recovery, slow start and congestion avoidance, timeout response, CSV history export, three labs and eight tests.

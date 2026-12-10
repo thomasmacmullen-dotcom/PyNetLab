@@ -12,3 +12,7 @@ Use a copy when editing a supplied lab. In the routing loop example use a small 
 
 ## DNS labs (0.7 Alpha 4)
 29: `nslookup web.campus.test`, `ping web.campus.test`. 30: `ping www.campus.test` twice, `ipconfig /displaydns`, flush and repeat; `nslookup 192.168.1.2` for PTR. 31: IP ping works but DNS initially fails; `dns-server 192.168.1.2` repairs it. 32: renew both DHCP clients, then ping `web.campus.test` through the routed campus.
+
+## v0.8 transport labs
+
+Projects 33–46 cover UDP, TCP handshake/refusal/termination, reliable transfer, flow control, Reno and integrated campus transport. See [Transport guide](../docs/TRANSPORT_GUIDE.md).

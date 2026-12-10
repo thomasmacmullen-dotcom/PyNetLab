@@ -40,6 +40,7 @@ from .switch_config import VlanDialog
 from .stp_config import StpDialog
 from .stp import show as show_stp
 from .service_config import ServiceDialog,HelperDialog,RuntimeDialog
+from .transport_config import TransportDialog,TransportStatus
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
@@ -117,7 +118,7 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.8 Alpha 5 — Network Simulator")
+        self.setWindowTitle("PyNetLab 0.8 Beta 1 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -189,7 +190,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -375,6 +376,10 @@ class MainWindow(QMainWindow):
         self.service_button.clicked.connect(self._configure_services)
         self.service_button.setEnabled(False)
         layout.addWidget(self.service_button)
+        self.transport_button=QPushButton('Configure transport')
+        self.transport_button.clicked.connect(self._configure_transport)
+        self.transport_button.setEnabled(False)
+        layout.addWidget(self.transport_button)
         self.helper_button=QPushButton("Configure DHCP relay")
         self.helper_button.clicked.connect(self._configure_helpers)
         self.helper_button.setEnabled(False)
@@ -391,6 +396,7 @@ class MainWindow(QMainWindow):
         self.stp_button.setEnabled(False)
         self.stp_status_button.setEnabled(False)
         self.service_button.setEnabled(False)
+        self.transport_button.setEnabled(False)
         self.helper_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
@@ -431,6 +437,17 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _show_transport_status(self):
+        TransportStatus(self.simulator,self).exec()
+
+    def _configure_transport(self):
+        selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
+        if len(selected)==1 and selected[0].device.device_type in ('pc','server'):
+            if TransportDialog(selected[0].device,self).exec():
+                self.playback.clear()
+                self._refresh_stp_styles()
+                self._selection_changed()
 
     def _show_service_status(self):
         RuntimeDialog(self.simulator,self).exec()
@@ -485,7 +502,7 @@ class MainWindow(QMainWindow):
         for device in self.topology.devices:
             item=self.node_items.get(device.id)
             if item is not None:
-                item.overlay_label,tip=node_description(self.topology,device,tree,mode)
+                item.overlay_label,tip=node_description(self.topology,device,tree,mode,self.simulator)
                 item.setToolTip(tip)
                 item.update()
         for cable in self.topology.cables:
@@ -645,6 +662,7 @@ class MainWindow(QMainWindow):
         self.stp_button.setEnabled(device.device_type=="switch")
         self.stp_status_button.setEnabled(device.device_type=="switch")
         self.service_button.setEnabled(device.device_type in ("pc","server"))
+        self.transport_button.setEnabled(device.device_type in ("pc","server"))
         self.helper_button.setEnabled(device.device_type=="router")
 
     def _apply_properties(self) -> None:

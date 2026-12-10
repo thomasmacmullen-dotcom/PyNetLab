@@ -4,8 +4,8 @@ from .subinterfaces import interface_lines
 from .services import service_lines,HOST_TYPES
 from .stp import show as show_stp
 
-MODES=("Physical","VLAN","STP","IP","Services")
-LEGENDS={"Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: disabled/unsafe",
+MODES=("Physical","VLAN","STP","IP","Services","Transport")
+LEGENDS={"Transport":"Host UDP/TCP listeners and established connections; hover for port and window details","Physical":"Slate: active | Amber dashed: STP blocked | Red dashed: disabled/unsafe",
 "VLAN":"Colored access links: VLAN | Purple: trunk | Amber dashed: STP blocked | Red: mismatch or disabled",
 "STP":"Green: forwarding | Amber dashed: blocked | Red dashed: disabled/unsafe",
 "IP":"Node addresses and cable interface names; hover for details",
@@ -59,7 +59,7 @@ def cable_description(t,c,tree,mode):
         if mode!="Physical": label=(label+" | " if label else "")+"Down"
     return color,dash,label,"\n".join(notes)
 
-def node_description(t,d,tree,mode):
+def node_description(t,d,tree,mode,sim=None):
     from ipaddress import IPv4Network
     notes=[d.name,d.device_type.title()]
     label=d.ip_address
@@ -77,6 +77,13 @@ def node_description(t,d,tree,mode):
     elif mode=="STP" and d.device_type=="switch":
         label=("Unsafe loop" if d.id in tree.unsafe else "STP unmanaged") if d.id in tree.unmanaged else "ROOT BRIDGE" if tree.roots.get(d.id)==d.id else f"Root cost: {tree.distances.get(d.id,0)}"
         notes.append(label)
+    elif mode=="Transport":
+        if d.device_type in HOST_TYPES:
+            active=[c for c in sim.tcp_connections.values() if d.id in (c.client_id,c.server_id) and c.client_state==c.server_state=="ESTABLISHED"] if sim else []
+            label=f"UDP {len(d.udp_listeners)} | TCP {len(d.tcp_listeners)} | Conn {len(active)}"
+            notes.extend([f"UDP ports: {d.udp_listeners}",f"TCP ports: {d.tcp_listeners}",f"Reno: {d.tcp_congestion}; MSS: {d.tcp_mss}"])
+            if sim: notes.extend(sim.tcp_connection_lines(d)+sim.tcp_window_lines(d))
+        else: label="IPv4 forwarding" if d.device_type=="router" else "Ethernet forwarding"
     elif mode=="Services":
         if d.device_type=="server":
             enabled=[k.upper() for k,v in d.services.items() if v]

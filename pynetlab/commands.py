@@ -72,7 +72,6 @@ class CommandProcessor:
                     interval=device.udp_drop_every
                     if parts[1]=="listen": listeners=sorted(set(listeners+[port]))
                     elif parts[1]=="close":
-                        from .transport import port_number
                         port_number(port)
                         listeners=[p for p in listeners if p!=port]
                     else: interval=port

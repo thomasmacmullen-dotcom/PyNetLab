@@ -1,8 +1,9 @@
 """Deterministic educational TCP connection setup and teardown over modeled IPv4."""
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from ipaddress import IPv4Address
 from .services import HOST_TYPES
 from .transport import port_number
+from .reliable import ReliableTCP
 
 def configure_tcp(device,listeners):
     if not isinstance(listeners,list) or (listeners and device.device_type not in HOST_TYPES):
@@ -43,8 +44,20 @@ class TCPConnection:
     server_next:int
     client_state:str="CLOSED"
     server_state:str="CLOSED"
+    client_received:bytearray=field(default_factory=bytearray)
+    server_received:bytearray=field(default_factory=bytearray)
+    client_acked:int=1001
+    server_acked:int=5001
+    data_attempts:int=0
+    ack_attempts:int=0
+    data_dropped:int=0
+    ack_dropped:int=0
+    retransmissions:int=0
+    duplicates:int=0
+    timeouts:int=0
+    simulated_ms:int=0
 
-class TCP:
+class TCP(ReliableTCP):
     def tcp_listener_lines(self,device):
         return [f"{device.name} TCP listeners",*[f"TCP {p}: LISTEN" for p in device.tcp_listeners]] if device.tcp_listeners else [f"{device.name}: No TCP listeners."]
 
@@ -62,7 +75,7 @@ class TCP:
 
     def _tcp_wire(self,source,target,segment,trace):
         from .networking import EthernetFrame,SimulationEvent
-        msg=f"TCP {'+'.join(segment.flags)} {source.name}:{segment.source_port} -> {target.name}:{segment.destination_port} SEQ={segment.sequence} ACK={segment.acknowledgment}"
+        msg=f"TCP {'+'.join(segment.flags)} {source.name}:{segment.source_port} -> {target.name}:{segment.destination_port} SEQ={segment.sequence} ACK={segment.acknowledgment} LEN={len(segment.payload)}"
         trace.append(msg)
         _,recipient,_=self._forward_ip(source,source.ip_address,target.ip_address,"TCP "+ "+".join(segment.flags),None,128,trace,EthernetFrame,SimulationEvent,tcp=segment)
         if recipient.id!=target.id: raise ValueError("TCP segment reached an unexpected endpoint.")

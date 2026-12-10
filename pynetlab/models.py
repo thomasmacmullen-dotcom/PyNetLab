@@ -92,6 +92,9 @@ class Device:
     udp_listeners: list[int] = field(default_factory=list)
     udp_drop_every: int = 0
     tcp_listeners: list[int] = field(default_factory=list)
+    tcp_mss: int = 500
+    tcp_loss: int = 0
+    tcp_ack_loss: int = 0
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -405,6 +408,8 @@ class Topology:
                 configure_transport(device,raw.get('udp_listeners',[]),raw.get('udp_drop_every',0))
                 from .tcp import configure_tcp
                 configure_tcp(device,raw.get('tcp_listeners',[]))
+                from .reliable import configure_reliability
+                configure_reliability(device,raw.get('tcp_mss',500),raw.get('tcp_loss',0),raw.get('tcp_ack_loss',0))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

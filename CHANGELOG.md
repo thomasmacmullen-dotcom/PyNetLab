@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Alpha 3 (development)
+
+Reliable stop-and-wait TCP transfer, byte sequence numbers, MSS, cumulative acknowledgments, deterministic data/ACK loss, simulated retransmission timeout, duplicate suppression, statistics and two labs; ten new tests.
+
 ## 0.8 Alpha 2 (development)
 
 TCP segment metadata, routed connection establishment/refusal/termination, endpoint states, listener persistence, playback inspector, three labs and ten regression tests.

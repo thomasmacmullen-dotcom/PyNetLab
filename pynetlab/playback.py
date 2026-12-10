@@ -160,6 +160,7 @@ class PlaybackDock(QDockWidget):
             elif frame.tcp is not None:
                 seg=frame.tcp
                 lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 6 (TCP)",f"Source port: {seg.source_port}",f"Destination port: {seg.destination_port}",f"Flags: {'+'.join(seg.flags)}",f"Sequence: {seg.sequence}",f"Acknowledgment: {seg.acknowledgment}",f"Window: {seg.window}",f"Payload bytes: {len(seg.payload)}"]
+                if seg.payload: lines.append(f"Payload (hex): {seg.payload.hex(' ')}")
             elif frame.udp is not None:
                 udp=frame.udp
                 lines += ["EtherType: 0x0800","IPv4 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"TTL: {frame.ttl}","Protocol: 17 (UDP)","UDP (modeled)",f"Source port: {udp.source_port}",f"Destination port: {udp.destination_port}",f"Message: {udp.message_type}",f"Transaction ID: {udp.transaction_id}"]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 RC1 (development)
+
+Feature freeze; proportional sender/receiver diagrams, stale selection handling, reject mid-connection Reno MSS changes, preserve read outcome on failed window update, six additional regression tests and consolidated release documentation.
+
 ## 0.8 Beta 1 (development)
 
 Staged transport configuration, runtime dashboard, native congestion history chart, Transport view, campus lab and six regression tests.

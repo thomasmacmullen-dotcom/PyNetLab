@@ -1,4 +1,4 @@
-"""Stop-and-wait TCP byte-stream transfer using deterministic simulated timers."""
+"""Deterministic TCP byte-stream transfer with sliding windows and optional Reno."""
 from .services import HOST_TYPES
 
 def configure_reliability(device,mss=500,loss=0,ack_loss=0):
@@ -66,7 +66,14 @@ class ReliableTCP(CongestionTCP):
             setattr(c,side+"_unread",unread-n)
             rwnd=max(0,a.tcp_receive_window-getattr(c,side+"_unread")-sum(map(len,getattr(c,side+"_ooo").values())))
             ack=TCPSegment(getattr(c,side+"_port"),getattr(c,peer+"_port"),("ACK",),getattr(c,side+"_next"),getattr(c,side+"_expected"),window=rwnd)
-            self._tcp_wire(a,z,ack,trace)
+            try:
+                self._tcp_wire(a,z,ack,trace)
+            except ValueError as exc:
+                # Local application read succeeded; the peer did not learn the new window.
+                msg=f"Application read {n} bytes; window update failed: {exc}. Retry tcp read after restoring path."
+                trace.append(msg)
+                self.events.append(SimulationEvent("drop",msg,target_id=z.id))
+                return SimulationResult(False,[msg],trace,list(self.events))
             setattr(c,peer+"_peer_window",rwnd)
             msg=f"Application read {n} bytes; window update rwnd={rwnd}."
             trace.append(msg)
@@ -103,6 +110,9 @@ class ReliableTCP(CongestionTCP):
             pending=getattr(conn,first+"_pending")
             received=getattr(conn,last+"_received")
             ooo=getattr(conn,last+"_ooo")
+            reno=getattr(conn,first+"_reno")
+            if reno is not None and a.tcp_mss!=reno.mss: raise ValueError("MSS changed during Reno connection; restore MSS or reconnect.")
+            if getattr(conn,first+"_acked")!=getattr(conn,first+"_next"): raise ValueError("Unacknowledged data remains; abort connection.")
             if text is not None:
                 if not isinstance(text,str): raise ValueError("TCP message must be text.")
                 data=text.encode("utf-8")
@@ -113,14 +123,12 @@ class ReliableTCP(CongestionTCP):
                 pending.extend(data)
             elif not pending: raise ValueError("No pending TCP data.")
             initial=len(pending)
-            reno=getattr(conn,first+"_reno")
             def congestion(reason):
                 if reno is None: return
                 ack=getattr(conn,first+"_acked")
                 flight=getattr(conn,first+"_next")-ack
                 reno.record(conn.simulated_ms,reason,ack,flight)
                 event("tcp_congestion",f"{reason}: cwnd={reno.cwnd:.2f} bytes; ssthresh={reno.ssthresh:.2f}; {reno.phase}; flight={flight}",a.id)
-            if getattr(conn,first+"_acked")!=getattr(conn,first+"_next"): raise ValueError("Unacknowledged data remains; abort connection.")
             def rwnd():
                 return max(0,z.tcp_receive_window-getattr(conn,last+"_unread")-sum(map(len,ooo.values())))
             def own_window():

@@ -1,6 +1,6 @@
 """Staged transport configuration and read-only educational runtime dashboard."""
 from copy import deepcopy
-from PySide6.QtCore import Qt,QPointF
+from PySide6.QtCore import Qt,QPointF,QRectF
 from PySide6.QtGui import QPainter,QPen,QColor,QPolygonF
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QFormLayout,QLabel,QLineEdit,QSpinBox,QComboBox,QCheckBox,QTabWidget,QWidget,QMessageBox,QPlainTextEdit,QHBoxLayout)
 from .service_config import table,fill,button,buttons
@@ -115,6 +115,40 @@ class CongestionPlot(QWidget):
         painter.drawText(QPointF(max(left,right-100),bottom+18),f"{t0+duration} ms")
         painter.drawText(QPointF(left,bottom+36),"Simulated time | Blue: cwnd | Amber: ssthresh")
 
+class WindowDiagram(QWidget):
+    """Proportional byte counts, not a live packet animation."""
+    def __init__(self,parent=None):
+        super().__init__(parent)
+        self.values=None
+        self.setMinimumHeight(145)
+    def set_values(self,values):
+        self.values=values
+        self.update()
+    def paintEvent(self,event):
+        p=QPainter(self)
+        p.fillRect(self.rect(),self.palette().base())
+        p.setPen(self.palette().text().color())
+        if self.values is None:
+            p.drawText(self.rect(),Qt.AlignmentFlag.AlignCenter,"No connection selected.")
+            return
+        flight,available,pending,capacity,unread,ooo=self.values
+        def bar(y,parts):
+            total=max(1,sum(v for v,c in parts))
+            x=12.0
+            width=max(1,self.width()-24)
+            p.fillRect(QRectF(x,y,width,20),self.palette().alternateBase())
+            for value,color in parts:
+                length=width*value/total
+                if length>0: p.fillRect(QRectF(x,y,length,20),QColor(color))
+                x+=length
+        p.drawText(QPointF(12,17),f"Sender: flight {flight} B | ready {available} B | waiting {pending-available} B")
+        bar(23,[(flight,"#2563EB"),(available,"#16803C"),(pending-available,"#94A3B8")])
+        p.drawText(QPointF(12,58),"Blue: unacknowledged | Green: sendable queued bytes | Gray: waiting")
+        free=max(0,capacity-unread-ooo)
+        p.drawText(QPointF(12,80),f"Receiver: unread {unread} B | out of order {ooo} B | free {free} B"+(" | ZERO WINDOW" if free==0 else ""))
+        bar(86,[(unread,"#2563EB"),(ooo,"#D97706"),(free,"#16803C")])
+        p.drawText(QPointF(12,122),"Blue: unread | Amber: out of order | Green: free capacity")
+
 class TransportStatus(QDialog):
     def __init__(self,sim,parent=None):
         super().__init__(parent)
@@ -141,6 +175,8 @@ class TransportStatus(QDialog):
         self.buffers=QLabel()
         self.buffers.setWordWrap(True)
         detail.addWidget(self.buffers)
+        self.diagram=WindowDiagram()
+        detail.addWidget(self.diagram)
         self.plot=CongestionPlot()
         detail.addWidget(self.plot)
         self.history=table(["ms","Event","cwnd B","ssthresh B","Phase","ACK","Flight B"])
@@ -174,11 +210,15 @@ class TransportStatus(QDialog):
         if not key:
             self.stats.setText("No TCP connections.")
             self.buffers.clear()
+            self.diagram.set_values(None)
             self.plot.set_history([])
             fill(self.history,[])
             return
         cid,side=key
-        c=self.sim.tcp_connections[cid]
+        c=self.sim.tcp_connections.get(cid)
+        if c is None:
+            self.refresh()
+            return
         state=getattr(c,side+"_reno")
         una=getattr(c,side+"_acked")
         nxt=getattr(c,side+"_next")
@@ -186,8 +226,17 @@ class TransportStatus(QDialog):
         unread=getattr(c,side+"_unread")
         ooo=sum(map(len,getattr(c,side+"_ooo").values()))
         pending=len(getattr(c,side+"_pending"))
-        try: capacity=self.sim.topology.get_device(getattr(c,side+"_id")).tcp_receive_window
-        except KeyError: capacity=0
+        try:
+            device=self.sim.topology.get_device(getattr(c,side+"_id"))
+            capacity=device.tcp_receive_window
+            cap=device.tcp_send_window or (65535 if state else device.tcp_mss)
+        except KeyError: capacity=cap=0
+        flight=max(0,nxt-una) if getattr(c,side+"_state")=="ESTABLISHED" else 0
+        if getattr(c,side+"_state")!="ESTABLISHED": cap=0
+        limit=min(cap,getattr(c,side+"_peer_window"),int(state.cwnd) if state else 65535)
+        # Pending contains outstanding bytes only after a failed transfer; do not double count.
+        waiting=max(0,pending-flight)
+        self.diagram.set_values((flight,min(waiting,max(0,limit-flight)),waiting,capacity,unread,ooo))
         self.buffers.setText(f"Receiver capacity {capacity} B | Unread {unread} B | Out of order {ooo} B | Free {max(0,capacity-unread-ooo)} B | Peer rwnd {getattr(c,side+'_peer_window')} B | Pending {pending} B")
         rows=state.history if state else []
         self.plot.set_history(rows)

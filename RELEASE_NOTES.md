@@ -1,3 +1,19 @@
+# PyNetLab v0.8 RC1: Transport Layer
+
+Release candidate for maintainer acceptance. No stable tag or publication yet.
+
+## Changes since v0.7
+
+Generalized UDP; TCP establishment/refusal/termination; byte-oriented segmentation and cumulative ACKs; deterministic data/ACK loss and retransmission; sliding windows and out-of-order buffering; receiver-advertised windows and explicit zero-window recovery; optional Reno slow start, avoidance, fast retransmit and recovery; CSV congestion history; graphical transport configuration, runtime dashboard, transport topology view, native congestion chart and proportional window/buffer diagrams.
+
+48 labs, six views, seventeen filters, format 8, 181 automated test methods. All 48 examples are covered by a load/round-trip regression test; formats 1–8 by a migration regression test. Automated results and desktop acceptance remain to be verified.
+
+## Limitations
+
+See README and Transport guide. Explicit read/resume rather than automatic persist probes; fixed simulated timeout; batched single-loss Reno; no real sockets. Runtime state is not persisted. Formal license pending. v0.6 research baseline remains unchanged.
+
+## Previous release
+
 # PyNetLab v0.7: Network Services
 
 Stable release prepared December 8, 2026. The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline.

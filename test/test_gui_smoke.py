@@ -253,6 +253,33 @@ class GuiSmokeTests(unittest.TestCase):
         self.window.view_mode.setCurrentText("Transport")
         self.assertIn("UDP",self.window.node_items[pc.id].overlay_label)
 
+    def test_window_diagram_zero_and_reopen(self):
+        from pathlib import Path
+        from pynetlab.transport_config import TransportStatus
+        from pynetlab.networking import NetworkSimulator
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"41_tcp_flow_control.json")
+        sim=NetworkSimulator(t)
+        self.assertTrue(sim.tcp_connect("a","192.168.1.2",8080).success)
+        self.assertTrue(sim.tcp_send("a",1,"Hello, Server!").success)
+        dlg=TransportStatus(sim)
+        self.assertEqual(dlg.diagram.values[:3],(0,0,4))
+        dlg.choice.setCurrentIndex(1)
+        self.assertEqual(dlg.diagram.values[3:],(10,10,0))
+        dlg.diagram.grab()
+        self.assertTrue(sim.tcp_read("s",1,5).success)
+        dlg.refresh()
+        self.assertEqual(dlg.diagram.values[3:],(10,5,0))
+        dlg.choice.setCurrentIndex(0)
+        self.assertEqual(dlg.diagram.values[:3],(0,4,4))
+        self.assertTrue(sim.tcp_resume("a",1).success)
+        dlg.refresh()
+        self.assertEqual(dlg.diagram.values[:3],(0,0,0))
+    def test_window_diagram_empty(self):
+        from pynetlab.transport_config import TransportStatus
+        dlg=TransportStatus(self.window.simulator)
+        self.assertIsNone(dlg.diagram.values)
+        dlg.diagram.grab()
+
 if __name__ == "__main__":
     unittest.main()
 

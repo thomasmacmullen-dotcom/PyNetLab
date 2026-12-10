@@ -7,3 +7,7 @@ Select a device in the console and enter `help`. Useful commands include `ipconf
 Use the View selector to inspect Physical, VLAN, STP and IP information. Hover over labels for details. Teaching > Fit topology fits the workspace. Playback filters, Play and Step help isolate relevant events. Filtering does not rerun the simulation.
 
 For each exercise, predict, test, inspect, change one setting and retest. Export the last trace and configuration summary from Teaching if requested. Explain why the observed result occurred. Submit a saved topology and evidence as directed by your instructor.
+
+## Transport experiments
+
+Select a host and Configure transport. Set listeners, MSS, receive buffer and optional Reno before connecting. Use `tcp connect`, `tcp send`, `show tcp received`, `show tcp window`, `show tcp congestion`, `udp send`. Teaching > Transport status shows connection-direction diagrams, actual history and UDP inbox. For zero-window labs, read from the receiving endpoint (`tcp read ID [bytes]`) then resume from the sender (`tcp resume ID`). Export congestion CSV from Teaching. See [Transport guide](TRANSPORT_GUIDE.md). Diagrams show snapshots; playback is recorded, not live.

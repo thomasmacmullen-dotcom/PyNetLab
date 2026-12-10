@@ -56,6 +56,17 @@ class TCPConnection:
     duplicates:int=0
     timeouts:int=0
     simulated_ms:int=0
+    client_expected:int=5001
+    server_expected:int=1001
+    client_peer_window:int=65535
+    server_peer_window:int=65535
+    client_unread:int=0
+    server_unread:int=0
+    client_ooo:dict=field(default_factory=dict)
+    server_ooo:dict=field(default_factory=dict)
+    client_pending:bytearray=field(default_factory=bytearray)
+    server_pending:bytearray=field(default_factory=bytearray)
+    peak_flight:int=0
 
 class TCP(ReliableTCP):
     def tcp_listener_lines(self,device):
@@ -101,19 +112,21 @@ class TCP(ReliableTCP):
             if sport in used: raise ValueError("Source TCP port is already in use.")
             self.tcp_next_id+=1
             conn=TCPConnection(self.tcp_next_id,source.id,target.id,source.ip_address,target.ip_address,sport,port,1000,5000,server_state="LISTEN" if port in target.tcp_listeners else "CLOSED")
+            conn.client_peer_window=target.tcp_receive_window
+            conn.server_peer_window=source.tcp_receive_window
             self.tcp_connections[conn.id]=conn
             self._tcp_state(conn,"client","SYN-SENT",trace)
-            self._tcp_wire(source,target,TCPSegment(sport,port,("SYN",),conn.client_next),trace)
+            self._tcp_wire(source,target,TCPSegment(sport,port,("SYN",),conn.client_next,window=source.tcp_receive_window),trace)
             conn.client_next+=1
             if port not in target.tcp_listeners:
                 self._tcp_wire(target,source,TCPSegment(port,sport,("RST","ACK"),0,conn.client_next,0),trace)
                 self._tcp_state(conn,"client","CLOSED",trace)
                 return SimulationResult(False,[f"Connection refused: TCP port {port} closed (RST received)."],trace,list(self.events))
             self._tcp_state(conn,"server","SYN-RECEIVED",trace)
-            self._tcp_wire(target,source,TCPSegment(port,sport,("SYN","ACK"),conn.server_next,conn.client_next),trace)
+            self._tcp_wire(target,source,TCPSegment(port,sport,("SYN","ACK"),conn.server_next,conn.client_next,window=target.tcp_receive_window),trace)
             conn.server_next+=1
             self._tcp_state(conn,"client","ESTABLISHED",trace)
-            self._tcp_wire(source,target,TCPSegment(sport,port,("ACK",),conn.client_next,conn.server_next),trace)
+            self._tcp_wire(source,target,TCPSegment(sport,port,("ACK",),conn.client_next,conn.server_next,window=source.tcp_receive_window),trace)
             self._tcp_state(conn,"server","ESTABLISHED",trace)
             return SimulationResult(True,[f"TCP connection {conn.id} established.",*self.tcp_connection_lines(source)],trace,list(self.events))
         except (ValueError,KeyError) as exc:
@@ -129,6 +142,7 @@ class TCP(ReliableTCP):
             conn=self.tcp_connections.get(connection_id)
             if conn is None or device_id not in (conn.client_id,conn.server_id): raise ValueError("Connection not found for this endpoint.")
             if (conn.client_state,conn.server_state)!=("ESTABLISHED","ESTABLISHED"): raise ValueError("Both endpoints must be established; use tcp abort for incomplete connections.")
+            if conn.client_pending or conn.server_pending: raise ValueError("Pending data remains; resume or abort connection.")
             client=self.topology.get_device(conn.client_id)
             server=self.topology.get_device(conn.server_id)
             if (client.ip_address,server.ip_address)!=(conn.client_ip,conn.server_ip): raise ValueError("Endpoint address changed; abort connection.")

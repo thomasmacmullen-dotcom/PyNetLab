@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8 Alpha 4 (development)
+
+Sliding byte windows, receiver flow control, out-of-order buffering, zero-window pause and explicit window update/resume, two labs and six tests.
+
 ## 0.8 Alpha 3 (development)
 
 Reliable stop-and-wait TCP transfer, byte sequence numbers, MSS, cumulative acknowledgments, deterministic data/ACK loss, simulated retransmission timeout, duplicate suppression, statistics and two labs; ten new tests.

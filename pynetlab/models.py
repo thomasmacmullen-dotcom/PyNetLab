@@ -95,6 +95,9 @@ class Device:
     tcp_mss: int = 500
     tcp_loss: int = 0
     tcp_ack_loss: int = 0
+    tcp_send_window: int = 0
+    tcp_receive_window: int = 65535
+    tcp_auto_read: bool = True
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -408,8 +411,9 @@ class Topology:
                 configure_transport(device,raw.get('udp_listeners',[]),raw.get('udp_drop_every',0))
                 from .tcp import configure_tcp
                 configure_tcp(device,raw.get('tcp_listeners',[]))
-                from .reliable import configure_reliability
+                from .reliable import configure_reliability,configure_flow
                 configure_reliability(device,raw.get('tcp_mss',500),raw.get('tcp_loss',0),raw.get('tcp_ack_loss',0))
+                configure_flow(device,raw.get('tcp_send_window',0),raw.get('tcp_receive_window',65535),raw.get('tcp_auto_read',True))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

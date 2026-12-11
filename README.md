@@ -1,3 +1,7 @@
+# PyNetLab v0.9 Alpha 1: Standard IPv4 ACLs
+
+Development branch. Router source-address ACLs 1–99, ordered permit/deny, wildcard masks (including noncontiguous), implicit deny, ingress and forwarded egress checks, hit counters, IPv4 ACL playback filter and format 9 migration. No ACL by default. Use access-list 10 deny host 192.168.10.10; access-list 10 permit any; ip access-group 10 in eth0.10; show access-lists; show ip interface; no ip access-group 10 in eth0.10; no access-list 10; clear access-list counters. Physical/logical interface bindings are independent. Router-originated traffic bypasses outbound ACLs; router-local destination traffic is checked on ingress. Same-LAN switching, ARP and direct DHCP broadcast delivery bypass routed ACL checks. Routed DHCP relay/DNS/UDP/TCP use shared IPv4 path. ICMP administrative denial is modeled for ping; other commands may report forwarding failure. Counters are runtime only. Four labs 47–50. Stable v0.8 remains unchanged.
+
 # PyNetLab v0.8
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.

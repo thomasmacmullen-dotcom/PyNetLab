@@ -7,6 +7,7 @@ from .transport import configure_transport,port_number
 from .tcp import configure_tcp
 from .reliable import configure_reliability,configure_flow
 from .congestion import configure_congestion
+from .acl import acl_number,rule,configure_acls,acl_lines,binding_lines
 from ipaddress import IPv4Address
 from .dns import configure_records,record_lines,hostname,reverse_name
 from .dhcp import configure_pools,pool_lines
@@ -233,11 +234,17 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
+        if cmd==["show","access-lists"]: return acl_lines(device,sim.acl_hits)
+        if cmd==["show","ip","interface"]: return binding_lines(device)
+        if cmd==["clear","access-list","counters"]:
+            for key in list(sim.acl_hits):
+                if key[0]==device.id: del sim.acl_hits[key]
+            return ["ACL counters cleared."]
         if cmd == ["show","dhcp","relay"]:
             return helper_lines(device)
         if cmd == ["show", "ip", "route"]:
@@ -247,9 +254,49 @@ class CommandProcessor:
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *interface_lines(device), *helper_lines(device),
+            return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd[0]=="access-list":
+                if len(parts)<4: raise ValueError("Use access-list <number> permit|deny <source>.")
+                num=acl_number(int(parts[1]))
+                if cmd[3:]==["any"]: entry=rule(cmd[2])
+                elif len(parts)==5 and cmd[3]=="host": entry=rule(cmd[2],parts[4])
+                elif len(parts)==5: entry=rule(cmd[2],parts[3],parts[4])
+                else: raise ValueError("Use any, host IP or IP wildcard.")
+                lists={k:list(v) for k,v in device.access_lists.items()}
+                lists.setdefault(num,[]).append(entry)
+                configure_acls(device,lists,device.acl_bindings)
+                return acl_lines(device,sim.acl_hits)
+            if cmd[:2]==["no","access-list"] and len(parts)==3:
+                num=acl_number(int(parts[2]))
+                if any(num in v.values() for v in device.acl_bindings.values()): raise ValueError("Detach ACL before deleting it.")
+                lists=dict(device.access_lists)
+                lists.pop(num,None)
+                configure_acls(device,lists,device.acl_bindings)
+                for key in list(sim.acl_hits):
+                    if key[:2]==(device.id,num): del sim.acl_hits[key]
+                return ["ACL removed."]
+            if cmd[:2]==["ip","access-group"] or cmd[:3]==["no","ip","access-group"]:
+                removing=cmd[0]=="no"
+                offset=3 if removing else 2
+                if len(parts) not in (offset+2,offset+3): raise ValueError("Use ip access-group <number> in|out [interface].")
+                num=acl_number(int(parts[offset]))
+                direction=cmd[offset+1]
+                if direction not in ("in","out"): raise ValueError("Direction must be in or out.")
+                ctx=self.interface_context.get(device.id,{})
+                name=parts[offset+2] if len(parts)==offset+3 else ctx.get("name",f"{ctx.get('parent','')}.{ctx.get('vid','')}")
+                port=next((p for p in device.interfaces if p.name==name),None)
+                if port is None: raise ValueError("Select an existing interface first.")
+                bindings={k:dict(v) for k,v in device.acl_bindings.items()}
+                dirs=bindings.setdefault(port.id,{})
+                if removing:
+                    if dirs.get(direction)!=num: raise ValueError("ACL is not attached in this direction.")
+                    del dirs[direction]
+                    if not dirs: del bindings[port.id]
+                else: dirs[direction]=num
+                configure_acls(device,device.access_lists,bindings)
+                return binding_lines(device)
             if cmd[:2]==["ip","helper-address"] and len(parts)==4 or cmd[:3]==["no","ip","helper-address"] and len(parts)==4:
                 removing=cmd[0]=="no"
                 name=parts[3] if removing else parts[2]
@@ -264,6 +311,10 @@ class CommandProcessor:
                 self.interface_context.pop(device.id,None)
                 return ["Exited interface configuration."]
             if cmd[0]=="interface" and len(parts)==2:
+                physical=next((p for p in device.interfaces if p.name==parts[1] and not p.parent_id),None)
+                if physical:
+                    self.interface_context[device.id]={"name":physical.name}
+                    return [f"Selected {physical.name}; use ip access-group to configure ACLs."]
                 parent,separator,vid=parts[1].rpartition(".")
                 if not separator or not any(p.name==parent and not p.parent_id for p in device.interfaces):
                     raise ValueError("Use interface <physical-port.VLAN>.")
@@ -275,13 +326,13 @@ class CommandProcessor:
                 return [f"Selected {parts[1]}; configure encapsulation and IPv4 address."]
             if cmd[:2]==["encapsulation","dot1q"] and len(parts) in (3,4):
                 ctx=self.interface_context.get(device.id)
-                if ctx is None or int(parts[2])!=ctx["vid"] or (len(parts)==4 and cmd[3]!="native"):
+                if ctx is None or "vid" not in ctx or int(parts[2])!=ctx["vid"] or (len(parts)==4 and cmd[3]!="native"):
                     raise ValueError("Select a matching subinterface first.")
                 ctx["native"]=len(parts)==4
                 return ["Encapsulation staged; ip address applies configuration."]
             if cmd[:2]==["ip","address"] and len(parts)==4:
                 ctx=self.interface_context.get(device.id)
-                if ctx is None:
+                if ctx is None or "vid" not in ctx:
                     raise ValueError("Select a subinterface first.")
                 configure_subinterface(device,ctx["parent"],ctx["vid"],parts[2],parts[3],ctx["native"])
                 sim.reset()

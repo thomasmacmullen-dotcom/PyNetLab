@@ -82,6 +82,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         self.udp_xid=0
         self.tcp_connections={}
         self.tcp_next_id=0
+        self.acl_hits={}
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False

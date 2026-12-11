@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 1 (development)
+
+Standard IPv4 ACLs, wildcard rules, ordered matching, implicit deny, router ingress/forwarded egress enforcement, runtime counters, console, playback filter, format 9 migration and four labs.
+
 ## 0.8.0 (2026-12-10)
 
 Stable transport layer release prepared from accepted RC1 Hotfix 1: UDP, TCP connections, reliable delivery, sliding windows, flow control, optional simplified Reno, transport editor and dashboard, native congestion charts and buffer diagrams, 48 labs, six topology views, 17 playback filters, format 8 and 182 tests. Both accepted candidate workflows passed; v0.6 research baseline preserved.

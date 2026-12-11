@@ -321,3 +321,7 @@ Evidence: export a trace, explain relevant protocol fields and identify any requ
 | [46: campus transport services](../examples/46_campus_transport_services.json) | Renew DHCP, resolve DNS, send UDP and TCP through router; export Reno history. |
 
 Submit trace, prediction, observed result and explanation. See [Transport guide](TRANSPORT_GUIDE.md).
+
+## Standard ACLs (v0.9)
+
+Labs 47–50 demonstrate host denial, wildcard masks, implicit deny and outbound filtering. Predict PC 1 ping to 192.168.20.10, inspect IPv4 ACL events and router show access-lists, detach the ACL and retest. Compare rule ordering and reply-path effects.

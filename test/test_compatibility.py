@@ -6,7 +6,7 @@ from pynetlab.networking import NetworkSimulator
 
 class CompatibilityTests(unittest.TestCase):
     def test_formats_one_through_eight(self):
-        for version in range(1,9):
+        for version in range(1,10):
             with self.subTest(version=version):
                 t=Topology()
                 a,b=t.add_device("pc"),t.add_device("pc")
@@ -16,6 +16,9 @@ class CompatibilityTests(unittest.TestCase):
                 data=json.loads(json.dumps(t.to_dict()))
                 data["format_version"]=version
                 for d in data["devices"]:
+                    if version<9:
+                        d.pop("access_lists",None)
+                        d.pop("acl_bindings",None)
                     if version<8:
                         for key in ("udp_listeners","udp_drop_every","tcp_listeners","tcp_mss","tcp_loss","tcp_ack_loss","tcp_send_window","tcp_receive_window","tcp_auto_read","tcp_congestion","tcp_initial_cwnd","tcp_ssthresh","tcp_drop_once"): d.pop(key,None)
                     if version<7:
@@ -37,5 +40,5 @@ class CompatibilityTests(unittest.TestCase):
                         c.pop("source_interface_id",None)
                         c.pop("target_interface_id",None)
                 loaded=Topology.from_dict(data)
-                self.assertEqual(loaded.to_dict()["format_version"],8)
+                self.assertEqual(loaded.to_dict()["format_version"],9)
                 self.assertTrue(NetworkSimulator(loaded).ping(a.id,b.ip_address,1).success)

@@ -3,6 +3,8 @@ from ipaddress import IPv4Address, ip_network
 from .models import make_static_route
 from .services import HOST_TYPES
 from .subinterfaces import interface_up
+from .acl import acl_check,packet_fields
+from .firewall import firewall_decide
 
 class ConnectedRouting:
     def connected_routes(self, router):
@@ -113,8 +115,13 @@ class ConnectedRouting:
         """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
         destination = str(IPv4Address(destination))
         device = source
+        protocol,sport,dport=packet_fields(payload,udp,tcp)
         port, next_ip, route = self._egress(device, destination)
+        pending_commit=None
         while True:
+            if device.device_type=="router" and device is not source:
+                if not acl_check(self,device,port,"out",source_ip,destination,trace,Event,protocol=protocol,source_port=sport,destination_port=dport):
+                    raise ForwardingError(f"{device.name}:{port.name}: outbound ACL denied IPv4 packet.",device,port,3,13)
             try:
                 next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
             except ValueError as exc:
@@ -124,11 +131,16 @@ class ConnectedRouting:
             key = next_device.id if next_device.device_type in HOST_TYPES else incoming.id
             if key not in delivered:
                 raise ForwardingError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.", device, port, 3, 1)
+            if pending_commit is not None:
+                pending_commit()
+                pending_commit=None
             if next_device.device_type in HOST_TYPES:
                 if next_device.ip_address != destination:
                     raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
                 return ttl, next_device, incoming
             device = next_device
+            if not acl_check(self,device,incoming,"in",source_ip,destination,trace,Event,frame,protocol,sport,dport):
+                raise ForwardingError(f"{device.name}:{incoming.name}: inbound ACL denied IPv4 packet.",device,incoming,3,13)
             local = next((p for p in device.interfaces if interface_up(device,p) and p.ip_address == destination), None)
             if local is not None:
                 return ttl, device, local
@@ -138,6 +150,9 @@ class ConnectedRouting:
                 port, next_ip, route = self._egress(device, destination)
             except ValueError as exc:
                 raise ForwardingError(str(exc), device, incoming, 3, 0) from exc
+            allowed,pending_commit=firewall_decide(self,device,incoming,port,source_ip,destination,protocol,sport,dport,payload,sequence,tcp,trace,Event,frame)
+            if not allowed:
+                raise ForwardingError(f"{device.name}: stateful firewall denied IPv4 packet.",device,incoming,3,13)
             net, _, _, metric, kind = route
             message = f"{device.name}: longest-prefix match {destination} -> {net} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)

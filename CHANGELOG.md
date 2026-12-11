@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9 Alpha 3 (development)
+
+Stateful transit firewall, inside/outside policy, TCP handshake and close tracking, UDP tuple and ICMP echo tracking, runtime expiry/counters, playback filter, two labs and fourteen tests. Format 9 retained.
+
+## 0.9 Alpha 2 (development)
+
+Extended IPv4 ACLs 100–199, protocol/address/port matching, five port operators, protocol and port trace details, ACL denials filter, four labs and fourteen regression tests. Format 9 retained.
+
+## 0.9 Alpha 1 (development)
+
+Standard IPv4 ACLs, wildcard rules, ordered matching, implicit deny, router ingress/forwarded egress enforcement, runtime counters, console, playback filter, format 9 migration and four labs.
+
 ## 0.8.0 (2026-12-10)
 
 Stable transport layer release prepared from accepted RC1 Hotfix 1: UDP, TCP connections, reliable delivery, sliding windows, flow control, optional simplified Reno, transport editor and dashboard, native congestion charts and buffer diagrams, 48 labs, six topology views, 17 playback filters, format 8 and 182 tests. Both accepted candidate workflows passed; v0.6 research baseline preserved.

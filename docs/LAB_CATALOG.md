@@ -321,3 +321,23 @@ Evidence: export a trace, explain relevant protocol fields and identify any requ
 | [46: campus transport services](../examples/46_campus_transport_services.json) | Renew DHCP, resolve DNS, send UDP and TCP through router; export Reno history. |
 
 Submit trace, prediction, observed result and explanation. See [Transport guide](TRANSPORT_GUIDE.md).
+
+## Standard ACLs (v0.9)
+
+Labs 47–50 demonstrate host denial, wildcard masks, implicit deny and outbound filtering. Predict PC 1 ping to 192.168.20.10, inspect IPv4 ACL events and router show access-lists, detach the ACL and retest. Compare rule ordering and reply-path effects.
+
+## Extended ACLs (v0.9 Alpha 2)
+
+| Lab | Experiment |
+|---|---|
+| [51](../examples/51_extended_acl_basics.json) | Compare ping to server and VLAN 20 from PC 1. |
+| [52](../examples/52_acl_tcp_port_filtering.json) | TCP connect to 192.168.30.2 port 8080; compare blocked UDP and ping. |
+| [53](../examples/53_acl_udp_dns_filtering.json) | nslookup web.campus.test; compare blocked UDP 9000. |
+| [54](../examples/54_acl_icmp_filtering.json) | Compare blocked ping with permitted TCP connection. |
+
+All four use static client IPs. Observe ACL hit counts and packet decisions. Policies are stateless and return paths must be allowed independently.
+
+## Stateful firewall
+
+- [55](../examples/55_stateful_firewall.json): PC 1 can connect to server TCP 8080, send data, and close. Server cannot initiate a new connection to an inside listener. Inspect `show firewall sessions` and `show firewall` on router.
+- [56](../examples/56_firewall_connection_tracking.json): same topology with extended ACL 100 limiting inside initiation to TCP 8080. Compare successful TCP with denied UDP and ping. Inspect Stateful firewall playback and clear sessions to observe state-dependent return policy.

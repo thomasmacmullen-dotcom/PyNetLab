@@ -108,6 +108,10 @@ def remove_subinterface(device,name):
         raise ValueError("Remove static routes using this subinterface first.")
     if port.id in device.dhcp_helpers:
         raise ValueError('Remove DHCP helper from this subinterface first.')
+    if port.id in device.acl_bindings:
+        raise ValueError('Remove ACL bindings from this subinterface first.')
+    if port.id in device.firewall_inside:
+        raise ValueError('Remove firewall inside designation from this subinterface first.')
     device.interfaces.remove(port)
 
 def interface_lines(device):

@@ -4,6 +4,7 @@ from .models import make_static_route
 from .services import HOST_TYPES
 from .subinterfaces import interface_up
 from .acl import acl_check,packet_fields
+from .firewall import firewall_decide
 
 class ConnectedRouting:
     def connected_routes(self, router):
@@ -116,6 +117,7 @@ class ConnectedRouting:
         device = source
         protocol,sport,dport=packet_fields(payload,udp,tcp)
         port, next_ip, route = self._egress(device, destination)
+        pending_commit=None
         while True:
             if device.device_type=="router" and device is not source:
                 if not acl_check(self,device,port,"out",source_ip,destination,trace,Event,protocol=protocol,source_port=sport,destination_port=dport):
@@ -129,6 +131,9 @@ class ConnectedRouting:
             key = next_device.id if next_device.device_type in HOST_TYPES else incoming.id
             if key not in delivered:
                 raise ForwardingError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.", device, port, 3, 1)
+            if pending_commit is not None:
+                pending_commit()
+                pending_commit=None
             if next_device.device_type in HOST_TYPES:
                 if next_device.ip_address != destination:
                     raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
@@ -145,6 +150,9 @@ class ConnectedRouting:
                 port, next_ip, route = self._egress(device, destination)
             except ValueError as exc:
                 raise ForwardingError(str(exc), device, incoming, 3, 0) from exc
+            allowed,pending_commit=firewall_decide(self,device,incoming,port,source_ip,destination,protocol,sport,dport,payload,sequence,tcp,trace,Event,frame)
+            if not allowed:
+                raise ForwardingError(f"{device.name}: stateful firewall denied IPv4 packet.",device,incoming,3,13)
             net, _, _, metric, kind = route
             message = f"{device.name}: longest-prefix match {destination} -> {net} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)

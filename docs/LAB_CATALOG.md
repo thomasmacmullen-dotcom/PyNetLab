@@ -336,3 +336,8 @@ Labs 47–50 demonstrate host denial, wildcard masks, implicit deny and outbound
 | [54](../examples/54_acl_icmp_filtering.json) | Compare blocked ping with permitted TCP connection. |
 
 All four use static client IPs. Observe ACL hit counts and packet decisions. Policies are stateless and return paths must be allowed independently.
+
+## Stateful firewall
+
+- [55](../examples/55_stateful_firewall.json): PC 1 can connect to server TCP 8080, send data, and close. Server cannot initiate a new connection to an inside listener. Inspect `show firewall sessions` and `show firewall` on router.
+- [56](../examples/56_firewall_connection_tracking.json): same topology with extended ACL 100 limiting inside initiation to TCP 8080. Compare successful TCP with denied UDP and ping. Inspect Stateful firewall playback and clear sessions to observe state-dependent return policy.

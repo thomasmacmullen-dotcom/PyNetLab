@@ -8,6 +8,7 @@ from .tcp import configure_tcp
 from .reliable import configure_reliability,configure_flow
 from .congestion import configure_congestion
 from .acl import acl_number,rule,configure_acls,acl_lines,binding_lines,parse_extended
+from .firewall import configure_firewall,clear_firewall,firewall_lines,session_lines
 from ipaddress import IPv4Address
 from .dns import configure_records,record_lines,hostname,reverse_name
 from .dhcp import configure_pools,pool_lines
@@ -234,11 +235,19 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["firewall inside <interface>","no firewall inside <interface>","firewall enable|disable","firewall policy <100-199>|none","show firewall","show firewall sessions","clear firewall sessions","clear firewall counters","access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
+        if cmd==["show","firewall"]: return firewall_lines(sim,device)
+        if cmd==["show","firewall","sessions"]: return session_lines(sim,device)
+        if cmd==["clear","firewall","sessions"]:
+            clear_firewall(sim,device)
+            return ["Firewall sessions cleared."]
+        if cmd==["clear","firewall","counters"]:
+            sim.firewall_stats.pop(device.id,None)
+            return ["Firewall counters cleared."]
         if cmd==["show","access-lists"]: return acl_lines(device,sim.acl_hits)
         if cmd==["show","ip","interface"]: return binding_lines(device)
         if cmd==["clear","access-list","counters"]:
@@ -254,9 +263,24 @@ class CommandProcessor:
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device),
+            return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device), *firewall_lines(sim,device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd[0]=="firewall" or cmd[:2]==["no","firewall"]:
+                enabled,inside,policy=device.firewall_enabled,list(device.firewall_inside),device.firewall_policy
+                if cmd in (["firewall","enable"],["firewall","disable"]):
+                    enabled=cmd[1]=="enable"
+                elif len(cmd)==3 and cmd[:2]==["firewall","policy"]:
+                    policy=None if cmd[2]=="none" else int(cmd[2])
+                elif (len(cmd)==3 and cmd[:2]==["firewall","inside"]) or (len(cmd)==4 and cmd[:3]==["no","firewall","inside"]):
+                    port=next((p for p in device.interfaces if p.name==parts[-1]),None)
+                    if port is None: raise ValueError("Unknown interface.")
+                    if cmd[0]=="no": inside=[iid for iid in inside if iid!=port.id]
+                    elif port.id not in inside: inside.append(port.id)
+                else: raise ValueError("Invalid firewall command.")
+                configure_firewall(device,enabled,inside,policy)
+                clear_firewall(sim,device)
+                return firewall_lines(sim,device)
             if cmd[0]=="access-list":
                 if len(parts)<4: raise ValueError("Use access-list <number> permit|deny <source>.")
                 num=acl_number(int(parts[1]))
@@ -271,6 +295,7 @@ class CommandProcessor:
                 return acl_lines(device,sim.acl_hits)
             if cmd[:2]==["no","access-list"] and len(parts)==3:
                 num=acl_number(int(parts[2]))
+                if device.firewall_policy==num: raise ValueError("Remove firewall policy reference before deleting ACL.")
                 if any(num in v.values() for v in device.acl_bindings.values()): raise ValueError("Detach ACL before deleting it.")
                 lists=dict(device.access_lists)
                 lists.pop(num,None)

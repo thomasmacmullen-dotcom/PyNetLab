@@ -1,0 +1,530 @@
+{
+  "format_version": 9,
+  "devices": [
+    {
+      "id": "a",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -300,
+      "y": 130,
+      "ip_address": "192.168.10.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.10.1",
+      "interfaces": [
+        {
+          "id": "a-p0",
+          "device_id": "a",
+          "name": "eth0",
+          "mac_address": "02:07:1c:00:01:00",
+          "ip_address": "192.168.10.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "address_mode": "static",
+      "services": {},
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "tcp_congestion": "reno",
+      "tcp_mss": 5,
+      "tcp_initial_cwnd": 8,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 1,
+      "dns_server": "192.168.30.2"
+    },
+    {
+      "id": "b",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 10,
+      "y": 130,
+      "ip_address": "192.168.20.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.20.1",
+      "interfaces": [
+        {
+          "id": "b-p0",
+          "device_id": "b",
+          "name": "eth0",
+          "mac_address": "02:07:1c:00:02:00",
+          "ip_address": "192.168.20.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "address_mode": "static",
+      "services": {},
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "dns_server": "192.168.30.2"
+    },
+    {
+      "id": "sw",
+      "device_type": "switch",
+      "name": "Switch 1",
+      "x": -150,
+      "y": -20,
+      "ip_address": "",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "sw-p0",
+          "device_id": "sw",
+          "name": "port1",
+          "mac_address": "02:07:1c:00:03:00",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p1",
+          "device_id": "sw",
+          "name": "port2",
+          "mac_address": "02:07:1c:00:03:01",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p2",
+          "device_id": "sw",
+          "name": "port3",
+          "mac_address": "02:07:1c:00:03:02",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p3",
+          "device_id": "sw",
+          "name": "port4",
+          "mac_address": "02:07:1c:00:03:03",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p4",
+          "device_id": "sw",
+          "name": "port5",
+          "mac_address": "02:07:1c:00:03:04",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p5",
+          "device_id": "sw",
+          "name": "port6",
+          "mac_address": "02:07:1c:00:03:05",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p6",
+          "device_id": "sw",
+          "name": "port7",
+          "mac_address": "02:07:1c:00:03:06",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p7",
+          "device_id": "sw",
+          "name": "port8",
+          "mac_address": "02:07:1c:00:03:07",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p8",
+          "device_id": "sw",
+          "name": "port9",
+          "mac_address": "02:07:1c:00:03:08",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p9",
+          "device_id": "sw",
+          "name": "port10",
+          "mac_address": "02:07:1c:00:03:09",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p10",
+          "device_id": "sw",
+          "name": "port11",
+          "mac_address": "02:07:1c:00:03:0a",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p11",
+          "device_id": "sw",
+          "name": "port12",
+          "mac_address": "02:07:1c:00:03:0b",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p12",
+          "device_id": "sw",
+          "name": "port13",
+          "mac_address": "02:07:1c:00:03:0c",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p13",
+          "device_id": "sw",
+          "name": "port14",
+          "mac_address": "02:07:1c:00:03:0d",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p14",
+          "device_id": "sw",
+          "name": "port15",
+          "mac_address": "02:07:1c:00:03:0e",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p15",
+          "device_id": "sw",
+          "name": "port16",
+          "mac_address": "02:07:1c:00:03:0f",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p16",
+          "device_id": "sw",
+          "name": "port17",
+          "mac_address": "02:07:1c:00:03:10",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p17",
+          "device_id": "sw",
+          "name": "port18",
+          "mac_address": "02:07:1c:00:03:11",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p18",
+          "device_id": "sw",
+          "name": "port19",
+          "mac_address": "02:07:1c:00:03:12",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p19",
+          "device_id": "sw",
+          "name": "port20",
+          "mac_address": "02:07:1c:00:03:13",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p20",
+          "device_id": "sw",
+          "name": "port21",
+          "mac_address": "02:07:1c:00:03:14",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p21",
+          "device_id": "sw",
+          "name": "port22",
+          "mac_address": "02:07:1c:00:03:15",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p22",
+          "device_id": "sw",
+          "name": "port23",
+          "mac_address": "02:07:1c:00:03:16",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "sw-p23",
+          "device_id": "sw",
+          "name": "port24",
+          "mac_address": "02:07:1c:00:03:17",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "address_mode": "static",
+      "services": {},
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "vlans": {
+        "1": "Default",
+        "10": "Faculty",
+        "20": "Students"
+      },
+      "access_vlans": {
+        "sw-p0": 10,
+        "sw-p1": 20
+      },
+      "trunks": {
+        "sw-p23": {
+          "native": 1,
+          "allowed": [
+            10,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "id": "r",
+      "device_type": "router",
+      "name": "Router 1",
+      "x": -100,
+      "y": -180,
+      "ip_address": "",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "r-p0",
+          "device_id": "r",
+          "name": "eth0",
+          "mac_address": "02:07:1c:00:04:00",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "r-p1",
+          "device_id": "r",
+          "name": "eth1",
+          "mac_address": "02:07:1c:00:04:01",
+          "ip_address": "192.168.30.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "r-p2",
+          "device_id": "r",
+          "name": "eth2",
+          "mac_address": "02:07:1c:00:04:02",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "r-p3",
+          "device_id": "r",
+          "name": "eth3",
+          "mac_address": "02:07:1c:00:04:03",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        },
+        {
+          "id": "r-sub10",
+          "device_id": "r",
+          "name": "eth0.10",
+          "mac_address": "02:07:1c:ff:00:a",
+          "ip_address": "192.168.10.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "r-p0",
+          "vlan_id": 10,
+          "native": false
+        },
+        {
+          "id": "r-sub20",
+          "device_id": "r",
+          "name": "eth0.20",
+          "mac_address": "02:07:1c:ff:00:14",
+          "ip_address": "192.168.20.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "r-p0",
+          "vlan_id": 20,
+          "native": false
+        }
+      ],
+      "address_mode": "static",
+      "services": {},
+      "dhcp_pools": [],
+      "dhcp_helpers": {
+        "r-sub10": "192.168.30.2",
+        "r-sub20": "192.168.30.2"
+      },
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": true,
+      "firewall_inside": [
+        "r-sub10",
+        "r-sub20"
+      ],
+      "firewall_policy": null
+    },
+    {
+      "id": "s",
+      "device_type": "server",
+      "name": "Server 1",
+      "x": 180,
+      "y": -180,
+      "ip_address": "192.168.30.2",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.30.1",
+      "interfaces": [
+        {
+          "id": "s-p0",
+          "device_id": "s",
+          "name": "eth0",
+          "mac_address": "02:07:1c:00:05:00",
+          "ip_address": "192.168.30.2",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true
+        }
+      ],
+      "address_mode": "static",
+      "services": {
+        "dhcp": true,
+        "dns": true
+      },
+      "dhcp_pools": [
+        {
+          "name": "VLAN10",
+          "network": "192.168.10.0/24",
+          "start": "192.168.10.100",
+          "end": "192.168.10.109",
+          "gateway": "192.168.10.1",
+          "dns": "192.168.30.2",
+          "lease_seconds": 86400,
+          "exclusions": [],
+          "reservations": {}
+        },
+        {
+          "name": "VLAN20",
+          "network": "192.168.20.0/24",
+          "start": "192.168.20.100",
+          "end": "192.168.20.109",
+          "gateway": "192.168.20.1",
+          "dns": "192.168.30.2",
+          "lease_seconds": 86400,
+          "exclusions": [],
+          "reservations": {}
+        }
+      ],
+      "dhcp_helpers": {},
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "dns_records": [
+        {
+          "name": "web.campus.test",
+          "type": "A",
+          "value": "192.168.30.2",
+          "ttl": 300
+        },
+        {
+          "name": "www.campus.test",
+          "type": "CNAME",
+          "value": "web.campus.test",
+          "ttl": 120
+        },
+        {
+          "name": "192.168.30.2",
+          "type": "PTR",
+          "value": "web.campus.test",
+          "ttl": 300
+        }
+      ],
+      "udp_listeners": [
+        9000
+      ],
+      "tcp_listeners": [
+        8080
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "id": "c0",
+      "source_id": "a",
+      "target_id": "sw",
+      "source_interface_id": "a-p0",
+      "target_interface_id": "sw-p0",
+      "enabled": true
+    },
+    {
+      "id": "c1",
+      "source_id": "b",
+      "target_id": "sw",
+      "source_interface_id": "b-p0",
+      "target_interface_id": "sw-p1",
+      "enabled": true
+    },
+    {
+      "id": "c2",
+      "source_id": "sw",
+      "target_id": "r",
+      "source_interface_id": "sw-p23",
+      "target_interface_id": "r-p0",
+      "enabled": true
+    },
+    {
+      "id": "c3",
+      "source_id": "r",
+      "target_id": "s",
+      "source_interface_id": "r-p1",
+      "target_interface_id": "s-p0",
+      "enabled": true
+    }
+  ]
+}

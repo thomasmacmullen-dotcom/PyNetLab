@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 3 (development)
+
+Stateful transit firewall, inside/outside policy, TCP handshake and close tracking, UDP tuple and ICMP echo tracking, runtime expiry/counters, playback filter, two labs and fourteen tests. Format 9 retained.
+
 ## 0.9 Alpha 2 (development)
 
 Extended IPv4 ACLs 100–199, protocol/address/port matching, five port operators, protocol and port trace details, ACL denials filter, four labs and fourteen regression tests. Format 9 retained.

@@ -104,6 +104,9 @@ class Device:
     tcp_drop_once: int = 0
     access_lists: dict[int,list[dict]] = field(default_factory=dict)
     acl_bindings: dict[str,dict[str,int]] = field(default_factory=dict)
+    firewall_enabled: bool = False
+    firewall_inside: list[str] = field(default_factory=list)
+    firewall_policy: int | None = None
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -425,6 +428,8 @@ class Topology:
             if version>=9:
                 from .acl import configure_acls
                 configure_acls(device,raw.get('access_lists',{}),raw.get('acl_bindings',{}))
+                from .firewall import configure_firewall
+                configure_firewall(device,raw.get('firewall_enabled',False),raw.get('firewall_inside',[]),raw.get('firewall_policy'))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

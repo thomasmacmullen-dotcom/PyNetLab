@@ -7,7 +7,7 @@ from .transport import configure_transport,port_number
 from .tcp import configure_tcp
 from .reliable import configure_reliability,configure_flow
 from .congestion import configure_congestion
-from .acl import acl_number,rule,configure_acls,acl_lines,binding_lines
+from .acl import acl_number,rule,configure_acls,acl_lines,binding_lines,parse_extended
 from ipaddress import IPv4Address
 from .dns import configure_records,record_lines,hostname,reverse_name
 from .dhcp import configure_pools,pool_lines
@@ -234,7 +234,7 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
@@ -260,7 +260,8 @@ class CommandProcessor:
             if cmd[0]=="access-list":
                 if len(parts)<4: raise ValueError("Use access-list <number> permit|deny <source>.")
                 num=acl_number(int(parts[1]))
-                if cmd[3:]==["any"]: entry=rule(cmd[2])
+                if num>=100: entry=parse_extended(cmd[2],parts[3:])
+                elif cmd[3:]==["any"]: entry=rule(cmd[2])
                 elif len(parts)==5 and cmd[3]=="host": entry=rule(cmd[2],parts[4])
                 elif len(parts)==5: entry=rule(cmd[2],parts[3],parts[4])
                 else: raise ValueError("Use any, host IP or IP wildcard.")

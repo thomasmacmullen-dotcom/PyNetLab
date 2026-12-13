@@ -341,3 +341,8 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 
 - [55](../examples/55_stateful_firewall.json): PC 1 can connect to server TCP 8080, send data, and close. Server cannot initiate a new connection to an inside listener. Inspect `show firewall sessions` and `show firewall` on router.
 - [56](../examples/56_firewall_connection_tracking.json): same topology with extended ACL 100 limiting inside initiation to TCP 8080. Compare successful TCP with denied UDP and ping. Inspect Stateful firewall playback and clear sessions to observe state-dependent return policy.
+
+## Switch port security
+
+- [57](../examples/57_switch_port_security.json): PC 1 ping PC 2 fails due to wrong static MAC on port1. Inspect `show port-security`, recover, then disable or correct policy and retest.
+- [58](../examples/58_sticky_mac_learning.json): ping learns PC 1 MAC; inspect sticky state, save-sticky, save project and reload. Compare static and runtime learning.

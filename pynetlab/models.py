@@ -107,6 +107,7 @@ class Device:
     firewall_enabled: bool = False
     firewall_inside: list[str] = field(default_factory=list)
     firewall_policy: int | None = None
+    port_security: dict[str,dict] = field(default_factory=dict)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -430,6 +431,8 @@ class Topology:
                 configure_acls(device,raw.get('access_lists',{}),raw.get('acl_bindings',{}))
                 from .firewall import configure_firewall
                 configure_firewall(device,raw.get('firewall_enabled',False),raw.get('firewall_inside',[]),raw.get('firewall_policy'))
+                from .port_security import configure_port_security
+                configure_port_security(device,raw.get('port_security',{}))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

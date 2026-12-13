@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 4 (development)
+
+Access-port MAC security, static/dynamic/sticky learning, protect/restrict/shutdown, manual recovery and sticky save, security playback, two labs and twelve regression tests.
+
 ## 0.9 Alpha 3 (development)
 
 Stateful transit firewall, inside/outside policy, TCP handshake and close tracking, UDP tuple and ICMP echo tracking, runtime expiry/counters, playback filter, two labs and fourteen tests. Format 9 retained.

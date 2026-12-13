@@ -393,16 +393,18 @@ class CommandProcessor:
         return ["Unknown router command. Type help."]
 
     def switch_command(self, device, parts):
+        from .port_security import configure_port_security,default_policy,security_lines,state,recover,mac_address
         cmd=[p.lower() for p in parts]
         sim=self.simulator
         if cmd in (["help"],["?"]):
-            return ["show vlan brief","show mac address-table","show interfaces switchport",
+            return ["show port-security","port-security <port> enable|disable","port-security <port> maximum <1-128>","port-security <port> violation protect|restrict|shutdown","port-security <port> sticky on|off","port-security <port> mac <MAC>","no port-security <port> mac <MAC>","port-security <port> save-sticky","port-security <port> recover","port-security <port> clear","show vlan brief","show mac address-table","show interfaces switchport",
                     "show running-config","vlan <id> <name>","no vlan <id>",
                     "switchport <port> access vlan <id>","switchport <port> mode access|trunk",
                     "switchport <port> trunk allowed vlan <list|all>","switchport <port> trunk native vlan <id>",
                     "show interfaces trunk","show spanning-tree [root|detail]",
                     "spanning-tree priority <priority>","spanning-tree <port> cost <cost>",
                     "spanning-tree enable|disable","reset"]
+        if cmd==["show","port-security"]: return security_lines(sim,device)
         if cmd == ["show","vlan","brief"]:
             return vlan_lines(device)
         if cmd == ["show","mac","address-table"]:
@@ -414,10 +416,46 @@ class CommandProcessor:
         if cmd[:2]==["show","spanning-tree"] and (len(cmd)==2 or cmd[2:] in (["root"],["detail"])):
             return show_stp(sim.topology,device,sim.spanning_tree(),detail=cmd[2:]==["detail"],root_only=cmd[2:]==["root"])
         if cmd == ["show","running-config"]:
-            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),
+            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),*security_lines(sim,device),
                     f"spanning-tree {'enable' if device.stp_enabled else 'disable'}",f"spanning-tree priority {device.bridge_priority}",
                     *[f"spanning-tree {device.interface(iid).name} cost {value}" for iid,value in device.stp_costs.items()]]
         try:
+            if cmd[0]=="port-security" or cmd[:2]==["no","port-security"]:
+                removing=cmd[0]=="no"
+                args=cmd[2:] if removing else cmd[1:]
+                if len(args)<2: raise ValueError("Select a port and security operation.")
+                port=next((p for p in device.interfaces if p.name==args[0]),None)
+                if port is None: raise ValueError("Unknown switch port.")
+                iid=port.id
+                settings={k:{**val,"static":list(val["static"])} for k,val in device.port_security.items()}
+                op=args[1]
+                if not removing and args[1:]==["enable"]:
+                    settings.setdefault(iid,default_policy())
+                elif not removing and args[1:]==["disable"]:
+                    settings.pop(iid,None)
+                else:
+                    if iid not in settings: raise ValueError("Enable port security first.")
+                    cfg=settings[iid]
+                    if not removing and args[1:]==["recover"]: return recover(sim,device,iid)
+                    if not removing and args[1:]==["clear"]:
+                        sim.port_security_state.pop((device.id,iid),None)
+                        return security_lines(sim,device)
+                    if not removing and args[1:]==["save-sticky"]:
+                        if not cfg["sticky"]: raise ValueError("Enable sticky learning first.")
+                        cfg["static"]=sorted(set(cfg["static"])|state(sim,device,iid)["learned"])
+                    elif not removing and op=="maximum" and len(args)==3: cfg["maximum"]=int(args[2])
+                    elif not removing and op=="violation" and len(args)==3: cfg["mode"]=args[2]
+                    elif not removing and op=="sticky" and len(args)==3 and args[2] in ("on","off"): cfg["sticky"]=args[2]=="on"
+                    elif op=="mac" and len(args)==3:
+                        mac=mac_address(args[2])
+                        if removing:
+                            if mac not in cfg["static"]: raise ValueError("Static secure MAC not found.")
+                            cfg["static"].remove(mac)
+                        else: cfg["static"].append(mac)
+                    else: raise ValueError("Invalid port security command.")
+                configure_port_security(device,settings)
+                state(sim,device,iid)
+                return security_lines(sim,device)
             if cmd[0]=="spanning-tree":
                 enabled,priority,costs=device.stp_enabled,device.bridge_priority,dict(device.stp_costs)
                 if len(cmd)==2 and cmd[1] in ("enable","disable"):

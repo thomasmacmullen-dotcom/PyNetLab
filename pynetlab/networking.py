@@ -87,6 +87,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         self.firewall_signatures={}
         self.firewall_stats={}
         self.firewall_tick=0
+        self.port_security_state={}
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False
@@ -178,11 +179,13 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
         Apply the converged common spanning tree before forwarding.
         """
+        from .port_security import blocked,secure_check
         tree=self.spanning_tree(trace)
         ports = {d.id: [] for d in self.topology.devices}
         endpoints = {}
         for cable in self.topology.cables:
             if self.topology.cable_active(cable) and cable.id not in tree.blocked:
+                if any(blocked(self,self.topology.get_device(did),iid) for did,iid in ((cable.source_id,cable.source_interface_id),(cable.target_id,cable.target_interface_id))): continue
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
                 endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
@@ -245,6 +248,8 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                 trace.append(message)
                 self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                 continue
+            if not secure_check(self,device,iid,vid,frame,trace,sender,incoming,SimulationEvent):
+                continue
             if frame.vlan_tag is None and iid in device.trunks:
                 peer=self.topology.get_device(sender)
                 peer_cfg=peer.trunks.get(endpoints[(sender,incoming)])
@@ -258,7 +263,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                 self.mac_tables[node] = table
             table[frame.source_mac] = incoming
             trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
-            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid)}
+            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid) and not blocked(self,device,endpoints[(node,p)])}
             destination = table.get(frame.destination_mac)
             if frame.destination_mac == BROADCAST or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")

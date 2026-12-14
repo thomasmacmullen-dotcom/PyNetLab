@@ -235,11 +235,16 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["firewall inside <interface>","no firewall inside <interface>","firewall enable|disable","firewall policy <100-199>|none","show firewall","show firewall sessions","clear firewall sessions","clear firewall counters","access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["nat static <inside-interface> <outside-interface> <private-IP> <alias-IP>","nat dynamic <inside-interface> <outside-interface> <alias-IP> [alias-IP ...]","nat pat <inside-interface> <outside-interface> <alias-IP>","nat disable","show ip nat translations","clear ip nat translations","firewall inside <interface>","no firewall inside <interface>","firewall enable|disable","firewall policy <100-199>|none","show firewall","show firewall sessions","clear firewall sessions","clear firewall counters","access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
+        from .nat import configure_nat,nat_lines,clear_nat
+        if cmd==["show","ip","nat","translations"] or cmd==["show","ip","nat"]: return nat_lines(sim,device)
+        if cmd==["clear","ip","nat","translations"]:
+            clear_nat(sim,device)
+            return ["NAT translations cleared."]
         if cmd==["show","firewall"]: return firewall_lines(sim,device)
         if cmd==["show","firewall","sessions"]: return session_lines(sim,device)
         if cmd==["clear","firewall","sessions"]:
@@ -266,6 +271,18 @@ class CommandProcessor:
             return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device), *firewall_lines(sim,device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
+            if cmd[0]=="nat":
+                if cmd==["nat","disable"]: configure_nat(device,{})
+                else:
+                    if len(parts)<5 or cmd[1] not in ("static","dynamic","pat"): raise ValueError("Invalid NAT command.")
+                    inside=[p.id for p in device.interfaces if p.name in parts[2].split(",")]
+                    outside=next((p.id for p in device.interfaces if p.name==parts[3]),None)
+                    if outside is None or len(inside)!=len(parts[2].split(",")): raise ValueError("Unknown NAT interface.")
+                    mode=cmd[1]
+                    if mode=="static" and len(parts)!=6: raise ValueError("Static NAT requires private and alias IP.")
+                    configure_nat(device,{"mode":mode,"inside":inside,"outside":outside,"static":{parts[4]:parts[5]} if mode=="static" else {},"pool":parts[4:] if mode!="static" else []})
+                clear_nat(sim,device)
+                return nat_lines(sim,device)
             if cmd[0]=="firewall" or cmd[:2]==["no","firewall"]:
                 enabled,inside,policy=device.firewall_enabled,list(device.firewall_inside),device.firewall_policy
                 if cmd in (["firewall","enable"],["firewall","disable"]):

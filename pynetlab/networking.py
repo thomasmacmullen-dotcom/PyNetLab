@@ -88,6 +88,10 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         self.firewall_stats={}
         self.firewall_tick=0
         self.port_security_state={}
+        self.nat_tables={}
+        self.nat_signatures={}
+        self.nat_counts={}
+        self.last_ip_frame=None
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False
@@ -121,6 +125,8 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         return matches[0]
 
     def reset(self) -> None:
+        self.nat_tables.clear()
+        self.nat_signatures.clear()
         self.firewall_sessions.clear()
         self.firewall_signatures.clear()
         self.dns_cache.clear()

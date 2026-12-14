@@ -346,3 +346,7 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 
 - [57](../examples/57_switch_port_security.json): PC 1 ping PC 2 fails due to wrong static MAC on port1. Inspect `show port-security`, recover, then disable or correct policy and retest.
 - [58](../examples/58_sticky_mac_learning.json): ping learns PC 1 MAC; inspect sticky state, save-sticky, save project and reload. Compare static and runtime learning.
+
+## NAT and PAT
+
+59 static NAT: ping server from PC 1. 60 dynamic NAT: ping from PC 1 then PC 2, clear translations and retry. 61 PAT: send UDP from both PCs to server port 9000, inspect received messages and router translation table; TCP connect to 8080. PAT supports TCP/UDP only.

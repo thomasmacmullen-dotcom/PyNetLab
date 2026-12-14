@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 5 (development)
+
+Educational NAT/PAT, tracked reverse translation, proxy ARP, runtime table and filter, three labs and ten tests.
+
 ## 0.9 Alpha 4 (development)
 
 Access-port MAC security, static/dynamic/sticky learning, protect/restrict/shutdown, manual recovery and sticky save, security playback, two labs and twelve regression tests.

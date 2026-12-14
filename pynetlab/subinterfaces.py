@@ -112,6 +112,8 @@ def remove_subinterface(device,name):
         raise ValueError('Remove ACL bindings from this subinterface first.')
     if port.id in device.firewall_inside:
         raise ValueError('Remove firewall inside designation from this subinterface first.')
+    if device.nat and (port.id==device.nat['outside'] or port.id in device.nat['inside']):
+        raise ValueError('Remove NAT configuration before deleting this interface.')
     device.interfaces.remove(port)
 
 def interface_lines(device):

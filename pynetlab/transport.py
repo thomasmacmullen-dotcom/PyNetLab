@@ -45,7 +45,7 @@ class Transport:
             port_number(destination_port)
             if not isinstance(text,str) or len(text.encode("utf-8"))>1472: raise ValueError("UDP message must be text of at most 1472 UTF-8 bytes.")
             target,_=self.endpoint(str(IPv4Address(destination)))
-            if target is None or target.device_type not in HOST_TYPES or target.id==source.id: raise ValueError("Destination must be a different configured endpoint.")
+            if target is not None and target.id==source.id: raise ValueError("Destination must be a different configured endpoint.")
             origin=self._origin_ip(source,destination)
             self.udp_xid=(self.udp_xid+1)&0xffffffff
             sport=port_number(source_port) if source_port is not None else 49152+self.udp_xid%16384
@@ -54,8 +54,12 @@ class Transport:
             self.udp_attempts[source.id]=count
             trace.append(f"{source.name}: send UDP {sport} -> {destination}:{destination_port}, attempt {count}.")
             ttl,recipient,incoming=self._forward_ip(source,origin,destination,data.message_type,None,128,trace,EthernetFrame,SimulationEvent,udp=data)
-            if recipient.id!=target.id: raise ValueError("Datagram reached an unexpected endpoint.")
-            frame=EthernetFrame(source.interfaces[0].mac_address,incoming.mac_address,data.message_type,str(origin),destination,ttl=ttl,udp=data)
+            if recipient.device_type not in HOST_TYPES: raise ValueError("Datagram did not reach a host.")
+            target=recipient
+            frame=self.last_ip_frame
+            data=frame.udp
+            destination_port=data.destination_port
+            sport=data.source_port
             if source.udp_drop_every and count%source.udp_drop_every==0:
                 message="Controlled loss: datagram discarded before application delivery; no UDP retransmission."
                 trace.append(message)
@@ -71,7 +75,7 @@ class Transport:
                 except ValueError as exc: trace.append(f"ICMP error could not return: {exc}")
                 return SimulationResult(False,[message,"No UDP acknowledgment or retransmission."],trace,list(self.events))
             inbox=self.udp_received.setdefault(target.id,[])
-            inbox.append(ReceivedDatagram(str(origin),sport,destination_port,text,data.transaction_id))
+            inbox.append(ReceivedDatagram(frame.source_ip,sport,destination_port,text,data.transaction_id))
             del inbox[:-100]
             message=f"UDP message delivered to {target.name}:{destination_port} ({len(text.encode('utf-8'))} bytes; TTL {ttl})."
             trace.append(message)

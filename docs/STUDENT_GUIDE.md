@@ -20,3 +20,7 @@ Select a host and Configure transport. Set listeners, MSS, receive buffer and op
 ## Security and dynamic routing experiments
 
 Select a router or switch and use Advanced configuration. Click OK to validate and apply all staged settings, or Cancel to discard. Teaching > Security and routing status displays live protocol state without modifying playback. For OSPF, open Teaching > Dijkstra algorithm explorer, select a root router and step through the algorithm. Recalculate explicitly after editing topology. Save configuration separately from exported CSV or traces; runtime state is not saved. See the [security and routing guide](SECURITY_ROUTING_GUIDE.md) and [lab catalog](LAB_CATALOG.md).
+
+### Undo, redo and recovery
+
+Use the Edit menu to undo or redo configuration changes. Undo and redo restore saved-project configuration rather than runtime tables; re-run your commands to regenerate protocol evidence. An asterisk means the current configuration differs from the last save. You can save, discard or cancel when opening another project or closing the editor. After unexpected termination, accept the recovery prompt to recover an unsaved copy, then save it yourself. Recovery snapshots may not include the very latest edit.

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from functools import wraps
+from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal, QSettings
+from PySide6.QtCore import Qt, Signal, QSettings, QTimer, QStandardPaths, QLockFile
 from PySide6.QtGui import QAction, QBrush, QColor, QKeySequence, QPainter, QPen, QTransform
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -36,6 +38,8 @@ from .models import Topology
 from .storage import load_topology, save_topology
 from .lab_catalog import is_bundled_lab, recent_paths
 from .welcome import WelcomeDialog
+from .edit_history import EditHistory
+from .recovery import RecoveryStore
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
 from .playback import PlaybackDock
@@ -50,9 +54,26 @@ from .spf_dialog import SPFDialog
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
+def track_edit(method):
+    """Group one editor command or configuration dialog into one history entry."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        # Qt button/action signals may supply a checked bool for zero-arg slots.
+        if method.__code__.co_argcount == 1 and len(args) == 1 and isinstance(args[0], bool):
+            args = ()
+        self._record_edit()
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._record_edit()
+    return wrapped
+
+
 class NetworkScene(QGraphicsScene):
     connection_requested = Signal(str, str)
     status_message = Signal(str)
+    drag_started = Signal()
+    drag_finished = Signal()
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -88,7 +109,14 @@ class NetworkScene(QGraphicsScene):
                 self.status_message.emit("Click directly on a device to connect it.")
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_started.emit()
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_finished.emit()
 
 
 class NetworkView(QGraphicsView):
@@ -122,12 +150,24 @@ class NetworkView(QGraphicsView):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, settings=None) -> None:
+    def __init__(self, settings=None, recovery_dir=None) -> None:
         super().__init__()
         self.settings = settings if settings is not None else QSettings("PyNetLab", "PyNetLab")
         self.current_lab = None
         self.resize(1280, 800)
         self.topology = Topology()
+        self.history = EditHistory(self.topology.to_dict())
+        self._dragging = False
+        self._restoring_history = False
+        if recovery_dir is None:
+            recovery_dir = Path(QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.AppLocalDataLocation)) / "recovery"
+        self.recovery = RecoveryStore(recovery_dir)
+        self.recovery_lock = None
+        self.recovery_timer = QTimer(self)
+        self.recovery_timer.setSingleShot(True)
+        self.recovery_timer.setInterval(1500)
+        self.recovery_timer.timeout.connect(self._write_recovery)
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
@@ -142,6 +182,8 @@ class MainWindow(QMainWindow):
         self.scene = NetworkScene(self)
         self.view = NetworkView(self.scene, self)
         self.scene.selectionChanged.connect(self._selection_changed)
+        self.scene.drag_started.connect(self._begin_drag)
+        self.scene.drag_finished.connect(self._end_drag)
         self.scene.connection_requested.connect(lambda a, b: self._create_connection(a, b, True))
         self.scene.status_message.connect(self.statusBar().showMessage)
 
@@ -181,6 +223,22 @@ class MainWindow(QMainWindow):
         save_action.triggered.connect(self._save_project)
         toolbar.addAction(save_action)
         file_menu.addAction(save_action)
+
+        edit_menu = self.menuBar().addMenu("&Edit")
+        self.undo_action = QAction("Undo topology edit", self)
+        self.undo_action.setShortcut(QKeySequence.StandardKey.Undo)
+        self.undo_action.triggered.connect(self._undo)
+        self.redo_action = QAction("Redo topology edit", self)
+        self.redo_action.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
+        self.redo_action.triggered.connect(self._redo)
+        for action in (self.undo_action, self.redo_action):
+            edit_menu.addAction(action)
+            toolbar.addAction(action)
+            action.setEnabled(False)
+
+        recover_action = QAction("Recover unsaved project", self)
+        recover_action.triggered.connect(lambda: self._offer_recovery())
+        file_menu.addAction(recover_action)
 
         delete_action = QAction("Delete selected", self)
         delete_action.setShortcut(QKeySequence("Delete"))
@@ -282,6 +340,7 @@ class MainWindow(QMainWindow):
         if self.console_device.count() == 0:
             self.console_device.addItem("No devices available", "")
 
+    @track_edit
     def _run_command(self) -> None:
         device_id = self.console_device.currentData()
         command = self.command_edit.text().strip()
@@ -422,6 +481,7 @@ class MainWindow(QMainWindow):
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
+    @track_edit
     def _add_device(self, device_type: str) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -445,6 +505,8 @@ class MainWindow(QMainWindow):
 
     def _device_moved(self, device_id: str, x: float, y: float) -> None:
         self.topology.move_device(device_id, x, y)
+        if not self._dragging:
+            self._record_edit()
 
     def _choose_port(self, device_id: str) -> str | None:
         device = self.topology.get_device(device_id)
@@ -481,6 +543,7 @@ class MainWindow(QMainWindow):
         self.advanced_status.raise_()
         self.advanced_status.activateWindow()
 
+    @track_edit
     def _configure_advanced(self):
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type not in ("router","switch"):
@@ -497,6 +560,7 @@ class MainWindow(QMainWindow):
     def _show_transport_status(self):
         TransportStatus(self.simulator,self).exec()
 
+    @track_edit
     def _configure_transport(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type in ('pc','server'):
@@ -508,6 +572,7 @@ class MainWindow(QMainWindow):
     def _show_service_status(self):
         RuntimeDialog(self.simulator,self).exec()
 
+    @track_edit
     def _configure_helpers(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type=='router':
@@ -515,6 +580,7 @@ class MainWindow(QMainWindow):
                 self.playback.clear()
                 self._refresh_stp_styles()
 
+    @track_edit
     def _configure_services(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type in ("pc","server"):
@@ -524,6 +590,7 @@ class MainWindow(QMainWindow):
                 self._refresh_stp_styles()
                 self._selection_changed()
 
+    @track_edit
     def _configure_subinterfaces(self) -> None:
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type!="router":
@@ -535,6 +602,7 @@ class MainWindow(QMainWindow):
             self._refresh_stp_styles()
             self._selection_changed()
 
+    @track_edit
     def _configure_stp(self):
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type!="switch":
@@ -565,6 +633,7 @@ class MainWindow(QMainWindow):
             if cable.id in self.cable_items:
                 self._style_cable(cable)
 
+    @track_edit
     def _configure_vlans(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1 or selected[0].device.device_type != "switch":
@@ -574,6 +643,7 @@ class MainWindow(QMainWindow):
             self.simulator.reset()
             self._refresh_stp_styles()
 
+    @track_edit
     def _configure_routes(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1 or selected[0].device.device_type != "router":
@@ -582,6 +652,7 @@ class MainWindow(QMainWindow):
             self.playback.clear()
             self.simulator.reset()
 
+    @track_edit
     def _configure_interfaces(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1:
@@ -595,6 +666,7 @@ class MainWindow(QMainWindow):
             self._refresh_stp_styles()
             self._selection_changed()
 
+    @track_edit
     def _create_connection(self, source_id: str, target_id: str, choose_ports: bool = False) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -615,6 +687,7 @@ class MainWindow(QMainWindow):
         except (KeyError, ValueError) as exc:
             self.statusBar().showMessage(str(exc), 5000)
 
+    @track_edit
     def _delete_selected(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -630,6 +703,7 @@ class MainWindow(QMainWindow):
             self._rebuild_scene()
             self._refresh_console_devices()
 
+    @track_edit
     def _toggle_link(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -722,6 +796,7 @@ class MainWindow(QMainWindow):
         self.helper_button.setEnabled(device.device_type=="router")
         self.advanced_button.setEnabled(device.device_type in ("router","switch"))
 
+    @track_edit
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -768,38 +843,34 @@ class MainWindow(QMainWindow):
 
     def _update_window_title(self) -> None:
         label = f"PyNetLab {display_version()}"
+        mark = " *" if self.history.dirty else ""
         if self.current_file is None:
             if self.current_lab is not None:
-                self.setWindowTitle(f"{self.current_lab} (working copy) — {label}")
+                self.setWindowTitle(f"{self.current_lab} (working copy){mark} — {label}")
             else:
-                self.setWindowTitle(f"{label} — Network Simulator")
+                self.setWindowTitle(f"{label} — Network Simulator{mark}")
         else:
-            self.setWindowTitle(f"{self.current_file.name} — {label}")
+            self.setWindowTitle(f"{self.current_file.name}{mark} — {label}")
 
     def _new_project(self) -> None:
-        if self.topology.devices or self.topology.cables:
-            answer = QMessageBox.question(
-                self,
-                "New topology",
-                "Start a new topology? Unsaved changes will be lost.",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
+        if not self._confirm_replace():
+            return
+        self._clear_recovery()
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
         self.current_file = None
         self.current_lab = None
+        self.history.reset(self.topology.to_dict())
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
         self._update_window_title()
+        self._refresh_history_ui()
         self.statusBar().showMessage("New topology created.")
 
-    def _save_project(self) -> None:
+    def _save_project(self) -> bool:
         file_path = self.current_file
         if file_path is None:
             selected_path, _ = QFileDialog.getSaveFileName(
@@ -809,20 +880,24 @@ class MainWindow(QMainWindow):
                 "PyNetLab Projects (*.pynetlab.json *.json)",
             )
             if not selected_path:
-                return
+                return False
             file_path = Path(selected_path)
         try:
             if is_bundled_lab(file_path):
                 QMessageBox.warning(self, "Protected laboratory", "Choose a project file outside the bundled examples folder.")
-                return
+                return False
             save_topology(self.topology, file_path)
             self.current_file = file_path
             self.current_lab = None
             self._remember_project(file_path)
-            self._update_window_title()
+            self.history.mark_saved(self.topology.to_dict())
+            self._clear_recovery()
+            self._refresh_history_ui()
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
+            return True
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
+            return False
 
     def _open_project(self) -> None:
         selected_path, _ = QFileDialog.getOpenFileName(
@@ -864,29 +939,180 @@ class MainWindow(QMainWindow):
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))
             return False
-        if self.topology.devices or self.topology.cables:
-            answer = QMessageBox.question(
-                self, "Replace topology",
-                "Open a different topology? Save any changes to the current project first.",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
+        if not self._confirm_replace():
+            return False
+        # Saving during the prompt may have changed the selected file.
+        if self.current_file is not None and self.current_file.resolve() == path:
+            try:
+                loaded = load_topology(path)
+            except (OSError, ValueError) as exc:
+                QMessageBox.critical(self, "Could not open project", str(exc))
                 return False
+        self._clear_recovery()
         self.topology = loaded
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor = CommandProcessor(self.simulator)
         self.last_trace = None
         self.current_file = None if working_copy else path
         self.current_lab = path.stem if working_copy else None
+        self.history.reset(self.topology.to_dict())
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
         self._update_window_title()
         self._fit_topology()
+        self._refresh_history_ui()
         if working_copy:
             self.statusBar().showMessage(f"Opened working copy of {path.name}. Save to a new file.", 5000)
         else:
             self._remember_project(path)
             self.statusBar().showMessage(f"Opened {path}.", 5000)
         return True
+
+
+    def _record_edit(self):
+        if self._restoring_history:
+            return
+        if self.history.record(self.topology.to_dict()):
+            self._refresh_history_ui()
+            if self.history.dirty:
+                self.recovery_timer.start()
+            else:
+                self._clear_recovery()
+
+    def _begin_drag(self):
+        self._record_edit()
+        self._dragging = True
+
+    def _end_drag(self):
+        self._dragging = False
+        self._record_edit()
+
+    def _refresh_history_ui(self):
+        self._update_window_title()
+        self.undo_action.setEnabled(self.history.can_undo)
+        self.redo_action.setEnabled(self.history.can_redo)
+
+    def _restore_history(self, state):
+        if state is None:
+            return
+        self._restoring_history = True
+        try:
+            self.topology = Topology.from_dict(state)
+            self.simulator = NetworkSimulator(self.topology)
+            self.command_processor = CommandProcessor(self.simulator)
+            self.last_trace = None
+            self._dragging = False
+            self.connect_button.setChecked(False)
+            self.scene.set_connect_mode(False)
+            self._rebuild_scene()
+            self._refresh_console_devices()
+            if self.advanced_status is not None:
+                self.advanced_status.refresh()
+            if self.spf_explorer is not None:
+                self.spf_explorer.recalculate()
+            self.console_output.append("\nTopology history restored; simulation runtime cleared.")
+        finally:
+            self._restoring_history = False
+        self._refresh_history_ui()
+        if self.history.dirty:
+            self.recovery_timer.start()
+        else:
+            self._clear_recovery()
+
+    def _undo(self):
+        self._record_edit()
+        self._restore_history(self.history.undo())
+
+    def _redo(self):
+        self._record_edit()
+        self._restore_history(self.history.redo())
+
+    def _confirm_replace(self):
+        self._record_edit()
+        if not self.history.dirty:
+            return True
+        answer = QMessageBox.question(
+            self, "Unsaved topology", "Save changes to the current topology?",
+            QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard |
+            QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
+        )
+        if answer == QMessageBox.StandardButton.Save:
+            return self._save_project()
+        return answer == QMessageBox.StandardButton.Discard
+
+    def _write_recovery(self):
+        if not self.history.dirty:
+            return True
+        try:
+            self.recovery.directory.mkdir(parents=True, exist_ok=True)
+            if self.recovery_lock is None:
+                lock = QLockFile(str(self.recovery.path) + ".lock")
+                lock.setStaleLockTime(0)
+                if not lock.tryLock(0):
+                    raise OSError("Recovery file is in use")
+                self.recovery_lock = lock
+            self.recovery.write(self.topology)
+            return True
+        except (OSError, ValueError) as exc:
+            self.statusBar().showMessage(f"Recovery snapshot could not be written: {exc}", 5000)
+            return False
+
+    def _clear_recovery(self):
+        self.recovery_timer.stop()
+        try:
+            self.recovery.clear()
+        except OSError as exc:
+            self.statusBar().showMessage(f"Could not remove old recovery snapshot: {exc}", 5000)
+        if self.recovery_lock is not None:
+            self.recovery_lock.unlock()
+            self.recovery_lock = None
+
+    def _offer_recovery(self, startup=False):
+        for path in self.recovery.candidates():
+            lock = QLockFile(str(path) + ".lock")
+            lock.setStaleLockTime(0)
+            if not lock.tryLock(0):
+                continue
+            try:
+                loaded = load_topology(path)
+                modified = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+                answer = QMessageBox.question(
+                    self, "Recover unsaved topology",
+                    f"A recovery snapshot from {modified} was found. Recover it as an unsaved copy? "
+                    "Choose No to discard this snapshot, or Cancel to keep it for later.",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No |
+                    QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+                if answer == QMessageBox.StandardButton.No:
+                    path.unlink(missing_ok=True)
+                    continue
+                if answer != QMessageBox.StandardButton.Yes or not self._confirm_replace():
+                    return False
+                self._clear_recovery()
+                self.current_file = None
+                self.current_lab = "Recovered topology"
+                self.history.reset(loaded.to_dict(), clean=False)
+                self._restore_history(loaded.to_dict())
+                # Remove the old snapshot only when the replacement is safely on disk.
+                if self._write_recovery():
+                    path.unlink(missing_ok=True)
+                return True
+            except (OSError, ValueError) as exc:
+                QMessageBox.warning(self, "Recovery unavailable", str(exc))
+                return False
+            finally:
+                lock.unlock()
+        if not startup:
+            self.statusBar().showMessage("No available recovery snapshots.", 4000)
+        return False
+
+    def start_session(self):
+        if not self._offer_recovery(startup=True) and self.show_welcome_at_startup():
+            self._show_welcome()
+
+    def closeEvent(self, event):
+        if not self._confirm_replace():
+            event.ignore()
+            return
+        self._clear_recovery()
+        super().closeEvent(event)

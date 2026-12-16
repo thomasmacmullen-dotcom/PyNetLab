@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Alpha 1 Update 1 (development)
+
+Bounded whole-topology undo/redo, drag grouping, save-point tracking, Save/Discard/Cancel prompts, local recovery snapshots and distinct device symbols. History and recovery cover persisted configuration only; runtime is reset on history restoration. No protocol or project-format changes.
+
 ## 1.0 Alpha 1 (development)
 
 Adds an optional startup welcome screen, searchable categorized browser for all 69 labs, recent project history, protected working copies of bundled examples and confirmation before replacing a populated topology. First user-experience milestone; no engine, dependencies or project format changes.

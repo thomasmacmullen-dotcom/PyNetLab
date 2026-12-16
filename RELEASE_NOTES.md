@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Alpha 1 Update 1: Editor Safety and Polish
+
+Development build. Adds up to 100 topology history snapshots, undo/redo for configuration edits, grouped device drags, unsaved-state indicators and Save/Discard/Cancel prompts on replacement or exit. Recovery snapshots are written locally after a 1.5-second delay and offered at startup or via File > Recover unsaved project. Recovered projects are unsaved copies. Runtime state is not undoable or recovered. Adds compact, type-specific equipment symbols. No protocol, dependencies or project format changes.
+
 # PyNetLab v1.0 Alpha 1: Welcome and Laboratory Browser
 
 Development build, not a stable release. Includes a startup welcome screen, search and topic filtering of all 69 labs, recent project history and working-copy protection for bundled examples. Use File > Welcome and lab browser to reopen it. The startup preference is stored locally with recent files; missing files are omitted. The existing simulator is unchanged. Undo/redo, recovery and further visual polish are deferred to later milestones. Project format 9 retained.

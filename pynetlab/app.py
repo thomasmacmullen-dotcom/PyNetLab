@@ -16,7 +16,6 @@ def main() -> int:
     app.setOrganizationName("PyNetLab")
     window = MainWindow()
     window.show()
-    if window.show_welcome_at_startup():
-        QTimer.singleShot(0, window._show_welcome)
+    QTimer.singleShot(0, window.start_session)
     return app.exec()
 

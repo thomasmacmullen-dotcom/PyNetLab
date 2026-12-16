@@ -1,8 +1,8 @@
-# PyNetLab v1.0 Alpha 1: Welcome and Laboratory Browser
+# PyNetLab v1.0 Alpha 1 Update 1: Editor Safety and Polish
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Alpha 1 begins classroom usability development. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 Alpha 1 Update 1 continues classroom usability development. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -14,6 +14,12 @@ python run.py
 ```
 
 On startup, use the welcome screen to start a blank topology, open a project, reopen recent projects, or search and filter the 69 bundled labs. Opening a bundled lab starts an unsaved working copy; Save asks for a new file outside the examples folder. Reopen the welcome screen from File > Welcome and lab browser. You can turn off the startup screen there. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
+
+## Editor safety
+
+Use Edit > Undo topology edit (Ctrl+Z) or Redo topology edit (Ctrl+Y or Ctrl+Shift+Z). Configuration changes and a complete drag are grouped into individual history entries; read-only commands do not create entries. Up to 100 configuration snapshots are retained in memory. Undo/redo resets simulator runtime (including packet playback and derived protocol state), but does not alter saved files. An asterisk indicates unsaved configuration; opening, creating or closing a project prompts to Save, Discard or Cancel. Native text fields retain their normal editing shortcuts.
+
+Dirty projects are written to a local recovery snapshot about 1.5 seconds after an edit. The next launch checks for available snapshots; File > Recover unsaved project can also reopen them as unsaved copies. Successful saves, explicit discards and returning to the saved state clear the current snapshot. Snapshots do not contain live protocol state and may lag the most recent edit if the application terminates abruptly.
 
 ## Features
 

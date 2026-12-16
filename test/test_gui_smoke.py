@@ -18,10 +18,15 @@ class GuiSmokeTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        self.window = MainWindow()
+        self.recovery_folder = tempfile.TemporaryDirectory()
+        self.window = MainWindow(recovery_dir=self.recovery_folder.name)
 
     def tearDown(self):
-        self.window.close()
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.window.close()
+        self.recovery_folder.cleanup()
 
     def test_add_move_connect_edit_and_save(self):
         self.window._add_device("pc")
@@ -501,10 +506,13 @@ class WelcomeGuiTests(unittest.TestCase):
         from PySide6.QtCore import QSettings
         self.folder = tempfile.TemporaryDirectory()
         self.settings = QSettings(os.path.join(self.folder.name, "settings.ini"), QSettings.Format.IniFormat)
-        self.window = MainWindow(settings=self.settings)
+        self.window = MainWindow(settings=self.settings, recovery_dir=self.folder.name)
 
     def tearDown(self):
-        self.window.close()
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.window.close()
         self.folder.cleanup()
 
     def test_search_category_and_choice(self):
@@ -565,3 +573,90 @@ class WelcomeGuiTests(unittest.TestCase):
         dialog.startup.setChecked(False)
         dialog.reject()
         self.assertFalse(self.window.show_welcome_at_startup())
+
+    def test_editor_history_and_dirty_after_save(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        w = self.window
+        w._add_device("pc")
+        w._add_device("switch")
+        ids = [d.id for d in w.topology.devices]
+        w._create_connection(*ids)
+        self.assertTrue(w.history.dirty)
+        self.assertIn("*", w.windowTitle())
+        w._undo()
+        self.assertFalse(w.topology.cables)
+        w._redo()
+        self.assertEqual(len(w.topology.cables), 1)
+        path = Path(self.folder.name) / "saved.json"
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+            self.assertTrue(w._save_project())
+        self.assertFalse(w.history.dirty)
+        w._undo()
+        self.assertTrue(w.history.dirty)
+        w._redo()
+        self.assertFalse(w.history.dirty)
+        self.assertNotIn("*", w.windowTitle())
+        self.assertEqual(load_topology(path).to_dict(), w.topology.to_dict())
+
+    def test_drag_grouped_and_redo_invalidated(self):
+        w = self.window
+        w._add_device("pc")
+        device = w.topology.devices[0]
+        original = (device.x, device.y)
+        w._begin_drag()
+        w.node_items[device.id].setPos(10, 20)
+        w.node_items[device.id].setPos(30, 40)
+        w._end_drag()
+        w._undo()
+        restored = w.topology.get_device(device.id)
+        self.assertEqual((restored.x, restored.y), original)
+        w._redo()
+        restored = w.topology.get_device(device.id)
+        self.assertEqual((restored.x, restored.y), (30, 40))
+        w._undo()
+        w._add_device("server")
+        self.assertFalse(w.history.can_redo)
+
+    def test_snapshot_recovery_and_discard_cancel(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        from pynetlab.recovery import RecoveryStore
+        from pynetlab.models import Topology
+        store = RecoveryStore(self.folder.name)
+        topology = Topology()
+        topology.add_device("server")
+        store.write(topology)
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+            self.assertTrue(self.window._offer_recovery(startup=True))
+        self.assertTrue(self.window.history.dirty)
+        self.assertIsNone(self.window.current_file)
+        self.assertEqual(self.window.topology.to_dict(), topology.to_dict())
+        self.assertTrue(self.window.recovery.path.exists())
+        self.assertFalse(store.path.exists())
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Cancel):
+            self.assertFalse(self.window.close())
+        self.assertTrue(self.window.recovery.path.exists())
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.assertTrue(self.window.close())
+        self.assertFalse(self.window.recovery.path.exists())
+
+    def test_command_configuration_is_undoable_and_runtime_not_saved(self):
+        w = self.window
+        w._add_device("pc")
+        before = w.topology.to_dict()
+        w.command_edit.setText("ipconfig")
+        w._run_command()
+        self.assertEqual(w.topology.to_dict(), before)
+        w.command_edit.setText("dns-server 192.168.1.2")
+        w._run_command()
+        after = w.topology.to_dict()
+        self.assertNotEqual(after, before)
+        w._undo()
+        self.assertEqual(w.topology.to_dict(), before)
+        self.assertIsNone(w.last_trace)
+        w._redo()
+        self.assertEqual(w.topology.to_dict(), after)
+        w._undo()
+        w._undo()
+        self.assertFalse(w.topology.devices)

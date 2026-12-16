@@ -43,6 +43,7 @@ from .stp import show as show_stp
 from .service_config import ServiceDialog,HelperDialog,RuntimeDialog
 from .transport_config import TransportDialog,TransportStatus
 from .advanced_dialog import AdvancedDialog,AdvancedStatus
+from .spf_dialog import SPFDialog
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
@@ -126,6 +127,7 @@ class MainWindow(QMainWindow):
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
         self.advanced_status=None
+        self.spf_explorer=None
         self.current_file: Path | None = None
         self._update_window_title()
         self.node_items: dict[str, DeviceItem] = {}
@@ -193,7 +195,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -447,6 +449,20 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _show_spf_explorer(self):
+        if self.spf_explorer is None:
+            self.spf_explorer=SPFDialog(lambda:self.simulator,self)
+        elif self.spf_explorer.simulator is not self.simulator:
+            self.spf_explorer.recalculate()
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)==1:
+            index=self.spf_explorer.source.findData(selected[0].device.id)
+            if index>=0: self.spf_explorer.source.setCurrentIndex(index)
+        self.spf_explorer.show()
+        self.spf_explorer.graph.fit_graph()
+        self.spf_explorer.raise_()
+        self.spf_explorer.activateWindow()
 
     def _show_advanced_status(self):
         if self.advanced_status is None:

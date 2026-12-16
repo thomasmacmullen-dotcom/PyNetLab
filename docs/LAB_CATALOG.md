@@ -374,3 +374,8 @@ Reuse the existing labs without issuing configuration commands:
 3. **61**: Inspect the PAT mode, inside/outside interfaces and pool. Open the dashboard's NAT/PAT tab and send UDP messages from both PCs; watch the mappings update.
 4. **63**: Inspect switch DHCP snooping/ARP inspection, trusted ports and static bindings. Compare the drop counter before and after a synthetic false claim. Toggle inspection in the dialog and compare outcomes. Console `arp -d` clears previously poisoned endpoint caches.
 5. **64**: On Router 1 change the OSPF eth2 cost from 30 to 5 via the OSPF tab. Confirm OSPF route cost 6 and a changed traceroute. The dashboard's OSPF and Routes tabs show the recalculated network state.
+
+## Beta 2 interactive Dijkstra explorer
+
+- [67 Dijkstra explorer](../examples/67_dijkstra_explorer.json): Open **Teaching → Dijkstra algorithm explorer** and choose Router 1. Step through initialization and each iteration. Predict each next settled router before advancing. Router 4 improves from 19 to 13 via Router 3; Router 5 improves from 25 to 15 via Router 4. The final router distances are 0, 7, 9, 13, 15. The route to 192.168.50.0/24 costs 16 (including the passive LAN interface cost). Disable the Router 3–Router 4 link with **Toggle link**, then press **Recalculate from topology** in the explorer. Router 5 now costs 21; compare the two runs and export the CSV. The final route to 192.168.50.0/24 costs 22.
+- Reopen labs 64–66 and use **Previous**/**Next** to examine weighted paths, reconvergence and disconnected VLAN components. The current frame is immutable until recalculation; **Compare runs** compares final distances from consecutive calculations for the same source in the same open project.

@@ -24,3 +24,5 @@ Projects 33–46 cover UDP, TCP handshake/refusal/termination, reliable transfer
 - **64 OSPF shortest path**: Weighted triangle; compare Dijkstra path cost to hop count.
 - **65 OSPF link failure**: Diamond topology; automatic failover, recovery and route withdrawal.
 - **66 OSPF VLAN adjacency**: Switch VLAN membership and passive-interface effects on adjacency.
+
+- **67 Dijkstra explorer**: Five-router weighted graph with multiple tentative-distance improvements, a failure experiment and exportable calculation steps.

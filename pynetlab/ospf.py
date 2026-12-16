@@ -48,12 +48,38 @@ class Route:
     advertiser: str
 
 
+@dataclass(frozen=True)
+class NodeState:
+    router: str
+    distance: int | None
+    predecessor: str | None
+    incoming: Edge | None
+    settled: bool
+
+
+@dataclass(frozen=True)
+class Relaxation:
+    source: str
+    edge: Edge
+    candidate: int
+    previous: int | None
+    outcome: str
+
+
+@dataclass(frozen=True)
+class SPFFrame:
+    current: str | None
+    nodes: tuple[NodeState, ...]
+    relaxations: tuple[Relaxation, ...] = ()
+
+
 @dataclass
 class SPF:
     distances: dict = field(default_factory=dict)
     first: dict = field(default_factory=dict)
     parents: dict = field(default_factory=dict)
     steps: list = field(default_factory=list)
+    frames: list[SPFFrame] = field(default_factory=list)
 
 
 @dataclass
@@ -113,25 +139,36 @@ def _reachable(source, port, devices, physical, tree):
     return found
 
 
-def shortest_paths(root, links, routers):
+def shortest_paths(root, links, routers, *, record=False):
     """Dijkstra with directed outgoing costs and a deterministic single next hop."""
     result = SPF(distances={root: 0})
     # Favor lowest router ID, then local interface ID and next-hop IP for ties.
     choices = {root: ()}
     queue = [(0, (), root)]
     settled = set()
+    incoming = {}
+    ordered = sorted(routers,key=lambda did:(int(IPv4Address(routers[did].ospf["router_id"])),did)) if record else ()
+    def capture(current, relaxations=()):
+        result.frames.append(SPFFrame(current,tuple(
+            NodeState(did,result.distances.get(did),result.parents.get(did),incoming.get(did),did in settled)
+            for did in ordered),tuple(relaxations)))
+    if record:
+        capture(None)
     while queue:
         distance, choice, node = heappop(queue)
         if node in settled or (distance,choice) != (result.distances[node],choices[node]):
             continue
         settled.add(node)
         result.steps.append((node,distance))
+        relaxations=[]
         for edge in links[node]:
             peer = edge.peer
+            candidate = distance + edge.cost
+            previous = result.distances.get(peer)
             if peer in settled:
+                if record: relaxations.append(Relaxation(node,edge,candidate,previous,"already settled"))
                 continue
             first = edge if node == root else result.first[node]
-            candidate = distance + edge.cost
             tie = (int(IPv4Address(routers[first.peer].ospf["router_id"])),
                    first.local_port, int(IPv4Address(first.next_hop)),
                    int(IPv4Address(routers[node].ospf["router_id"])), node)
@@ -141,6 +178,14 @@ def shortest_paths(root, links, routers):
                 result.first[peer] = first
                 result.parents[peer] = node
                 heappush(queue,(candidate,tie,peer))
+                if record:
+                    incoming[peer]=edge
+                    relaxations.append(Relaxation(node,edge,candidate,previous,
+                                                 "tie improved" if candidate==previous else "updated"))
+            elif record:
+                relaxations.append(Relaxation(node,edge,candidate,previous,"unchanged"))
+        if record:
+            capture(node,relaxations)
     return result
 
 

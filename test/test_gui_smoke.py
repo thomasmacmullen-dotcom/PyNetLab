@@ -424,6 +424,68 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertFalse(window.advanced_button.isEnabled())
 
 
+    def test_spf_explorer_steps_and_recalculation(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.spf_dialog import SPFDialog
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        sim=NetworkSimulator(t)
+        dialog=SPFDialog(lambda:sim)
+        dialog.source.setCurrentIndex(dialog.source.findData("r1"))
+        self.assertEqual(dialog.slider.value(),0)
+        dialog.next.click()
+        self.assertEqual(dialog.slider.value(),1)
+        self.assertEqual(dialog.nodes.item(2,1).text(),"30")
+        dialog.next.click()
+        self.assertEqual(dialog.nodes.item(2,1).text(),"20")
+        self.assertEqual(dialog.nodes.item(2,3).text(),"Router 2 (2.2.2.2)")
+        self.assertTrue(dialog.graph.canvas.items())
+        dialog.back.click()
+        self.assertEqual(dialog.nodes.item(2,1).text(),"30")
+        dialog.last.click()
+        self.assertFalse(dialog.next.isEnabled())
+        router=t.get_device("r1")
+        router.ospf["interfaces"][router.interfaces[2].id]["cost"]=5
+        dialog.recalculate()
+        self.assertEqual(dialog.slider.value(),0)
+        self.assertTrue(any(dialog.compare.item(i,3).text()=="-15" for i in range(dialog.compare.rowCount())))
+        dialog.close()
+
+    def test_spf_explorer_empty_and_export(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.models import Topology
+        from pynetlab.spf_dialog import SPFDialog
+        sim=NetworkSimulator(Topology())
+        dialog=SPFDialog(lambda:sim)
+        self.assertFalse(dialog.export_button.isEnabled())
+        self.assertIn("No eligible",dialog.summary.text())
+        sim=NetworkSimulator(load_topology(Path(__file__).resolve().parents[1]/"examples"/"67_dijkstra_explorer.json"))
+        dialog.recalculate()
+        self.assertTrue(dialog.export_button.isEnabled())
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"steps.csv"
+            with patch("pynetlab.spf_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+                dialog.export()
+            self.assertIn("relaxation",path.read_text(encoding="utf-8"))
+        dialog.close()
+
+    def test_spf_explorer_menu_integration(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window._rebuild_scene()
+        window.scene.clearSelection()
+        window.node_items["r2"].setSelected(True)
+        window._show_spf_explorer()
+        self.assertEqual(window.spf_explorer.source.currentData(),"r2")
+        self.assertEqual(window.spf_explorer.run.root,"r2")
+        window.spf_explorer.close()
+
+
 if __name__ == "__main__":
     unittest.main()
 

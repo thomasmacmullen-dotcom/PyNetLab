@@ -1,3 +1,11 @@
+# PyNetLab v0.9 Beta 2: interactive Dijkstra algorithm explorer
+
+Open **Teaching → Dijkstra algorithm explorer** and select an OSPF source router. The modeless explorer records an initialization frame and a frame after each settled-router iteration, including the actual outgoing-edge relaxations (previous and candidate costs, outcome and predecessor), from the same SPF function used by the routing engine. Normal OSPF forwarding does not store the extra history.
+
+The directed graph shows outgoing costs, current/settled/tentative/unreached routers, and final or tentative predecessor edges. Use **Start**, **Previous**, **Next**, **Finish**, the step slider, or **Play** to navigate. The final OSPF route-candidate tab includes advertised network costs; connected/static route preference remains visible in the main routing table. The graph is a global snapshot of eligible OSPF routers and links, including components outside the selected root's reachable LSDB. No simulated data is sent and no policy is changed by the explorer. Changes in the project do not silently alter an existing recording: press **Recalculate from topology** to regenerate it and compare final router distances from consecutive calculations with the same root and project. Export CSV saves all node and relaxation frames plus final route candidates for the current run.
+
+New lab 67 demonstrates multiple tentative-distance improvements and link failure. Labs 64–66 also work with the explorer. Project format 9 and existing protocol limitations retained; no new dependencies.
+
 # PyNetLab v0.9 Beta 1: graphical security and routing configuration
 
 Select a router or switch, then choose **Advanced configuration** in Device Properties. Routers have tabs for ordered standard/extended ACL rules, interface ACL bindings, stateful firewall, NAT/PAT, and OSPF area 0. Switches have port-security and DHCP snooping/ARP inspection tabs. Editable row tables support adding, removing and moving rules/mappings; interface and VLAN selectors use existing topology entries. The complete configuration is staged; OK validates every tab together using the existing protocol validators before applying changes, while Cancel leaves live configuration untouched. Runtime tables remain separate and affected state is invalidated only when policy changes.

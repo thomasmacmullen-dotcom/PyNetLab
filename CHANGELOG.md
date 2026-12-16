@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Beta 2 (development)
+
+Interactive modeless Dijkstra explorer using recorded iterations of the real OSPF SPF function, directed graph, tentative/settled/predecessor table, relaxation details, step/play navigation, comparison and CSV export. One new lab, eleven engine and three GUI regression tests. Normal forwarding does not retain trace history; format 9 retained.
+
 ## 0.9 Beta 1 (development)
 
 Staged graphical router and switch advanced configuration (ACLs, firewall, NAT/PAT, port security, DHCP snooping/ARP inspection and OSPF); modeless auto-refreshing security and routing dashboard, atomic shared validation, targeted runtime invalidation, eleven engine and four GUI regression tests. No new dependencies or project format changes.

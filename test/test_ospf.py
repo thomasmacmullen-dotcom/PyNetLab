@@ -136,7 +136,7 @@ class OSPFTests(unittest.TestCase):
     def test_persistence_and_disable(self):
         t,s,c=self.lab()
         data=json.loads(json.dumps(t.to_dict()))
-        self.assertEqual(data["format_version"],9)
+        self.assertEqual(data["format_version"],10)
         new=Topology.from_dict(data)
         self.assertEqual(new.get_device("r1").ospf,t.get_device("r1").ospf)
         self.assertTrue(NetworkSimulator(new).ping("pc1",DEST,1).success)

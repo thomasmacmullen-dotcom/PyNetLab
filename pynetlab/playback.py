@@ -153,7 +153,11 @@ class PlaybackDock(QDockWidget):
                 lines += ["802.1Q tag (modeled)", "TPID: 0x8100", "PCP: 0", "DEI: 0", f"VID: {frame.vlan_tag}"]
             else:
                 lines.append("Wire frame: untagged")
-            if frame.payload.startswith("ARP"):
+            if frame.ip_version == 6:
+                kind = {"ICMPv6 Echo Request":128,"ICMPv6 Echo Reply":129,"NDP Neighbor Solicitation":135,"NDP Neighbor Advertisement":136}.get(frame.payload,"unknown")
+                lines += ["EtherType: 0x86DD","IPv6 (simulated)",f"Source IP: {frame.source_ip}",f"Destination IP: {frame.destination_ip}",f"Hop Limit: {frame.ttl}","Next Header: 58 (ICMPv6)",f"Type: {kind}",f"Code: {frame.icmp_code}",frame.payload]
+                if frame.ndp_target: lines.append(f"Neighbor target: {frame.ndp_target}")
+            elif frame.payload.startswith("ARP"):
                 lines += ["EtherType: 0x0806", "ARP",
                           f"Operation: {1 if frame.payload == 'ARP request' else 2}",
                           f"Sender IP: {frame.source_ip}", f"Target IP: {frame.destination_ip}"]

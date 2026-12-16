@@ -38,6 +38,7 @@ from .models import Topology
 from .storage import load_topology, save_topology
 from .lab_catalog import is_bundled_lab, recent_paths
 from .welcome import WelcomeDialog
+from .ipv6_dialog import IPv6Dialog
 from .edit_history import EditHistory
 from .recovery import RecoveryStore
 from .networking import NetworkSimulator
@@ -262,7 +263,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Configure IPv6 on selected device',self._configure_ipv6),('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -651,6 +652,17 @@ class MainWindow(QMainWindow):
         if RouteDialog(self.topology, selected[0].device, self.simulator, self).exec():
             self.playback.clear()
             self.simulator.reset()
+
+    @track_edit
+    def _configure_ipv6(self):
+        selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
+        if len(selected) != 1 or selected[0].device.device_type == "switch":
+            self.statusBar().showMessage("Select a PC, server or router for IPv6 configuration.", 4000)
+            return
+        if IPv6Dialog(selected[0].device,self).exec():
+            self.simulator.ndp_cache.clear()
+            self.playback.clear()
+            self._refresh_stp_styles()
 
     @track_edit
     def _configure_interfaces(self) -> None:

@@ -1,8 +1,8 @@
-# PyNetLab v1.0 Alpha 1 Update 1: Editor Safety and Polish
+# PyNetLab v1.0 Alpha 2: IPv6 Fundamentals
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Alpha 1 Update 1 continues classroom usability development. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 Alpha 2 introduces static IPv6 and dual-stack fundamentals. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-On startup, use the welcome screen to start a blank topology, open a project, reopen recent projects, or search and filter the 69 bundled labs. Opening a bundled lab starts an unsaved working copy; Save asks for a new file outside the examples folder. Reopen the welcome screen from File > Welcome and lab browser. You can turn off the startup screen there. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
+On startup, use the welcome screen to start a blank topology, open a project, reopen recent projects, or search and filter the 73 bundled labs. Opening a bundled lab starts an unsaved working copy; Save asks for a new file outside the examples folder. Reopen the welcome screen from File > Welcome and lab browser. You can turn off the startup screen there. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
 
 ## Editor safety
 
@@ -30,7 +30,9 @@ Dirty projects are written to a local recovery snapshot about 1.5 seconds after 
 - Standard and extended ACLs, stateful firewall, switch port security, static/dynamic NAT and TCP/UDP PAT, DHCP snooping and Dynamic ARP Inspection.
 - Single-area OSPF with weighted, deterministic Dijkstra shortest-path routing, link failure and reconvergence.
 - Graphical advanced configuration, live read-only security/routing and transport dashboards, and interactive Dijkstra explorer with step playback and CSV export.
-- Six topology views, 24 event filters and 69 example projects (numbered 01 through 67, including 16b and 16c). Project format 9 can open formats 1 through 8; save upgraded copies separately.
+- Seven topology views, 27 event filters and 73 example projects (numbered 01 through 71, including 16b and 16c). Project format 10 can open formats 1 through 9; save upgraded copies separately.
+
+- Static IPv6 interfaces, automatic link-local addresses, Neighbor Discovery, ICMPv6 echo, connected/static IPv6 routing and dual-stack labs. See the [IPv6 guide](docs/IPV6_GUIDE.md).
 
 ## Try the Dijkstra explorer
 

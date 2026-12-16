@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Alpha 2: IPv6 Fundamentals
+
+Development build. Adds static IPv6 configuration and automatic MAC-derived link-local addresses, simulated Neighbor Solicitation and Advertisement, separate neighbor cache, ICMPv6 echo, connected/static routing with Hop Limit and longest prefix, and dual-stack operation. Includes four labs (68–71), one IPv6 topology view, three IPv6-related playback filters, a teaching menu configuration dialog and console commands. Project format 10 reads formats 1–9; retain original copies because v0.9 cannot read format 10. IPv4 security policies and application protocols do not apply to IPv6; shared Ethernet VLAN, STP and port-security logic does. See [IPv6 guide](docs/IPV6_GUIDE.md) for model limitations.
+
 # PyNetLab v1.0 Alpha 1 Update 1: Editor Safety and Polish
 
 Development build. Adds up to 100 topology history snapshots, undo/redo for configuration edits, grouped device drags, unsaved-state indicators and Save/Discard/Cancel prompts on replacement or exit. Recovery snapshots are written locally after a 1.5-second delay and offered at startup or via File > Recover unsaved project. Recovered projects are unsaved copies. Runtime state is not undoable or recovered. Adds compact, type-specific equipment symbols. No protocol, dependencies or project format changes.

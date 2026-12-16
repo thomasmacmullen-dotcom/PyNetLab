@@ -24,3 +24,7 @@ Select a router or switch and use Advanced configuration. Click OK to validate a
 ### Undo, redo and recovery
 
 Use the Edit menu to undo or redo configuration changes. Undo and redo restore saved-project configuration rather than runtime tables; re-run your commands to regenerate protocol evidence. An asterisk means the current configuration differs from the last save. You can save, discard or cancel when opening another project or closing the editor. After unexpected termination, accept the recovery prompt to recover an unsaved copy, then save it yourself. Recovery snapshots may not include the very latest edit.
+
+### IPv6 fundamentals
+
+Select an IP device and use Teaching > Configure IPv6 on selected device. Select IPv6 in View, and use IPv6, Neighbor Discovery and ICMPv6 playback filters. Open labs 68–71 for exercises. Save upgraded format-10 copies separately from older projects. See the [IPv6 guide](IPV6_GUIDE.md).

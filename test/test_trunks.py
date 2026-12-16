@@ -74,4 +74,5 @@ class TrunkTests(unittest.TestCase):
             dev.pop("trunks")
         t=Topology.from_dict(data)
         self.assertFalse(t.get_device(self.s.id).trunks)
-        self.assertEqual(t.to_dict()["format_version"],9)
+        self.assertEqual(t.to_dict()["format_version"],10)
+

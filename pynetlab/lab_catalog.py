@@ -19,6 +19,7 @@ GROUPS = (
     (61, "NAT and PAT", "translation security address port"),
     (63, "DHCP snooping and ARP inspection", "DAI security spoofing binding DHCP ARP"),
     (67, "OSPF and Dijkstra", "dynamic routing SPF shortest path link state"),
+    (71, "IPv6 fundamentals", "IPv6 ICMPv6 NDP neighbor discovery dual stack link-local static routing"),
 )
 
 @dataclass(frozen=True)

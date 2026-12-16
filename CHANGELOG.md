@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Alpha 2 (development)
+
+IPv6 fundamentals: static interface addresses, MAC-derived link-local addresses, Neighbor Discovery, ICMPv6 echo, connected and static IPv6 routes with global or scoped link-local next hops, IPv6 view and playback filters, graphical configuration, and four labs. Format 10 migrates 1–9. IPv4 policies and services remain IPv4-only. No real network traffic or SLAAC, RA, DHCPv6, OSPFv3, IPv6 transport or timed NDP state machine.
+
 ## 1.0 Alpha 1 Update 1 (development)
 
 Bounded whole-topology undo/redo, drag grouping, save-point tracking, Save/Discard/Cancel prompts, local recovery snapshots and distinct device symbols. History and recovery cover persisted configuration only; runtime is reset on history restoration. No protocol or project-format changes.

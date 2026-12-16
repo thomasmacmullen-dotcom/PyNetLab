@@ -518,7 +518,7 @@ class WelcomeGuiTests(unittest.TestCase):
     def test_search_category_and_choice(self):
         from pynetlab.welcome import WelcomeDialog
         dialog = WelcomeDialog(self.settings, self.window)
-        self.assertEqual(dialog.results.count(), 69)
+        self.assertEqual(dialog.results.count(), 73)
         dialog.search.setText("67")
         self.assertEqual(dialog.results.count(), 1)
         self.assertIn("Dijkstra", dialog.results.item(0).text())
@@ -660,3 +660,29 @@ class WelcomeGuiTests(unittest.TestCase):
         w._undo()
         w._undo()
         self.assertFalse(w.topology.devices)
+
+    def test_ipv6_editor_commit_and_cancel(self):
+        from PySide6.QtCore import Qt
+        from pynetlab.ipv6_dialog import IPv6Dialog
+        self.window._add_device("pc")
+        device=self.window.topology.devices[0]
+        dialog=IPv6Dialog(device,self.window)
+        dialog.table.item(0,1).setCheckState(Qt.CheckState.Checked)
+        dialog.table.item(0,2).setText("2001:db8::10/64")
+        dialog.reject()
+        self.assertFalse(device.ipv6)
+        dialog=IPv6Dialog(device,self.window)
+        dialog.table.item(0,1).setCheckState(Qt.CheckState.Checked)
+        dialog.table.item(0,2).setText("2001:db8::10/64")
+        dialog.save()
+        self.assertEqual(device.ipv6["interfaces"][device.interfaces[0].id],"2001:db8::10/64")
+
+    def test_ipv6_view_and_console_playback(self):
+        from pynetlab.lab_catalog import discover_labs
+        self.assertTrue(self.window._load_project(next(l.path for l in discover_labs() if l.number=="68")))
+        self.window.view_mode.setCurrentText("IPv6")
+        self.assertIn("2001:db8",self.window.node_items[self.window.topology.devices[0].id].overlay_label)
+        self.window.command_edit.setText("ping6 2001:db8:1::11")
+        self.window._run_command()
+        self.assertIn("Reply from",self.window.console_output.toPlainText())
+        self.assertTrue(any(e.frame and e.frame.ip_version==6 for e in self.window.simulator.events))

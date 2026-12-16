@@ -1,0 +1,151 @@
+{
+  "format_version": 10,
+  "devices": [
+    {
+      "id": "d9bf202e-82e1-4d0c-b956-0b6b6efe68ff",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -180.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "d8845687-b0a3-5a46-86f1-9c980c1d0cd3",
+          "device_id": "d9bf202e-82e1-4d0c-b956-0b6b6efe68ff",
+          "name": "eth0",
+          "mac_address": "2a:ce:3a:b5:fd:e8",
+          "ip_address": "192.168.1.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "d8845687-b0a3-5a46-86f1-9c980c1d0cd3": "2001:db8:1::10/64"
+        },
+        "gateway": "",
+        "routes": []
+      }
+    },
+    {
+      "id": "c2b42339-2e46-47a9-9cfc-b087c8ea2791",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 180.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.11",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "c2c7fd8e-1cd9-525d-b2f1-64dfaee3c84a",
+          "device_id": "c2b42339-2e46-47a9-9cfc-b087c8ea2791",
+          "name": "eth0",
+          "mac_address": "0e:b8:ee:31:85:ab",
+          "ip_address": "192.168.1.11",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "c2c7fd8e-1cd9-525d-b2f1-64dfaee3c84a": "2001:db8:1::11/64"
+        },
+        "gateway": "",
+        "routes": []
+      }
+    }
+  ],
+  "cables": [
+    {
+      "id": "a1b96e58-87a5-4bec-90cf-9d7143117c8b",
+      "source_id": "d9bf202e-82e1-4d0c-b956-0b6b6efe68ff",
+      "target_id": "c2b42339-2e46-47a9-9cfc-b087c8ea2791",
+      "enabled": true,
+      "source_interface_id": "d8845687-b0a3-5a46-86f1-9c980c1d0cd3",
+      "target_interface_id": "c2c7fd8e-1cd9-525d-b2f1-64dfaee3c84a"
+    }
+  ]
+}

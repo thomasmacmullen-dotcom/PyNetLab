@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 7 (development)
+
+Single-area OSPF topology-based neighbors and link-state database, Dijkstra SPF, configurable costs/passive interfaces, automatic route reconvergence, OSPF route table and playback, three labs and seventeen regression tests (sixteen engine, one GUI). Format 9 retained.
+
 ## 0.9 Alpha 6 (development)
 
 VLAN-scoped DHCP snooping and Dynamic ARP Inspection, trusted ports, lease-backed and static bindings, simulated ARP claim comparison, counters, playback filter, two labs and twelve regression tests. Format 9 retained.

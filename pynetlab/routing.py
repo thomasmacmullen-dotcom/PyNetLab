@@ -8,6 +8,39 @@ from .firewall import firewall_decide
 from .nat import aliases,outbound,inbound,logical_reply
 
 class ConnectedRouting:
+    def ospf_area(self, trace=None):
+        from .ospf import Area,calculate,signature
+        from .networking import SimulationEvent
+        if self._ospf_state is None and not any(d.ospf for d in self.topology.devices):
+            return Area()
+        key=signature(self)
+        if key!=self._ospf_signature:
+            previous=self._ospf_state
+            self._ospf_state=calculate(self)
+            # Security state may have been normalized during graph calculation.
+            self._ospf_signature=signature(self)
+            self._ospf_pending=True
+            self._ospf_reconverged=previous is not None
+        area=self._ospf_state
+        if trace is not None and self._ospf_pending:
+            self._ospf_pending=False
+            message=f"OSPF area 0: {'reconverged' if self._ospf_reconverged else 'converged'}; Dijkstra SPF calculated for {len(area.routers)} router(s)."
+            trace.append(message)
+            self.events.append(SimulationEvent("ospf_spf",message))
+            for rid in sorted(area.duplicates):
+                message=f"OSPF duplicate router ID {rid}; adjacency suppressed."
+                trace.append(message)
+                self.events.append(SimulationEvent("warning",message))
+            for did,d in sorted(area.routers.items()):
+                for edge in area.links[did]:
+                    message=f"OSPF modeled Hello adjacency: {d.name} -> {area.routers[edge.peer].name}, FULL, cost {edge.cost}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("ospf_neighbor",message,did,edge.peer))
+                message=f"OSPF link-state database: {d.name} sees {len(area.trees[did].distances)} router LSA(s); SPF selected {len(area.routes[did])} route candidate(s)."
+                trace.append(message)
+                self.events.append(SimulationEvent("ospf_lsa",message,target_id=did))
+        return area
+
     def connected_routes(self, router):
         routes = []
         for port in router.interfaces:
@@ -26,14 +59,20 @@ class ConnectedRouting:
                     entries.append((ip_network(route.destination), port, route.next_hop, route.metric, "S"))
             except ValueError:
                 continue
-        return sorted(entries, key=lambda e: (-e[0].prefixlen, e[4] != "C", e[3], e[1].name, e[2] or ""))
+        if router.ospf:
+            preferred={net for net,*_ in entries}
+            for route in self.ospf_area().routes.get(router.id,[]):
+                if route.network not in preferred:
+                    entries.append((route.network,router.interface(route.port),route.next_hop,route.cost,"O"))
+        preference={"C":0,"S":1,"O":110}
+        return sorted(entries, key=lambda e: (-e[0].prefixlen, preference[e[4]], e[3], e[1].name, e[2] or ""))
 
     def lookup_route(self, router, destination):
         address = IPv4Address(destination)
         return next((e for e in self.routing_entries(router) if address in e[0]), None)
 
     def routing_table(self, router):
-        lines = [f"{router.name} routing table", "C = connected, S = static, S* = default"]
+        lines = [f"{router.name} routing table", "C = connected, S = static, S* = default, O = OSPF"]
         active = self.routing_entries(router)
         for net, port, hop, metric, kind in active:
             code = "S*" if kind == "S" and net.prefixlen == 0 else kind
@@ -114,6 +153,7 @@ class ConnectedRouting:
 
     def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None, udp=None, tcp=None):
         """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
+        self.ospf_area(trace)
         destination = str(IPv4Address(destination))
         device = source
         self.last_ip_frame=None
@@ -295,3 +335,4 @@ class ForwardingError(ValueError):
     def __init__(self,message,device,port,icmp_type,code):
         super().__init__(message)
         self.device,self.port,self.icmp_type,self.code = device,port,icmp_type,code
+

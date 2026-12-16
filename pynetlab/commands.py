@@ -238,12 +238,16 @@ class CommandProcessor:
         cmd = [p.lower() for p in parts]
         sim = self.simulator
         if cmd in (["help"], ["?"]):
-            return ["nat static <inside-interface> <outside-interface> <private-IP> <alias-IP>","nat dynamic <inside-interface> <outside-interface> <alias-IP> [alias-IP ...]","nat pat <inside-interface> <outside-interface> <alias-IP>","nat disable","show ip nat translations","clear ip nat translations","firewall inside <interface>","no firewall inside <interface>","firewall enable|disable","firewall policy <100-199>|none","show firewall","show firewall sessions","clear firewall sessions","clear firewall counters","access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
+            return ["ospf enable <router-id>","ospf disable","ospf interface <interface> cost <1-65535>","ospf interface <interface> remove","ospf passive <interface> on|off","show ip ospf [neighbor|database|route|spf]","nat static <inside-interface> <outside-interface> <private-IP> <alias-IP>","nat dynamic <inside-interface> <outside-interface> <alias-IP> [alias-IP ...]","nat pat <inside-interface> <outside-interface> <alias-IP>","nat disable","show ip nat translations","clear ip nat translations","firewall inside <interface>","no firewall inside <interface>","firewall enable|disable","firewall policy <100-199>|none","show firewall","show firewall sessions","clear firewall sessions","clear firewall counters","access-list <1-99> permit|deny any|host <IP>|<IP> <wildcard>","access-list <100-199> permit|deny ip|icmp|tcp|udp <source> [port-op] <destination> [port-op]","no access-list <number>","ip access-group <number> in|out [interface]","no ip access-group <number> in|out [interface]","show access-lists","show ip interface","clear access-list counters","show dhcp relay","ip helper-address <interface> <server-IP>","no ip helper-address <interface>", "show ip route", "show ip interface brief", "show interfaces", "show arp",
                     "show running-config", "ip route <CIDR> <next-hop> <interface> [metric]",
                     "no ip route <CIDR> <next-hop> <interface>", "ping <IPv4 address or hostname> [-i TTL]", "tracert <IPv4 address or hostname> [-h max-hops]", "reset",
                     "interface <parent.VLAN>", "encapsulation dot1q <id> [native]", "ip address <IP> <mask>", "exit",
                     "subinterface <parent> <VLAN> <IP> <mask> [native]", "no interface <parent.VLAN>"]
         from .nat import configure_nat,nat_lines,clear_nat
+        from .ospf import command as ospf_command, config_lines as ospf_config_lines
+        if cmd[0]=="ospf" or cmd[:3]==["show","ip","ospf"]:
+            try: return ospf_command(sim,device,cmd)
+            except ValueError as exc: return [f"OSPF configuration error: {exc}"]
         if cmd==["show","ip","nat","translations"] or cmd==["show","ip","nat"]: return nat_lines(sim,device)
         if cmd==["clear","ip","nat","translations"]:
             clear_nat(sim,device)
@@ -271,7 +275,7 @@ class CommandProcessor:
         if cmd == ["show", "arp"]:
             return [f"{p.name} {ip} {mac}" for p in device.interfaces for ip,mac in sim.router_arp.get(p.id,{}).items()] or ["No ARP entries found."]
         if cmd == ["show", "running-config"]:
-            return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device), *firewall_lines(sim,device),
+            return [device.name, *interface_lines(device), *helper_lines(device), *acl_lines(device), *binding_lines(device), *firewall_lines(sim,device), *ospf_config_lines(device),
                     *[f"ip route {r.destination} {r.next_hop} {device.interface(r.interface_id).name} {r.metric}" for r in device.static_routes]]
         try:
             if cmd[0]=="nat":

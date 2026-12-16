@@ -304,6 +304,34 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertIsNone(dlg.choice.currentData())
         self.assertIsNone(dlg.diagram.values)
 
+    def test_ospf_route_dialog_and_spf_playback(self):
+        from pathlib import Path
+        from PySide6.QtWidgets import QListWidget
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.commands import CommandProcessor
+        from pynetlab.router_config import RouteDialog
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window.command_processor=CommandProcessor(window.simulator)
+        window._rebuild_scene()
+        window._refresh_console_devices()
+        router=window.topology.get_device("r1")
+        dialog=RouteDialog(window.topology,router,window.simulator)
+        self.assertTrue(any("O 192.168.30.0/24" in w.item(i).text()
+                            for w in dialog.findChildren(QListWidget) for i in range(w.count())))
+        dialog.reject()
+        window.visual_checkbox.setChecked(True)
+        window.console_device.setCurrentIndex(window.console_device.findData("r1"))
+        window.command_edit.setText("show ip ospf spf")
+        window._run_command()
+        window.playback.filter.setCurrentText("OSPF")
+        self.assertEqual(len(window.playback.events),3)
+        self.assertIn("distance 20",window.last_trace)
+        window.playback.step()
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

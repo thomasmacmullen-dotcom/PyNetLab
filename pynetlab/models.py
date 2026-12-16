@@ -110,6 +110,7 @@ class Device:
     port_security: dict[str,dict] = field(default_factory=dict)
     nat: dict = field(default_factory=dict)
     arp_security: dict = field(default_factory=dict)
+    ospf: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -439,6 +440,8 @@ class Topology:
                 configure_nat(device,raw.get('nat',{}))
                 from .arp_security import configure_arp_security
                 configure_arp_security(device,raw.get("arp_security",{}))
+                from .ospf import configure_ospf
+                configure_ospf(device,raw.get("ospf",{}))
             seen_ids.add(device.id)
             topology.devices.append(device)
 

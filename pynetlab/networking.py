@@ -93,6 +93,10 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         self.nat_signatures={}
         self.nat_counts={}
         self.last_ip_frame=None
+        self._ospf_signature = None
+        self._ospf_state = None
+        self._ospf_pending = False
+        self._ospf_reconverged = False
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False

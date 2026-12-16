@@ -198,7 +198,7 @@ class PlaybackDock(QDockWidget):
             point = node.mapToScene(node.boundingRect().center())
         else:
             return
-        color = {"arp_inspection_drop":"#DC2626","dhcp_snooping_drop":"#DC2626","arp_inspection":"#16803C","dhcp_snooping":"#16803C","drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA", "tag":"#7C3AED", "stp":"#16803C", "stp_block":"#D97706", "warning":"#D97706"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
+        color = {"ospf_spf":"#2563EB","ospf_neighbor":"#2563EB","ospf_lsa":"#2563EB","arp_inspection_drop":"#DC2626","dhcp_snooping_drop":"#DC2626","arp_inspection":"#16803C","dhcp_snooping":"#16803C","drop": "#DC2626", "icmp_error": "#DC2626", "route": "#9333EA", "ttl": "#0891B2", "encapsulate": "#9333EA", "tag":"#7C3AED", "stp":"#16803C", "stp_block":"#D97706", "warning":"#D97706"}.get(event.kind, COLORS.get(event.frame.payload if event.frame else "", "#64748B"))
         if event.kind not in ("drop","warning","icmp_error","arp_inspection_drop","dhcp_snooping_drop","arp_inspection","dhcp_snooping") and event.frame:
             if event.frame.payload.startswith("DHCP "): color="#7C3AED"
             elif event.frame.payload.startswith("DNS "): color="#0891B2"

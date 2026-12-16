@@ -109,6 +109,7 @@ class Device:
     firewall_policy: int | None = None
     port_security: dict[str,dict] = field(default_factory=dict)
     nat: dict = field(default_factory=dict)
+    arp_security: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.device_type=='server' and not self.services:
@@ -436,6 +437,8 @@ class Topology:
                 configure_port_security(device,raw.get('port_security',{}))
                 from .nat import configure_nat
                 configure_nat(device,raw.get('nat',{}))
+                from .arp_security import configure_arp_security
+                configure_arp_security(device,raw.get("arp_security",{}))
             seen_ids.add(device.id)
             topology.devices.append(device)
 
@@ -477,3 +480,4 @@ class Topology:
             cable.target_interface_id = topology._allocate(cable.target_id, cable.target_interface_id, legacy=version == 1)
             topology.cables.append(cable)
         return topology
+

@@ -212,10 +212,13 @@ class CommandProcessor:
         if device.device_type == "router" and verb != "reset":
             return self.router_command(device, parts), []
         if verb in {"help", "?"}:
-            return ["Available commands:", "  show services", "  tcp listen|unlisten <port>", "  tcp connect <IPv4> <port> [source-port]", "  tcp close|abort <connection-id>", "  show tcp listeners", "  show tcp connections", "  tcp send <connection-id> \"message\"", "  tcp mss <bytes>", "  tcp loss <every-N|0>", "  tcp ack-loss <every-N|0>", "  show tcp received", "  show tcp statistics", "  tcp window <bytes|0>", "  tcp buffer <bytes>", "  tcp auto-read on|off", "  tcp read <id> [bytes]", "  tcp resume <id>", "  show tcp window", "  tcp congestion off|reno", "  tcp cwnd <MSS>", "  tcp ssthresh <MSS>", "  tcp drop-once <attempt|0>", "  show tcp congestion", "  show tcp congestion-history", "  tcp clear", "  udp listen|close <port>", "  udp send <IPv4> <port> \"message\" [source-port]", "  udp loss <every-N|0>", "  show udp listeners", "  show udp received", "  udp clear", "  nslookup <name|IP> [server-IP]", "  ipconfig /displaydns|/flushdns", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dns records","  dns-record <name> <A|CNAME|PTR> <value> [TTL]","  no dns-record <name> <type>","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address or hostname> [-i TTL]", "  tracert <IPv4 address or hostname> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  reset", "  help"], []
+            return ["Available commands:", "  show services", "  tcp listen|unlisten <port>", "  tcp connect <IPv4> <port> [source-port]", "  tcp close|abort <connection-id>", "  show tcp listeners", "  show tcp connections", "  tcp send <connection-id> \"message\"", "  tcp mss <bytes>", "  tcp loss <every-N|0>", "  tcp ack-loss <every-N|0>", "  show tcp received", "  show tcp statistics", "  tcp window <bytes|0>", "  tcp buffer <bytes>", "  tcp auto-read on|off", "  tcp read <id> [bytes]", "  tcp resume <id>", "  show tcp window", "  tcp congestion off|reno", "  tcp cwnd <MSS>", "  tcp ssthresh <MSS>", "  tcp drop-once <attempt|0>", "  show tcp congestion", "  show tcp congestion-history", "  tcp clear", "  udp listen|close <port>", "  udp send <IPv4> <port> \"message\" [source-port]", "  udp loss <every-N|0>", "  show udp listeners", "  show udp received", "  udp clear", "  nslookup <name|IP> [server-IP]", "  ipconfig /displaydns|/flushdns", "  address-mode static|dhcp", "  ipconfig /all|/release|/renew", "  dns-server <IPv4|none>", "  udp-probe <IP> <source-port> <destination-port>", *(["  service dhcp|dns enable|disable","  show dns records","  dns-record <name> <A|CNAME|PTR> <value> [TTL]","  no dns-record <name> <type>","  show dhcp pools|leases|reservations","  dhcp-pool <name> <CIDR> <start> <end> <gateway|none> <dns|none> <seconds>","  dhcp-reserve <pool> <MAC> <IP>","  dhcp-exclude <pool> <start> <end>"] if device.device_type=="server" else []), "  ping <IPv4 address or hostname> [-i TTL]", "  tracert <IPv4 address or hostname> [-h max-hops]", "  route print", "  ipconfig", "  arp -a", "  arp -d", "  arp demo-claim <claimed-IP> <recipient-IP>", "  reset", "  help"], []
         if verb == "reset" and len(parts) == 1:
             self.simulator.reset()
             return ["Simulation tables cleared."], []
+        if verb == "arp" and len(parts)==4 and parts[1]=="demo-claim":
+            result=self.simulator.arp_demo_claim(device_id,parts[2],parts[3])
+            return result.lines,result.trace
         if verb == "arp" and parts[1:] == ["-d"]:
             self.simulator.arp_cache.pop(device_id, None)
             return ["ARP cache cleared."], []
@@ -411,16 +414,20 @@ class CommandProcessor:
 
     def switch_command(self, device, parts):
         from .port_security import configure_port_security,default_policy,security_lines,state,recover,mac_address
+        from .arp_security import command as arp_security_command, security_lines as arp_security_lines
         cmd=[p.lower() for p in parts]
         sim=self.simulator
         if cmd in (["help"],["?"]):
-            return ["show port-security","port-security <port> enable|disable","port-security <port> maximum <1-128>","port-security <port> violation protect|restrict|shutdown","port-security <port> sticky on|off","port-security <port> mac <MAC>","no port-security <port> mac <MAC>","port-security <port> save-sticky","port-security <port> recover","port-security <port> clear","show vlan brief","show mac address-table","show interfaces switchport",
+            return ["show arp-security","show ip dhcp snooping binding","dhcp-snooping vlan <id> enable|disable","arp-inspection vlan <id> enable|disable","arp-trust <port> on|off","arp-binding <vlan> <IP> <MAC> <port>","no arp-binding <vlan> <IP>","clear arp-security counters","show port-security","port-security <port> enable|disable","port-security <port> maximum <1-128>","port-security <port> violation protect|restrict|shutdown","port-security <port> sticky on|off","port-security <port> mac <MAC>","no port-security <port> mac <MAC>","port-security <port> save-sticky","port-security <port> recover","port-security <port> clear","show vlan brief","show mac address-table","show interfaces switchport",
                     "show running-config","vlan <id> <name>","no vlan <id>",
                     "switchport <port> access vlan <id>","switchport <port> mode access|trunk",
                     "switchport <port> trunk allowed vlan <list|all>","switchport <port> trunk native vlan <id>",
                     "show interfaces trunk","show spanning-tree [root|detail]",
                     "spanning-tree priority <priority>","spanning-tree <port> cost <cost>",
                     "spanning-tree enable|disable","reset"]
+        if cmd and (cmd[0] in ("dhcp-snooping","arp-inspection","arp-trust","arp-binding") or cmd[:2] in (["show","arp-security"],["show","ip"],["no","arp-binding"],["clear","arp-security"])):
+            try: return arp_security_command(sim,device,cmd)
+            except ValueError as exc: return [f"ARP security error: {exc}"]
         if cmd==["show","port-security"]: return security_lines(sim,device)
         if cmd == ["show","vlan","brief"]:
             return vlan_lines(device)
@@ -433,7 +440,7 @@ class CommandProcessor:
         if cmd[:2]==["show","spanning-tree"] and (len(cmd)==2 or cmd[2:] in (["root"],["detail"])):
             return show_stp(sim.topology,device,sim.spanning_tree(),detail=cmd[2:]==["detail"],root_only=cmd[2:]==["root"])
         if cmd == ["show","running-config"]:
-            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),*security_lines(sim,device),
+            return [device.name,*vlan_lines(device),*port_lines(device),*trunk_lines(device,sim.topology),*security_lines(sim,device),*arp_security_lines(sim,device),
                     f"spanning-tree {'enable' if device.stp_enabled else 'disable'}",f"spanning-tree priority {device.bridge_priority}",
                     *[f"spanning-tree {device.interface(iid).name} cost {value}" for iid,value in device.stp_costs.items()]]
         try:
@@ -509,3 +516,4 @@ class CommandProcessor:
             return ["VLAN configuration updated; learned tables cleared."]
         except ValueError as exc:
             return [f"VLAN configuration error: {exc}"]
+

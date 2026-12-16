@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Alpha 6 (development)
+
+VLAN-scoped DHCP snooping and Dynamic ARP Inspection, trusted ports, lease-backed and static bindings, simulated ARP claim comparison, counters, playback filter, two labs and twelve regression tests. Format 9 retained.
+
 ## 0.9 Alpha 5 (development)
 
 Educational NAT/PAT, tracked reverse translation, proxy ARP, runtime table and filter, three labs and ten tests.
@@ -155,3 +159,4 @@ Structured frame events, visual playback, protocol colors, timeline, packet insp
 ## 0.3
 
 Frame-driven Ethernet forwarding, logical cable ports, link state, topology deletion, MAC-table inspection, cache reset, regression tests and CI. Router forwarding and STP remain out of scope.
+

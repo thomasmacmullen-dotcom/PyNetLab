@@ -16,3 +16,7 @@ Use a copy when editing a supplied lab. In the routing loop example use a small 
 ## v0.8 transport labs
 
 Projects 33–46 cover UDP, TCP handshake/refusal/termination, reliable transfer, flow control, Reno and integrated campus transport. See [Transport guide](../docs/TRANSPORT_GUIDE.md).
+
+
+- **62 DHCP snooping**: Trusted server port, DHCP ACK bindings, ARP inspection on VLAN 1.
+- **63 Dynamic ARP Inspection**: Static sender bindings, a simulated false ARP claim, and a protected/unprotected comparison.

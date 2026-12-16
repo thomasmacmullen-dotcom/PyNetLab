@@ -350,3 +350,9 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 ## NAT and PAT
 
 59 static NAT: ping server from PC 1. 60 dynamic NAT: ping from PC 1 then PC 2, clear translations and retry. 61 PAT: send UDP from both PCs to server port 9000, inspect received messages and router translation table; TCP connect to 8080. PAT supports TCP/UDP only.
+
+
+## DHCP snooping and Dynamic ARP Inspection
+
+- [62 DHCP snooping](../examples/62_dhcp_snooping.json): On PC 1 and PC 2, run `ipconfig /renew`, then ping between their assigned addresses. On Switch 1 run `show ip dhcp snooping binding` and `show arp-security`. Turn off trust on the server's port with `arp-trust port3 off`, renew a client and observe the dropped DHCP Offer. Restore trust and renew both clients to rebuild bindings.
+- [63 Dynamic ARP Inspection](../examples/63_dynamic_arp_inspection.json): PC 1 pings 192.168.1.2. PC 2 runs `arp demo-claim 192.168.1.2 192.168.1.10` to submit a synthetic ARP claim inside the simulator. Inspect Switch 1's ARP security filter/counters and PC 1's `arp -a`. Compare with `arp-inspection vlan 1 disable`, repeat the claim, and observe the failed ping. Restore inspection and clear PC 1's cache with `arp -d` before retesting.

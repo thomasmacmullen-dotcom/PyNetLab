@@ -1,8 +1,8 @@
-# PyNetLab v0.9: Network Security and Dynamic Routing
+# PyNetLab v1.0 Alpha 1: Welcome and Laboratory Browser
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 0.9 is the stable release following accepted RC1. The previous v0.8 release and frozen v0.6 research baseline remain available.
+Version 1.0 Alpha 1 begins classroom usability development. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-Open a project from `examples/` and save a separate copy before editing. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
+On startup, use the welcome screen to start a blank topology, open a project, reopen recent projects, or search and filter the 69 bundled labs. Opening a bundled lab starts an unsaved working copy; Save asks for a new file outside the examples folder. Reopen the welcome screen from File > Welcome and lab browser. You can turn off the startup screen there. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
 
 ## Features
 

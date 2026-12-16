@@ -1,5 +1,9 @@
 # Student guide
 
+### Finding a laboratory
+
+The startup welcome screen lists recent saved projects and lets you filter bundled labs by topic, number or keyword. Choose a lab and select Open lab as working copy. Save to your own file before submitting; the built-in examples cannot be overwritten through Save. Return to the browser using File > Welcome and lab browser.
+
 Install dependencies from requirements.txt and launch with `python run.py`. Open an example with File > Open. Save a separate copy before editing. Select devices to edit properties; Connect devices attaches physical ports.
 
 Select a device in the console and enter `help`. Useful commands include `ipconfig`, `arp -a`, `ping <IP>`, `tracert <IP>`, `show ip route`, `show vlan brief`, `show interfaces trunk` and `show spanning-tree`.

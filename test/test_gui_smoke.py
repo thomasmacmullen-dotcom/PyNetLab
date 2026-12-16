@@ -490,3 +490,78 @@ if __name__ == "__main__":
     unittest.main()
 
 
+
+
+class WelcomeGuiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        from PySide6.QtCore import QSettings
+        self.folder = tempfile.TemporaryDirectory()
+        self.settings = QSettings(os.path.join(self.folder.name, "settings.ini"), QSettings.Format.IniFormat)
+        self.window = MainWindow(settings=self.settings)
+
+    def tearDown(self):
+        self.window.close()
+        self.folder.cleanup()
+
+    def test_search_category_and_choice(self):
+        from pynetlab.welcome import WelcomeDialog
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertEqual(dialog.results.count(), 69)
+        dialog.search.setText("67")
+        self.assertEqual(dialog.results.count(), 1)
+        self.assertIn("Dijkstra", dialog.results.item(0).text())
+        dialog.category.setCurrentIndex(dialog.category.findText("Ethernet and ARP"))
+        self.assertEqual(dialog.results.count(), 0)
+        self.assertFalse(dialog.open_lab.isEnabled())
+        dialog.category.setCurrentIndex(0)
+        dialog.open_lab.click()
+        self.assertEqual(dialog.choice[0], "lab")
+        self.assertTrue(dialog.choice[1].endswith("67_dijkstra_explorer.json"))
+
+    def test_working_copy_save_and_recent_projects(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab.lab_catalog import discover_labs
+        from pynetlab.welcome import WelcomeDialog
+        source = discover_labs()[0].path
+        before = source.read_bytes()
+        self.assertTrue(self.window._load_project(source))
+        self.assertIsNone(self.window.current_file)
+        self.assertIn("working copy", self.window.windowTitle())
+        self.assertTrue(self.window.topology.devices)
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(source), "")), \
+             patch("pynetlab.main_window.QMessageBox.warning") as warning:
+            self.window._save_project()
+            warning.assert_called_once()
+        self.assertEqual(source.read_bytes(), before)
+        dest = Path(self.folder.name) / "working.json"
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(dest), "")):
+            self.window._save_project()
+        self.assertEqual(self.window.current_file, dest)
+        self.assertEqual(source.read_bytes(), before)
+        self.assertTrue(dest.exists())
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertEqual(dialog.recent.count(), 1)
+        dialog.recent.setCurrentRow(0)
+        dialog.reopen.click()
+        self.assertEqual(dialog.choice, ("recent", str(dest)))
+
+    def test_cancel_replacement_and_startup_preference(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        from pynetlab.lab_catalog import discover_labs
+        from pynetlab.welcome import WelcomeDialog
+        self.window._add_device("pc")
+        original = self.window.topology
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.No):
+            self.assertFalse(self.window._load_project(discover_labs()[1].path))
+        self.assertIs(self.window.topology, original)
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertTrue(dialog.startup.isChecked())
+        dialog.startup.setChecked(False)
+        dialog.reject()
+        self.assertFalse(self.window.show_welcome_at_startup())

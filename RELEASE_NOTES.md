@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Alpha 1: Welcome and Laboratory Browser
+
+Development build, not a stable release. Includes a startup welcome screen, search and topic filtering of all 69 labs, recent project history and working-copy protection for bundled examples. Use File > Welcome and lab browser to reopen it. The startup preference is stored locally with recent files; missing files are omitted. The existing simulator is unchanged. Undo/redo, recovery and further visual polish are deferred to later milestones. Project format 9 retained.
+
 # PyNetLab v0.9: Network Security and Dynamic Routing
 
 Stable release prepared December 15, 2026, following maintainer acceptance of RC1.

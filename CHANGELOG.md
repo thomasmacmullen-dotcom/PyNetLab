@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Alpha 1 (development)
+
+Adds an optional startup welcome screen, searchable categorized browser for all 69 labs, recent project history, protected working copies of bundled examples and confirmation before replacing a populated topology. First user-experience milestone; no engine, dependencies or project format changes.
+
 ## 0.9.0 (stable, 2026-12-15)
 
 Network Security and Dynamic Routing. Promotes accepted RC1 with stable version and release metadata only. Adds ACLs, stateful firewall, port security, NAT/PAT, DHCP snooping, Dynamic ARP Inspection, single-area OSPF and interactive Dijkstra explorer since v0.8. Includes 69 labs and 307 automated test methods.

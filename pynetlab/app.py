@@ -2,6 +2,7 @@
 
 import sys
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
@@ -15,5 +16,7 @@ def main() -> int:
     app.setOrganizationName("PyNetLab")
     window = MainWindow()
     window.show()
+    if window.show_welcome_at_startup():
+        QTimer.singleShot(0, window._show_welcome)
     return app.exec()
 

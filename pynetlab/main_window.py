@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QSettings
 from PySide6.QtGui import QAction, QBrush, QColor, QKeySequence, QPainter, QPen, QTransform
 from PySide6.QtWidgets import (
     QFileDialog,
+    QDialog,
     QInputDialog,
     QFormLayout,
     QFrame,
@@ -33,6 +34,8 @@ from . import display_version
 from .graphics import CableItem, DeviceItem
 from .models import Topology
 from .storage import load_topology, save_topology
+from .lab_catalog import is_bundled_lab, recent_paths
+from .welcome import WelcomeDialog
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
 from .playback import PlaybackDock
@@ -119,8 +122,10 @@ class NetworkView(QGraphicsView):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, settings=None) -> None:
         super().__init__()
+        self.settings = settings if settings is not None else QSettings("PyNetLab", "PyNetLab")
+        self.current_lab = None
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
@@ -154,6 +159,10 @@ class MainWindow(QMainWindow):
         self.addToolBar(toolbar)
 
         file_menu = self.menuBar().addMenu("&File")
+        welcome_action = QAction("Welcome and lab browser", self)
+        welcome_action.triggered.connect(self._show_welcome)
+        file_menu.addAction(welcome_action)
+        file_menu.addSeparator()
 
         new_action = QAction("New", self)
         new_action.setShortcut(QKeySequence.StandardKey.New)
@@ -760,7 +769,10 @@ class MainWindow(QMainWindow):
     def _update_window_title(self) -> None:
         label = f"PyNetLab {display_version()}"
         if self.current_file is None:
-            self.setWindowTitle(f"{label} — Network Simulator")
+            if self.current_lab is not None:
+                self.setWindowTitle(f"{self.current_lab} (working copy) — {label}")
+            else:
+                self.setWindowTitle(f"{label} — Network Simulator")
         else:
             self.setWindowTitle(f"{self.current_file.name} — {label}")
 
@@ -780,6 +792,7 @@ class MainWindow(QMainWindow):
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
         self.current_file = None
+        self.current_lab = None
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
@@ -792,15 +805,20 @@ class MainWindow(QMainWindow):
             selected_path, _ = QFileDialog.getSaveFileName(
                 self,
                 "Save PyNetLab Project",
-                "network_topology.pynetlab.json",
+                f"{self.current_lab}_working.pynetlab.json" if self.current_lab else "network_topology.pynetlab.json",
                 "PyNetLab Projects (*.pynetlab.json *.json)",
             )
             if not selected_path:
                 return
             file_path = Path(selected_path)
         try:
+            if is_bundled_lab(file_path):
+                QMessageBox.warning(self, "Protected laboratory", "Choose a project file outside the bundled examples folder.")
+                return
             save_topology(self.topology, file_path)
             self.current_file = file_path
+            self.current_lab = None
+            self._remember_project(file_path)
             self._update_window_title()
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
@@ -815,17 +833,60 @@ class MainWindow(QMainWindow):
         )
         if not selected_path:
             return
+        self._load_project(selected_path)
+
+    def _remember_project(self, path):
+        values = self.settings.value("recentProjects", [])
+        paths = recent_paths([str(path), *([values] if isinstance(values, str) else values or [])])
+        self.settings.setValue("recentProjects", [str(p) for p in paths])
+
+    def show_welcome_at_startup(self):
+        return self.settings.value("showWelcome", True, type=bool)
+
+    def _show_welcome(self):
+        dialog = WelcomeDialog(self.settings, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.choice:
+            return
+        action, path = dialog.choice
+        if action == "new":
+            self._new_project()
+        elif action == "open":
+            self._open_project()
+        else:
+            self._load_project(path, working_copy=(action == "lab"))
+
+    def _load_project(self, selected_path, working_copy=False):
+        """Load safely: bundled labs are detached from their source file."""
         try:
-            loaded = load_topology(selected_path)
-            self.topology = loaded
-            self.simulator = NetworkSimulator(self.topology)
-            self.command_processor=CommandProcessor(self.simulator)
-            self.last_trace=None
-            self.current_file = Path(selected_path)
-            self._rebuild_scene()
-            self._refresh_console_devices()
-            self._update_window_title()
-            self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
+            path = Path(selected_path).resolve()
+            loaded = load_topology(path)
+            working_copy = working_copy or is_bundled_lab(path)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))
-
+            return False
+        if self.topology.devices or self.topology.cables:
+            answer = QMessageBox.question(
+                self, "Replace topology",
+                "Open a different topology? Save any changes to the current project first.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return False
+        self.topology = loaded
+        self.simulator = NetworkSimulator(self.topology)
+        self.command_processor = CommandProcessor(self.simulator)
+        self.last_trace = None
+        self.current_file = None if working_copy else path
+        self.current_lab = path.stem if working_copy else None
+        self._placement_offset = 0
+        self._rebuild_scene()
+        self._refresh_console_devices()
+        self._update_window_title()
+        self._fit_topology()
+        if working_copy:
+            self.statusBar().showMessage(f"Opened working copy of {path.name}. Save to a new file.", 5000)
+        else:
+            self._remember_project(path)
+            self.statusBar().showMessage(f"Opened {path}.", 5000)
+        return True

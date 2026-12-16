@@ -2,3 +2,16 @@
 
 __version__ = "0.9.0a7"
 
+
+
+def display_version(version=None):
+    """Convert a package prerelease version into a readable release label."""
+    import re
+    version = __version__ if version is None else version
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(a|b|rc)(\d+)", version)
+    if not match:
+        return version
+    major, minor, patch, stage, number = match.groups()
+    base = f"{major}.{minor}" if patch == "0" else f"{major}.{minor}.{patch}"
+    phase = {"a": "Alpha", "b": "Beta", "rc": "RC"}[stage]
+    return f"{base} {phase} {number}"

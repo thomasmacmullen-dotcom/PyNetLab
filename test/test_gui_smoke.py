@@ -304,6 +304,23 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertIsNone(dlg.choice.currentData())
         self.assertIsNone(dlg.diagram.values)
 
+    def test_window_title_tracks_package_version(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab import display_version
+        expected = f"PyNetLab {display_version()}"
+        self.assertEqual(self.window.windowTitle(), f"{expected} — Network Simulator")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "version-title.json"
+            with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+                self.window._save_project()
+            self.assertEqual(self.window.windowTitle(), f"{path.name} — {expected}")
+            with patch("pynetlab.main_window.QFileDialog.getOpenFileName", return_value=(str(path), "")):
+                self.window._open_project()
+            self.assertEqual(self.window.windowTitle(), f"{path.name} — {expected}")
+            self.window._new_project()
+            self.assertEqual(self.window.windowTitle(), f"{expected} — Network Simulator")
+
     def test_ospf_route_dialog_and_spf_playback(self):
         from pathlib import Path
         from PySide6.QtWidgets import QListWidget

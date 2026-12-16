@@ -2,6 +2,8 @@
 
 ## 0.9 Alpha 7 (development)
 
+Hotfix: derive window titles and application metadata from the package version at startup and on project open/save/new; add version-format and GUI title regressions.
+
 Single-area OSPF topology-based neighbors and link-state database, Dijkstra SPF, configurable costs/passive interfaces, automatic route reconvergence, OSPF route table and playback, three labs and seventeen regression tests (sixteen engine, one GUI). Format 9 retained.
 
 ## 0.9 Alpha 6 (development)

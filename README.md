@@ -1,8 +1,8 @@
-# PyNetLab v0.9 RC 1
+# PyNetLab v0.9: Network Security and Dynamic Routing
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-This release candidate is feature-frozen for validation. The v0.8 stable release and v0.6 research baseline remain separate.
+Version 0.9 is the stable release following accepted RC1. The previous v0.8 release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 

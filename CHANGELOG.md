@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 (stable, 2026-12-15)
+
+Network Security and Dynamic Routing. Promotes accepted RC1 with stable version and release metadata only. Adds ACLs, stateful firewall, port security, NAT/PAT, DHCP snooping, Dynamic ARP Inspection, single-area OSPF and interactive Dijkstra explorer since v0.8. Includes 69 labs and 307 automated test methods.
+
 ## 0.9 RC 1 (release candidate)
 
 Feature freeze after Beta 2. Release-focused round-trip, compatibility and cross-protocol regression coverage; consolidated documentation, lab index, release notes and citation metadata. No intentional protocol, dependency or format changes.

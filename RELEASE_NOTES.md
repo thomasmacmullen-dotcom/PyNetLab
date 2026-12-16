@@ -1,6 +1,6 @@
-# PyNetLab v0.9 RC 1: Network Security and Dynamic Routing
+# PyNetLab v0.9: Network Security and Dynamic Routing
 
-Feature-frozen release candidate for testing, not a stable release.
+Stable release prepared December 15, 2026, following maintainer acceptance of RC1.
 
 ## Highlights since v0.8
 
@@ -10,13 +10,13 @@ Feature-frozen release candidate for testing, not a stable release.
 - Interactive Dijkstra algorithm explorer using the actual SPF implementation, including step navigation, relaxations, comparison and CSV evidence.
 - 21 additional lab projects (69 total), six topology views, 24 playback filters, project format 9.
 
-## RC 1 validation
+## Validation
 
-The candidate adds regression coverage for all example project file round-trips, early-format migration and combined security/routing behavior. It introduces no intended protocol or dependency changes from Beta 2. See the GitHub Actions run attached to the candidate commit for full automated validation. Manual acceptance and stable publication are separate steps.
+RC1 passed all 307 automated tests in both GitHub Actions workflows and the maintainer passed all manual acceptance checks. Coverage includes all 69 project file round-trips, migration from formats 1–8, and combined security/routing behavior. The stable preparation changes version and documentation only.
 
 ## Compatibility and limits
 
-Formats 1–8 open in format 9; retain separate copies when upgrading. Runtime state is not saved. PyNetLab sends no real traffic. See the [security and routing guide](docs/SECURITY_ROUTING_GUIDE.md) and [transport guide](docs/TRANSPORT_GUIDE.md) for model limitations. Formal software license selection remains pending. The v0.8 stable release and frozen v0.6 research baseline are unchanged.
+Formats 1–8 open in format 9; retain separate copies when upgrading. Runtime state is not saved. PyNetLab sends no real traffic. See the [security and routing guide](docs/SECURITY_ROUTING_GUIDE.md) and [transport guide](docs/TRANSPORT_GUIDE.md) for model limitations. Formal software license selection remains pending. The previous v0.8 release and frozen v0.6 research baseline are unchanged.
 
 ## Prior releases
 

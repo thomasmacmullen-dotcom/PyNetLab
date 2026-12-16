@@ -39,6 +39,20 @@ def access_vlan(device, interface_id):
 def apply_config(device, vlans, ports, trunks=None):
     trunks=device.trunks if trunks is None else trunks
     validate_config(device,vlans,ports,trunks)
+    if set(trunks)&set(device.port_security): raise ValueError('Disable port security before configuring a trunk.')
+    # Reject VLAN moves that would create duplicate static secure MACs.
+    seen=set()
+    for iid,cfg in device.port_security.items():
+        for mac in cfg['static']:
+            key=(ports.get(iid,1),mac)
+            if key in seen: raise ValueError('Duplicate secure MAC in target VLAN.')
+            seen.add(key)
+    if device.arp_security:
+        from copy import copy
+        from .arp_security import configure_arp_security
+        candidate = copy(device)
+        candidate.vlans, candidate.access_vlans, candidate.trunks = vlans, ports, trunks
+        configure_arp_security(candidate, device.arp_security)
     device.vlans=dict(vlans)
     device.access_vlans={iid:vid for iid,vid in ports.items() if vid!=1}
     device.trunks={iid:{"native":cfg["native"],"allowed":None if cfg["allowed"] is None else sorted(cfg["allowed"])}
@@ -180,3 +194,4 @@ def set_trunk(device,name,*,native=None,allowed="unchanged"):
         cfg["allowed"]=allowed
     trunks[iid]=cfg
     apply_config(device,device.vlans,device.access_vlans,trunks)
+

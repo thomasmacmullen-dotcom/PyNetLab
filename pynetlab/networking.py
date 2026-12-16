@@ -82,6 +82,21 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         self.udp_xid=0
         self.tcp_connections={}
         self.tcp_next_id=0
+        self.acl_hits={}
+        self.firewall_sessions={}
+        self.firewall_signatures={}
+        self.firewall_stats={}
+        self.firewall_tick=0
+        self.port_security_state={}
+        self.arp_security_state={}
+        self.nat_tables={}
+        self.nat_signatures={}
+        self.nat_counts={}
+        self.last_ip_frame=None
+        self._ospf_signature = None
+        self._ospf_state = None
+        self._ospf_pending = False
+        self._ospf_reconverged = False
         self._stp_signature = None
         self._stp_tree = None
         self._stp_pending=False
@@ -115,6 +130,10 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         return matches[0]
 
     def reset(self) -> None:
+        self.nat_tables.clear()
+        self.nat_signatures.clear()
+        self.firewall_sessions.clear()
+        self.firewall_signatures.clear()
         self.dns_cache.clear()
         self.arp_cache.clear()
         self.mac_tables.clear()
@@ -171,11 +190,14 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         """Deliver frames on active cable endpoints; cable IDs serve as logical ports.
         Apply the converged common spanning tree before forwarding.
         """
+        from .port_security import blocked,secure_check
+        from .arp_security import check as arp_security_check
         tree=self.spanning_tree(trace)
         ports = {d.id: [] for d in self.topology.devices}
         endpoints = {}
         for cable in self.topology.cables:
             if self.topology.cable_active(cable) and cable.id not in tree.blocked:
+                if any(blocked(self,self.topology.get_device(did),iid) for did,iid in ((cable.source_id,cable.source_interface_id),(cable.target_id,cable.target_interface_id))): continue
                 ports[cable.source_id].append((cable.id, cable.target_id))
                 ports[cable.target_id].append((cable.id, cable.source_id))
                 endpoints[(cable.source_id, cable.id)] = cable.source_interface_id
@@ -238,6 +260,10 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                 trace.append(message)
                 self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                 continue
+            if not secure_check(self,device,iid,vid,frame,trace,sender,incoming,SimulationEvent):
+                continue
+            if not arp_security_check(self,device,iid,vid,frame,trace,sender,incoming,SimulationEvent):
+                continue
             if frame.vlan_tag is None and iid in device.trunks:
                 peer=self.topology.get_device(sender)
                 peer_cfg=peer.trunks.get(endpoints[(sender,incoming)])
@@ -251,7 +277,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                 self.mac_tables[node] = table
             table[frame.source_mac] = incoming
             trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
-            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid)}
+            active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid) and not blocked(self,device,endpoints[(node,p)])}
             destination = table.get(frame.destination_mac)
             if frame.destination_mac == BROADCAST or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")
@@ -273,6 +299,30 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                     self.events.append(SimulationEvent("tag",message,node,node,p,outgoing_frame,vid))
                 queue.append((node,d,p,outgoing_frame))
         return delivered
+
+    def arp_demo_claim(self, source_id, claimed_ip, recipient_ip):
+        """Classroom-only synthetic ARP reply within the current topology."""
+        self.events = []
+        trace = []
+        try:
+            source = self.topology.get_device(source_id)
+            recipient = self._find_host(recipient_ip)
+            source_ip, network = self._interface(source)
+            claimed = IPv4Address(claimed_ip)
+            if source.device_type not in HOST_TYPES or recipient.id == source.id or claimed not in network or IPv4Address(recipient.ip_address) not in network or claimed == IPv4Address(recipient.ip_address):
+                raise ValueError("Select a different endpoint and claim on the local simulated subnet.")
+            mac = self.mac_for(source)
+            frame = EthernetFrame(mac, self.mac_for(recipient), "ARP reply", str(claimed), recipient.ip_address)
+            trace.append(f"Classroom ARP claim: {source.name} advertises {claimed} / {mac}.")
+            delivered = recipient.id in self._send(source, frame, trace)
+            if delivered:
+                self.arp_cache.setdefault(recipient.id, {})[str(claimed)] = mac
+            message = ("Synthetic ARP claim accepted by recipient; cache updated." if delivered else
+                       "Synthetic ARP claim did not reach recipient; cache unchanged.")
+            self.events.append(SimulationEvent("complete" if delivered else "drop", message, source.id, recipient.id))
+            return SimulationResult(delivered, [message], trace, list(self.events))
+        except (ValueError, KeyError) as exc:
+            return SimulationResult(False, [str(exc)], trace, list(self.events))
 
     def ping(self, source_id: str, destination_ip: str, count: int = 4, ttl: int = 128) -> SimulationResult:
         trace: list[str] = []
@@ -371,3 +421,4 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         if not entries:
             return ["No ARP entries found."]
         return ["Internet Address      Physical Address", *[f"{ip:<21}{mac}" for ip, mac in sorted(entries.items())]]
+

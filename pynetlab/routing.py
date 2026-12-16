@@ -3,8 +3,44 @@ from ipaddress import IPv4Address, ip_network
 from .models import make_static_route
 from .services import HOST_TYPES
 from .subinterfaces import interface_up
+from .acl import acl_check,packet_fields
+from .firewall import firewall_decide
+from .nat import aliases,outbound,inbound,logical_reply
 
 class ConnectedRouting:
+    def ospf_area(self, trace=None):
+        from .ospf import Area,calculate,signature
+        from .networking import SimulationEvent
+        if self._ospf_state is None and not any(d.ospf for d in self.topology.devices):
+            return Area()
+        key=signature(self)
+        if key!=self._ospf_signature:
+            previous=self._ospf_state
+            self._ospf_state=calculate(self)
+            # Security state may have been normalized during graph calculation.
+            self._ospf_signature=signature(self)
+            self._ospf_pending=True
+            self._ospf_reconverged=previous is not None
+        area=self._ospf_state
+        if trace is not None and self._ospf_pending:
+            self._ospf_pending=False
+            message=f"OSPF area 0: {'reconverged' if self._ospf_reconverged else 'converged'}; Dijkstra SPF calculated for {len(area.routers)} router(s)."
+            trace.append(message)
+            self.events.append(SimulationEvent("ospf_spf",message))
+            for rid in sorted(area.duplicates):
+                message=f"OSPF duplicate router ID {rid}; adjacency suppressed."
+                trace.append(message)
+                self.events.append(SimulationEvent("warning",message))
+            for did,d in sorted(area.routers.items()):
+                for edge in area.links[did]:
+                    message=f"OSPF modeled Hello adjacency: {d.name} -> {area.routers[edge.peer].name}, FULL, cost {edge.cost}."
+                    trace.append(message)
+                    self.events.append(SimulationEvent("ospf_neighbor",message,did,edge.peer))
+                message=f"OSPF link-state database: {d.name} sees {len(area.trees[did].distances)} router LSA(s); SPF selected {len(area.routes[did])} route candidate(s)."
+                trace.append(message)
+                self.events.append(SimulationEvent("ospf_lsa",message,target_id=did))
+        return area
+
     def connected_routes(self, router):
         routes = []
         for port in router.interfaces:
@@ -23,14 +59,20 @@ class ConnectedRouting:
                     entries.append((ip_network(route.destination), port, route.next_hop, route.metric, "S"))
             except ValueError:
                 continue
-        return sorted(entries, key=lambda e: (-e[0].prefixlen, e[4] != "C", e[3], e[1].name, e[2] or ""))
+        if router.ospf:
+            preferred={net for net,*_ in entries}
+            for route in self.ospf_area().routes.get(router.id,[]):
+                if route.network not in preferred:
+                    entries.append((route.network,router.interface(route.port),route.next_hop,route.cost,"O"))
+        preference={"C":0,"S":1,"O":110}
+        return sorted(entries, key=lambda e: (-e[0].prefixlen, preference[e[4]], e[3], e[1].name, e[2] or ""))
 
     def lookup_route(self, router, destination):
         address = IPv4Address(destination)
         return next((e for e in self.routing_entries(router) if address in e[0]), None)
 
     def routing_table(self, router):
-        lines = [f"{router.name} routing table", "C = connected, S = static, S* = default"]
+        lines = [f"{router.name} routing table", "C = connected, S = static, S* = default, O = OSPF"]
         active = self.routing_entries(router)
         for net, port, hop, metric, kind in active:
             code = "S*" if kind == "S" and net.prefixlen == 0 else kind
@@ -52,7 +94,7 @@ class ConnectedRouting:
                 if other.device_type == "switch" or not interface_up(other,iface):
                     continue
                 other_ip = other.ip_address if other.device_type in HOST_TYPES and iface is other.interfaces[0] else iface.ip_address
-                if other_ip == address:
+                if other_ip == address or (other.nat and iface.id==other.nat['outside'] and address in aliases(other)):
                     candidates.append((other, iface))
         if address in cache:
             trace.append(f"{device.name}:{port.name} ARP cache hit: {address} -> {cache[address]}.")
@@ -111,10 +153,19 @@ class ConnectedRouting:
 
     def _forward_ip(self, source, source_ip, destination, payload, sequence, ttl, trace, Frame, Event, code=0, quoted=None, udp=None, tcp=None):
         """Return remaining TTL and receiving device/port; raise ForwardingError at a failed hop."""
+        self.ospf_area(trace)
         destination = str(IPv4Address(destination))
         device = source
+        self.last_ip_frame=None
+        protocol,sport,dport=packet_fields(payload,udp,tcp)
+        destination,udp,tcp=logical_reply(self,source_ip,destination,protocol,sport,dport,udp,tcp,payload)
+        protocol,sport,dport=packet_fields(payload,udp,tcp)
         port, next_ip, route = self._egress(device, destination)
+        pending_commit=None
         while True:
+            if device.device_type=="router" and device is not source:
+                if not acl_check(self,device,port,"out",source_ip,destination,trace,Event,protocol=protocol,source_port=sport,destination_port=dport):
+                    raise ForwardingError(f"{device.name}:{port.name}: outbound ACL denied IPv4 packet.",device,port,3,13)
             try:
                 next_device, incoming = self._resolve(device, port, next_ip, trace, Frame)
             except ValueError as exc:
@@ -124,11 +175,22 @@ class ConnectedRouting:
             key = next_device.id if next_device.device_type in HOST_TYPES else incoming.id
             if key not in delivered:
                 raise ForwardingError(f"{device.name}:{port.name}: frame did not reach next hop {next_ip}.", device, port, 3, 1)
+            if pending_commit is not None:
+                pending_commit()
+                pending_commit=None
             if next_device.device_type in HOST_TYPES:
                 if next_device.ip_address != destination:
                     raise ForwardingError("Next hop is not the destination or a router.", device, port, 3, 1)
+                self.last_ip_frame=frame
                 return ttl, next_device, incoming
             device = next_device
+            if not acl_check(self,device,incoming,"in",source_ip,destination,trace,Event,frame,protocol,sport,dport):
+                raise ForwardingError(f"{device.name}:{incoming.name}: inbound ACL denied IPv4 packet.",device,incoming,3,13)
+            try:
+                destination,udp,tcp=inbound(self,device,incoming,source_ip,destination,protocol,sport,dport,udp,tcp,trace,Event,frame)
+            except ValueError as exc:
+                raise ForwardingError(str(exc),device,incoming,3,13) from exc
+            protocol,sport,dport=packet_fields(payload,udp,tcp)
             local = next((p for p in device.interfaces if interface_up(device,p) and p.ip_address == destination), None)
             if local is not None:
                 return ttl, device, local
@@ -138,6 +200,16 @@ class ConnectedRouting:
                 port, next_ip, route = self._egress(device, destination)
             except ValueError as exc:
                 raise ForwardingError(str(exc), device, incoming, 3, 0) from exc
+            allowed,pending_commit=firewall_decide(self,device,incoming,port,source_ip,destination,protocol,sport,dport,payload,sequence,tcp,trace,Event,frame)
+            if not allowed:
+                raise ForwardingError(f"{device.name}: stateful firewall denied IPv4 packet.",device,incoming,3,13)
+            try:
+                source_ip,udp,tcp,nat_commit=outbound(self,device,incoming,port,source_ip,destination,protocol,sport,dport,udp,tcp,trace,Event,frame)
+            except ValueError as exc:
+                raise ForwardingError(str(exc),device,incoming,3,13) from exc
+            protocol,sport,dport=packet_fields(payload,udp,tcp)
+            firewall_commit=pending_commit
+            pending_commit=lambda f=firewall_commit,n=nat_commit:(f(),n())
             net, _, _, metric, kind = route
             message = f"{device.name}: longest-prefix match {destination} -> {net} ({kind}), next hop {next_ip}, {port.name}, metric {metric}."
             trace.append(message)
@@ -263,3 +335,4 @@ class ForwardingError(ValueError):
     def __init__(self,message,device,port,icmp_type,code):
         super().__init__(message)
         self.device,self.port,self.icmp_type,self.code = device,port,icmp_type,code
+

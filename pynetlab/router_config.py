@@ -90,6 +90,13 @@ class RouteDialog(QDialog):
         for net, port in simulator.connected_routes(router):
             connected.addItem(f"C {net} via {port.name}")
         layout.addWidget(connected)
+        if router.ospf:
+            layout.addWidget(QLabel("Active OSPF routes (read-only snapshot)"))
+            dynamic = QListWidget()
+            for net, port, hop, metric, kind in simulator.routing_entries(router):
+                if kind=="O":
+                    dynamic.addItem(f"O {net} via {hop}, {port.name}, cost {metric}")
+            layout.addWidget(dynamic)
         layout.addWidget(QLabel("Configured static routes"))
         self.routes = QListWidget()
         layout.addWidget(self.routes)
@@ -224,3 +231,4 @@ class SubinterfaceDialog(QDialog):
         self.router.ip_address=self.staged.ip_address
         self.router.subnet_mask=self.staged.subnet_mask
         self.accept()
+

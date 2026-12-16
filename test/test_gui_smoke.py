@@ -304,6 +304,189 @@ class GuiSmokeTests(unittest.TestCase):
         self.assertIsNone(dlg.choice.currentData())
         self.assertIsNone(dlg.diagram.values)
 
+    def test_window_title_tracks_package_version(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab import display_version
+        expected = f"PyNetLab {display_version()}"
+        self.assertEqual(self.window.windowTitle(), f"{expected} — Network Simulator")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "version-title.json"
+            with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+                self.window._save_project()
+            self.assertEqual(self.window.windowTitle(), f"{path.name} — {expected}")
+            with patch("pynetlab.main_window.QFileDialog.getOpenFileName", return_value=(str(path), "")):
+                self.window._open_project()
+            self.assertEqual(self.window.windowTitle(), f"{path.name} — {expected}")
+            self.window._new_project()
+            self.assertEqual(self.window.windowTitle(), f"{expected} — Network Simulator")
+
+    def test_ospf_route_dialog_and_spf_playback(self):
+        from pathlib import Path
+        from PySide6.QtWidgets import QListWidget
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.commands import CommandProcessor
+        from pynetlab.router_config import RouteDialog
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window.command_processor=CommandProcessor(window.simulator)
+        window._rebuild_scene()
+        window._refresh_console_devices()
+        router=window.topology.get_device("r1")
+        dialog=RouteDialog(window.topology,router,window.simulator)
+        self.assertTrue(any("O 192.168.30.0/24" in w.item(i).text()
+                            for w in dialog.findChildren(QListWidget) for i in range(w.count())))
+        dialog.reject()
+        window.visual_checkbox.setChecked(True)
+        window.console_device.setCurrentIndex(window.console_device.findData("r1"))
+        window.command_edit.setText("show ip ospf spf")
+        window._run_command()
+        window.playback.filter.setCurrentText("OSPF")
+        self.assertEqual(len(window.playback.events),3)
+        self.assertIn("distance 20",window.last_trace)
+        window.playback.step()
+
+
+    def test_advanced_router_editor_accept_cancel(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedDialog
+        from pynetlab.advanced_config import snapshot
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        sim=NetworkSimulator(t)
+        router=t.get_device("r1")
+        before=snapshot(router)
+        dialog=AdvancedDialog(sim,router)
+        table=dialog.fields["ospf_interfaces"].table
+        row=next(i for i in range(table.rowCount()) if table.cellWidget(i,0).currentText()=="eth2")
+        table.item(row,1).setText("5")
+        dialog.reject()
+        self.assertEqual(snapshot(router),before)
+        dialog=AdvancedDialog(sim,router)
+        table=dialog.fields["ospf_interfaces"].table
+        table.item(row,1).setText("5")
+        dialog.save()
+        self.assertEqual(dialog.result(),1)
+        self.assertEqual(dialog.changed,{"ospf"})
+        self.assertEqual(sim.lookup_route(router,"192.168.30.10")[3],6)
+
+    def test_advanced_switch_editor_and_invalid_atomic(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from PySide6.QtCore import Qt
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedDialog
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"63_dynamic_arp_inspection.json")
+        sim=NetworkSimulator(t)
+        sw=t.get_device("sw")
+        dialog=AdvancedDialog(sim,sw)
+        before=t.to_dict()
+        dialog.fields["inspection"].item(0).setCheckState(Qt.CheckState.Unchecked)
+        table=dialog.fields["arp_static"].table
+        old=table.item(0,1).text()
+        table.item(0,1).setText("invalid")
+        with patch("pynetlab.advanced_dialog.QMessageBox.warning"):
+            dialog.save()
+        self.assertEqual(t.to_dict(),before)
+        table.item(0,1).setText(old)
+        dialog.save()
+        self.assertEqual(sw.arp_security["inspection"],[])
+        self.assertEqual(dialog.changed,{"arp_security"})
+
+    def test_advanced_dashboard_tracks_traffic_and_project(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedStatus
+        from pynetlab.models import Topology
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"61_pat_shared_address.json")
+        self.window.topology=t
+        self.window.simulator=NetworkSimulator(t)
+        dialog=AdvancedStatus(lambda:self.window.simulator,self.window)
+        dialog.device.setCurrentIndex(dialog.device.findData("r"))
+        self.assertIn("Active mappings: 0",dialog.views["NAT/PAT"].toPlainText())
+        self.assertTrue(self.window.simulator.udp_send("a","192.168.30.2",9000,"hello",9001).success)
+        dialog.refresh()
+        self.assertIn("Active mappings: 1",dialog.views["NAT/PAT"].toPlainText())
+        self.window.simulator=NetworkSimulator(Topology())
+        dialog.refresh()
+        self.assertIn("Add a router",dialog.views["Status"].toPlainText())
+        dialog.close()
+
+    def test_advanced_inspector_availability(self):
+        window=self.window
+        self.assertFalse(window.advanced_button.isEnabled())
+        window._add_device("router")
+        self.assertTrue(window.advanced_button.isEnabled())
+        window._add_device("switch")
+        self.assertTrue(window.advanced_button.isEnabled())
+        window._add_device("pc")
+        self.assertFalse(window.advanced_button.isEnabled())
+
+
+    def test_spf_explorer_steps_and_recalculation(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.spf_dialog import SPFDialog
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        sim=NetworkSimulator(t)
+        dialog=SPFDialog(lambda:sim)
+        dialog.source.setCurrentIndex(dialog.source.findData("r1"))
+        self.assertEqual(dialog.slider.value(),0)
+        dialog.next.click()
+        self.assertEqual(dialog.slider.value(),1)
+        self.assertEqual(dialog.nodes.item(2,1).text(),"30")
+        dialog.next.click()
+        self.assertEqual(dialog.nodes.item(2,1).text(),"20")
+        self.assertEqual(dialog.nodes.item(2,3).text(),"Router 2 (2.2.2.2)")
+        self.assertTrue(dialog.graph.canvas.items())
+        dialog.back.click()
+        self.assertEqual(dialog.nodes.item(2,1).text(),"30")
+        dialog.last.click()
+        self.assertFalse(dialog.next.isEnabled())
+        router=t.get_device("r1")
+        router.ospf["interfaces"][router.interfaces[2].id]["cost"]=5
+        dialog.recalculate()
+        self.assertEqual(dialog.slider.value(),0)
+        self.assertTrue(any(dialog.compare.item(i,3).text()=="-15" for i in range(dialog.compare.rowCount())))
+        dialog.close()
+
+    def test_spf_explorer_empty_and_export(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.models import Topology
+        from pynetlab.spf_dialog import SPFDialog
+        sim=NetworkSimulator(Topology())
+        dialog=SPFDialog(lambda:sim)
+        self.assertFalse(dialog.export_button.isEnabled())
+        self.assertIn("No eligible",dialog.summary.text())
+        sim=NetworkSimulator(load_topology(Path(__file__).resolve().parents[1]/"examples"/"67_dijkstra_explorer.json"))
+        dialog.recalculate()
+        self.assertTrue(dialog.export_button.isEnabled())
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"steps.csv"
+            with patch("pynetlab.spf_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+                dialog.export()
+            self.assertIn("relaxation",path.read_text(encoding="utf-8"))
+        dialog.close()
+
+    def test_spf_explorer_menu_integration(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        window=self.window
+        window.topology=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        window.simulator=NetworkSimulator(window.topology)
+        window._rebuild_scene()
+        window.scene.clearSelection()
+        window.node_items["r2"].setSelected(True)
+        window._show_spf_explorer()
+        self.assertEqual(window.spf_explorer.source.currentData(),"r2")
+        self.assertEqual(window.spf_explorer.run.root,"r2")
+        window.spf_explorer.close()
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

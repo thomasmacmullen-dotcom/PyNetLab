@@ -1,6 +1,8 @@
-# PyNetLab v0.8
+# PyNetLab v0.9: Network Security and Dynamic Routing
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
+
+Version 0.9 is the stable release following accepted RC1. The previous v0.8 release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -11,22 +13,24 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-Open a project from examples/ and save a separate copy before editing. Select a device and use the console help command. Use the Teaching menu to fit the topology, inspect runtime status and export evidence.
+Open a project from `examples/` and save a separate copy before editing. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
 
 ## Features
 
 - Ethernet switching, MAC learning, ARP, ICMP ping and traceroute.
-- Connected/static IPv4 routing, longest prefix matching, VLAN access ports, 802.1Q trunks, router-on-a-stick and common-tree STP.
+- Connected/static IPv4 routing, longest prefix matching, VLANs, 802.1Q trunks, router-on-a-stick and common-tree STP.
 - DHCP client/server, relay, pools, reservations and exclusions; DNS A, CNAME and PTR with positive TTL cache.
-- UDP listeners, received datagrams, closed-port ICMP and deterministic loss.
-- TCP listeners, three-way handshake, refusal, graceful termination, byte-oriented reliable data, cumulative ACKs, retransmission, out-of-order buffering and flow control.
-- Optional simplified TCP Reno slow start, congestion avoidance, fast retransmit/recovery and fixed-timeout recovery.
-- Six topology views and seventeen packet/event filters; packet inspector, trace export, transport status, native congestion chart, window and buffer diagrams, CSV export.
-- 48 example projects; project format 8 supports migration from versions 1–7.
+- UDP listeners and deterministic loss; TCP handshake, termination, reliable transfer, flow control and simplified Reno congestion control.
+- Standard and extended ACLs, stateful firewall, switch port security, static/dynamic NAT and TCP/UDP PAT, DHCP snooping and Dynamic ARP Inspection.
+- Single-area OSPF with weighted, deterministic Dijkstra shortest-path routing, link failure and reconvergence.
+- Graphical advanced configuration, live read-only security/routing and transport dashboards, and interactive Dijkstra explorer with step playback and CSV export.
+- Six topology views, 24 event filters and 69 example projects (numbered 01 through 67, including 16b and 16c). Project format 9 can open formats 1 through 8; save upgraded copies separately.
 
-## Transport quick start
+## Try the Dijkstra explorer
 
-Open examples/38_tcp_data_transfer.json. Select PC 1:
+Open [lab 67](examples/67_dijkstra_explorer.json). Choose Teaching > Dijkstra algorithm explorer and select Router 1. Step through the relaxation table to watch tentative distances improve. The final router distances are 0, 7, 9, 13 and 15. The destination LAN route costs 16 including the advertising interface cost. Disable the Router 3 to Router 4 link and explicitly recalculate to compare the new results. Export CSV for a worksheet or assessment.
+
+For a transport experiment, open [lab 38](examples/38_tcp_data_transfer.json), select PC 1 and execute:
 
 ```text
 tcp connect 192.168.1.2 8080
@@ -34,7 +38,7 @@ tcp send 1 "Hello, Server!"
 show tcp window
 ```
 
-Select Server 1: show tcp received. Configure transport from a selected host's property panel. Use Teaching > Transport status to inspect actual recorded data. Configure MSS, Reno and receive capacity before connecting. See the transport guide for experiments.
+Select Server 1 and run `show tcp received`. Teaching > Transport status shows recorded state.
 
 ## Documentation
 
@@ -43,6 +47,7 @@ Select Server 1: show tcp received. Configure transport from a selected host's p
 - [Laboratory catalog](docs/LAB_CATALOG.md)
 - [Network services guide](docs/NETWORK_SERVICES_GUIDE.md)
 - [Transport guide](docs/TRANSPORT_GUIDE.md)
+- [Security and dynamic routing guide](docs/SECURITY_ROUTING_GUIDE.md)
 - [Release notes](RELEASE_NOTES.md)
 - [Changelog](CHANGELOG.md)
 - [Citation](CITATION.cff)
@@ -53,10 +58,10 @@ Select Server 1: show tcp received. Configure transport from a selected host's p
 python -m unittest discover -s test -v
 ```
 
-Set QT_QPA_PLATFORM=offscreen for headless GUI tests. The accepted RC1 Hotfix 1 passed all 182 automated tests in both GitHub Actions workflows. This stable version contains the same protocol implementation.
+Set `QT_QPA_PLATFORM=offscreen` for headless GUI testing. GitHub Actions runs the full suite on pushes and pull requests.
 
 ## Model scope
 
-Deterministic in-memory simulation with completed-command playback and snapshots. No real sockets, physical congestion queues, timed STP convergence, adaptive RTO, SACK, ECN or live TCP scheduling. Reno is a simplified single-loss teaching model. Controlled loss occurs before endpoint acceptance after modeled forwarding. Zero-window recovery requires explicit read/resume. Runtime connection/lease/cache state is not saved. Software license selection remains pending.
+Deterministic in-memory simulation with completed-command playback and snapshots. No real sockets, physical congestion queues, timed STP or OSPF convergence, adaptive RTO, SACK, ECN or live TCP scheduling. Reno uses a simplified single-loss teaching model; zero-window recovery requires explicit read/resume. Security mechanisms are educational models rather than vendor implementations. OSPF control-plane events are computed, not actual protocol packets. Runtime connections, learned state, counters and derived routes are not persisted. Consult the guides for protocol-specific limitations. Formal software license selection remains pending.
 
-The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline; do not substitute v0.8 results for the baseline.
+The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline. Cite that version for research conducted with that baseline; do not substitute v0.9 results.

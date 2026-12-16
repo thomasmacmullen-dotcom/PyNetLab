@@ -1,6 +1,6 @@
 # Classroom laboratory catalog
 
-Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
+The 69 projects cover numbered labs 01 through 67, including 16b and 16c. Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
 
 Prerequisites: 01–02 Ethernet and ARP; 03–10 IPv4 and routing; 11–15 VLANs; 16–16c inter-VLAN routing; 17–20 STP.
 
@@ -321,3 +321,61 @@ Evidence: export a trace, explain relevant protocol fields and identify any requ
 | [46: campus transport services](../examples/46_campus_transport_services.json) | Renew DHCP, resolve DNS, send UDP and TCP through router; export Reno history. |
 
 Submit trace, prediction, observed result and explanation. See [Transport guide](TRANSPORT_GUIDE.md).
+
+## Standard ACLs (v0.9)
+
+[47](../examples/47_standard_acl_basics.json), [48](../examples/48_acl_wildcard_masks.json), [49](../examples/49_acl_implicit_deny.json) and [50](../examples/50_acl_direction.json) demonstrate host denial, wildcard masks, implicit deny and outbound filtering. Predict PC 1 ping to 192.168.20.10, inspect IPv4 ACL events and router show access-lists, detach the ACL and retest. Compare rule ordering and reply-path effects.
+
+## Extended ACLs (v0.9)
+
+| Lab | Experiment |
+|---|---|
+| [51](../examples/51_extended_acl_basics.json) | Compare ping to server and VLAN 20 from PC 1. |
+| [52](../examples/52_acl_tcp_port_filtering.json) | TCP connect to 192.168.30.2 port 8080; compare blocked UDP and ping. |
+| [53](../examples/53_acl_udp_dns_filtering.json) | nslookup web.campus.test; compare blocked UDP 9000. |
+| [54](../examples/54_acl_icmp_filtering.json) | Compare blocked ping with permitted TCP connection. |
+
+All four use static client IPs. Observe ACL hit counts and packet decisions. Policies are stateless and return paths must be allowed independently.
+
+## Stateful firewall
+
+- [55](../examples/55_stateful_firewall.json): PC 1 can connect to server TCP 8080, send data, and close. Server cannot initiate a new connection to an inside listener. Inspect `show firewall sessions` and `show firewall` on router.
+- [56](../examples/56_firewall_connection_tracking.json): same topology with extended ACL 100 limiting inside initiation to TCP 8080. Compare successful TCP with denied UDP and ping. Inspect Stateful firewall playback and clear sessions to observe state-dependent return policy.
+
+## Switch port security
+
+- [57](../examples/57_switch_port_security.json): PC 1 ping PC 2 fails due to wrong static MAC on port1. Inspect `show port-security`, recover, then disable or correct policy and retest.
+- [58](../examples/58_sticky_mac_learning.json): ping learns PC 1 MAC; inspect sticky state, save-sticky, save project and reload. Compare static and runtime learning.
+
+## NAT and PAT
+
+[59 static NAT](../examples/59_static_nat.json): ping server from PC 1. [60 dynamic NAT](../examples/60_dynamic_nat.json): ping from PC 1 then PC 2, clear translations and retry. [61 PAT](../examples/61_pat_shared_address.json): send UDP from both PCs to server port 9000, inspect received messages and router translation table; TCP connect to 8080. PAT supports TCP/UDP only.
+
+
+## DHCP snooping and Dynamic ARP Inspection
+
+- [62 DHCP snooping](../examples/62_dhcp_snooping.json): On PC 1 and PC 2, run `ipconfig /renew`, then ping between their assigned addresses. On Switch 1 run `show ip dhcp snooping binding` and `show arp-security`. Turn off trust on the server's port with `arp-trust port3 off`, renew a client and observe the dropped DHCP Offer. Restore trust and renew both clients to rebuild bindings.
+- [63 Dynamic ARP Inspection](../examples/63_dynamic_arp_inspection.json): PC 1 pings 192.168.1.2. PC 2 runs `arp demo-claim 192.168.1.2 192.168.1.10` to submit a synthetic ARP claim inside the simulator. Inspect Switch 1's ARP security filter/counters and PC 1's `arp -a`. Compare with `arp-inspection vlan 1 disable`, repeat the claim, and observe the failed ping. Restore inspection and clear PC 1's cache with `arp -d` before retesting.
+
+## OSPF and Dijkstra shortest-path routing
+
+- [64 OSPF shortest path](../examples/64_ospf_shortest_path.json): From PC 1, ping and traceroute to 192.168.30.10. Router 1 chooses Router 2 then Router 3 (20 transit cost + 1 LAN cost = 21), rather than the direct link (30 + 1). On Router 1 run `show ip route`, `show ip ospf neighbor`, `show ip ospf database` and `show ip ospf spf`. Use the OSPF playback filter. Change Router 1's direct interface using `ospf interface eth2 cost 5`; route cost becomes 6 and traceroute takes the direct path.
+- [65 OSPF link failure](../examples/65_ospf_link_failure.json): Start with the path via Router 2 (cost 11). Select the Router 1–Router 2 cable and use **Toggle link**. The next routing query/ping recalculates the path via Router 4 (cost 31). Restore the link and verify cost 11; disable both of Router 1's transit links to see route withdrawal.
+- [66 OSPF VLAN adjacency](../examples/66_ospf_vlan_adjacency.json): Router 1 and Router 3 are neighbors through Switch 1 on VLAN 10. From Switch 1 issue `switchport port2 access vlan 20`, observe the Router 1 neighbor and route disappear, then restore `switchport port2 access vlan 10`. Toggle Router 1's transit interface passive setting to compare adjacency formation with passive prefix advertising.
+
+The SPF command lists settled routers with distances and predecessors. Convergence is computed immediately, without simulated Hello timers or actual OSPF control packets. Router LAN interfaces are passive and still advertise the attached subnets.
+
+## Graphical configuration exercises
+
+Reuse the existing labs without issuing configuration commands:
+
+1. **52**: Select Router 1 and open **Advanced configuration → ACL rules**. Inspect extended ACL 100 and the **ACL bindings** tab. Add a rule, move it before the relevant existing rule, then click Cancel and verify that traffic behavior is unchanged. Repeat and click OK; inspect hit counts via **Teaching → Security and routing status → ACLs**.
+2. **55**: Inspect the inside interfaces and policy on the Firewall tab. Open the dashboard, start a TCP connection from PC 1, and observe the firewall session while the console remains accessible.
+3. **61**: Inspect the PAT mode, inside/outside interfaces and pool. Open the dashboard's NAT/PAT tab and send UDP messages from both PCs; watch the mappings update.
+4. **63**: Inspect switch DHCP snooping/ARP inspection, trusted ports and static bindings. Compare the drop counter before and after a synthetic false claim. Toggle inspection in the dialog and compare outcomes. Console `arp -d` clears previously poisoned endpoint caches.
+5. **64**: On Router 1 change the OSPF eth2 cost from 30 to 5 via the OSPF tab. Confirm OSPF route cost 6 and a changed traceroute. The dashboard's OSPF and Routes tabs show the recalculated network state.
+
+## Interactive Dijkstra explorer
+
+- [67 Dijkstra explorer](../examples/67_dijkstra_explorer.json): Open **Teaching → Dijkstra algorithm explorer** and choose Router 1. Step through initialization and each iteration. Predict each next settled router before advancing. Router 4 improves from 19 to 13 via Router 3; Router 5 improves from 25 to 15 via Router 4. The final router distances are 0, 7, 9, 13, 15. The route to 192.168.50.0/24 costs 16 (including the passive LAN interface cost). Disable the Router 3–Router 4 link with **Toggle link**, then press **Recalculate from topology** in the explorer. Router 5 now costs 21; compare the two runs and export the CSV. The final route to 192.168.50.0/24 costs 22.
+- Reopen labs 64–66 and use **Previous**/**Next** to examine weighted paths, reconvergence and disconnected VLAN components. The current frame is immutable until recalculation; **Compare runs** compares final distances from consecutive calculations for the same source in the same open project.

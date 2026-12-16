@@ -1,25 +1,16 @@
 # Educator guide
 
-PyNetLab is an introductory undergraduate networking laboratory. It models Ethernet, ARP, ICMP, IPv4 routing, VLANs, trunks, router-on-a-stick a common spanning tree, DHCP, DNS, UDP and TCP transport including flow and congestion control. It sends no real packets.
+Use the [lab catalog](LAB_CATALOG.md) to select exercises from the 69 supplied projects. Ask students to predict, test, inspect evidence, change one variable and explain the result. Assess the reasoning and configuration, not just successful connectivity. Use starter copies so original labs remain unchanged. Lab 20 covers switching and routing, 46 integrates network services and transport, and 67 integrates OSPF with algorithm evidence. The GUI dashboards are runtime snapshots, not live network captures.
 
-## Demonstration workflow
 
-1. Open an example and select Teaching > Fit topology.
-2. Ask students to predict reachability and packet headers before testing.
-3. Select Physical, VLAN, STP, IP, Services or Transport from View to emphasize the relevant layer.
-4. Run a simulated command, select a playback filter and step through the recorded events.
-5. Compare wire tags, switch-local VLAN, MAC addresses and TTL.
-6. Change one configuration parameter and predict the new outcome.
-7. Export the last trace and network summary for evidence.
+## Graphical configuration and operational monitoring
 
-## Suggested sequence
+Select a router or switch and click **Advanced configuration** in the device inspector. All tabs are staged together; select OK to validate and commit, or Cancel to discard. ACL rules are processed in the displayed relative order for each ACL number. Standard ACL rows use action, source and wildcard only; extended ACLs additionally specify protocol, destination and optional conditions such as `eq 443` or `range 1024 2048`. An empty address means any; an empty wildcard with an explicit IPv4 address means a host. Use the dedicated ACL bindings tab to attach rules to interfaces.
 
-Begin with 01–02 for Ethernet, 03–06 for routing, 07–09 for troubleshooting, 11–15 for VLANs, 16–16c for inter-VLAN routing and 17–20 for spanning tree. Continue with 21–32 for DHCP/DNS and 33–46 for transport. See the lab catalog and [transport guide](TRANSPORT_GUIDE.md).
+Open **Teaching → Security and routing status** for a modeless read-only dashboard. Select a router or switch and run traffic in the console; the dashboard updates automatically while visible. Existing console operations still manage clears, sticky-MAC saving and port recovery. Save the topology to retain policy configuration; learned bindings, translations, sessions and counters remain runtime-only. See the lab catalog for graphical activities using labs 52, 55, 61, 63 and 64.
 
-## Assessment
+## Interactive Dijkstra explorer
 
-Ask students to submit a saved JSON topology, expected and observed reachability, a trace and a short explanation. Grade conceptual reasoning, correct configuration and diagnosis. For broken labs, ask for a repaired topology and a description of the original fault. Exports are text evidence, not automatic grades or PCAP files.
+Use **Teaching → Dijkstra algorithm explorer** to walk through the actual OSPF Dijkstra calculation from a selected source. Start with distance zero at the source and infinity for other routers. Each Next action settles the lowest tentative distance and evaluates its outgoing edges; use the relaxation table to explain updates and non-improving comparisons. Green indicates settled nodes and their predecessor relationships; amber indicates tentative distances and candidate edges; blue indicates the current settled router. The graph shows the eligible global area topology, while disconnected routers remain unreachable from the chosen root. Directed costs may differ, and parallel adjacencies are grouped in the drawing with individual edge costs visible in the relaxation table.
 
-## Model limitations
-
-STP is an instantaneous common-tree model; BPDU summaries are not wire packets. VLAN tags and IPv4/ICMP are simplified. Playback replays completed events. DHCP/DNS and transport are simplified; see the network services and transport guides. No timed STP convergence, per-VLAN STP or automated assessment. Back up older files before migrating. Follow institutional requirements when collecting student work for research.
+Have students change a link cost or toggle a link in the main window, then explicitly recalculate without closing the explorer. The comparison tab shows final distance differences for the same root and project. Export CSV to obtain a complete reproducible calculation history and final OSPF route candidates for grading or worksheets. Lab 67 offers five routers with multiple distance improvements. Existing labs 64–66 demonstrate simpler path choice, failure and VLAN adjacency.

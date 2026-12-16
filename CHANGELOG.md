@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.9.0 (stable, 2026-12-15)
+
+Network Security and Dynamic Routing. Promotes accepted RC1 with stable version and release metadata only. Adds ACLs, stateful firewall, port security, NAT/PAT, DHCP snooping, Dynamic ARP Inspection, single-area OSPF and interactive Dijkstra explorer since v0.8. Includes 69 labs and 307 automated test methods.
+
+## 0.9 RC 1 (release candidate)
+
+Feature freeze after Beta 2. Release-focused round-trip, compatibility and cross-protocol regression coverage; consolidated documentation, lab index, release notes and citation metadata. No intentional protocol, dependency or format changes.
+
+## 0.9 Beta 2 (development)
+
+Interactive modeless Dijkstra explorer using recorded iterations of the real OSPF SPF function, directed graph, tentative/settled/predecessor table, relaxation details, step/play navigation, comparison and CSV export. One new lab, eleven engine and three GUI regression tests. Normal forwarding does not retain trace history; format 9 retained.
+
+## 0.9 Beta 1 (development)
+
+Staged graphical router and switch advanced configuration (ACLs, firewall, NAT/PAT, port security, DHCP snooping/ARP inspection and OSPF); modeless auto-refreshing security and routing dashboard, atomic shared validation, targeted runtime invalidation, eleven engine and four GUI regression tests. No new dependencies or project format changes.
+
+## 0.9 Alpha 7 (development)
+
+Hotfix: derive window titles and application metadata from the package version at startup and on project open/save/new; add version-format and GUI title regressions.
+
+Single-area OSPF topology-based neighbors and link-state database, Dijkstra SPF, configurable costs/passive interfaces, automatic route reconvergence, OSPF route table and playback, three labs and seventeen regression tests (sixteen engine, one GUI). Format 9 retained.
+
+## 0.9 Alpha 6 (development)
+
+VLAN-scoped DHCP snooping and Dynamic ARP Inspection, trusted ports, lease-backed and static bindings, simulated ARP claim comparison, counters, playback filter, two labs and twelve regression tests. Format 9 retained.
+
+## 0.9 Alpha 5 (development)
+
+Educational NAT/PAT, tracked reverse translation, proxy ARP, runtime table and filter, three labs and ten tests.
+
+## 0.9 Alpha 4 (development)
+
+Access-port MAC security, static/dynamic/sticky learning, protect/restrict/shutdown, manual recovery and sticky save, security playback, two labs and twelve regression tests.
+
+## 0.9 Alpha 3 (development)
+
+Stateful transit firewall, inside/outside policy, TCP handshake and close tracking, UDP tuple and ICMP echo tracking, runtime expiry/counters, playback filter, two labs and fourteen tests. Format 9 retained.
+
+## 0.9 Alpha 2 (development)
+
+Extended IPv4 ACLs 100–199, protocol/address/port matching, five port operators, protocol and port trace details, ACL denials filter, four labs and fourteen regression tests. Format 9 retained.
+
+## 0.9 Alpha 1 (development)
+
+Standard IPv4 ACLs, wildcard rules, ordered matching, implicit deny, router ingress/forwarded egress enforcement, runtime counters, console, playback filter, format 9 migration and four labs.
+
 ## 0.8.0 (2026-12-10)
 
 Stable transport layer release prepared from accepted RC1 Hotfix 1: UDP, TCP connections, reliable delivery, sliding windows, flow control, optional simplified Reno, transport editor and dashboard, native congestion charts and buffer diagrams, 48 labs, six topology views, 17 playback filters, format 8 and 182 tests. Both accepted candidate workflows passed; v0.6 research baseline preserved.
@@ -135,3 +181,4 @@ Structured frame events, visual playback, protocol colors, timeline, packet insp
 ## 0.3
 
 Frame-driven Ethernet forwarding, logical cable ports, link state, topology deletion, MAC-table inspection, cache reset, regression tests and CI. Router forwarding and STP remain out of scope.
+

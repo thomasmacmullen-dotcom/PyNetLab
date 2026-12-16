@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from . import display_version
 from .graphics import CableItem, DeviceItem
 from .models import Topology
 from .storage import load_topology, save_topology
@@ -41,6 +42,8 @@ from .stp_config import StpDialog
 from .stp import show as show_stp
 from .service_config import ServiceDialog,HelperDialog,RuntimeDialog
 from .transport_config import TransportDialog,TransportStatus
+from .advanced_dialog import AdvancedDialog,AdvancedStatus
+from .spf_dialog import SPFDialog
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
@@ -118,13 +121,15 @@ class NetworkView(QGraphicsView):
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("PyNetLab 0.8 — Network Simulator")
         self.resize(1280, 800)
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
+        self.advanced_status=None
+        self.spf_explorer=None
         self.current_file: Path | None = None
+        self._update_window_title()
         self.node_items: dict[str, DeviceItem] = {}
         self.cable_items: dict[str, CableItem] = {}
         self._placement_offset = 0
@@ -190,7 +195,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -293,6 +298,8 @@ class MainWindow(QMainWindow):
             self.console_output.append("\n".join(trace))
         self.command_edit.clear()
         self.console_output.ensureCursorVisible()
+        if self.advanced_status is not None and self.advanced_status.isVisible():
+            self.advanced_status.refresh()
 
     def _build_palette(self) -> QWidget:
         panel = QFrame(self)
@@ -384,6 +391,10 @@ class MainWindow(QMainWindow):
         self.helper_button.clicked.connect(self._configure_helpers)
         self.helper_button.setEnabled(False)
         layout.addWidget(self.helper_button)
+        self.advanced_button=QPushButton("Advanced configuration")
+        self.advanced_button.clicked.connect(self._configure_advanced)
+        self.advanced_button.setEnabled(False)
+        layout.addWidget(self.advanced_button)
         layout.addStretch(1)
         self._set_property_fields_enabled(False)
         return panel
@@ -398,6 +409,7 @@ class MainWindow(QMainWindow):
         self.service_button.setEnabled(False)
         self.transport_button.setEnabled(False)
         self.helper_button.setEnabled(False)
+        self.advanced_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
@@ -437,6 +449,41 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _show_spf_explorer(self):
+        if self.spf_explorer is None:
+            self.spf_explorer=SPFDialog(lambda:self.simulator,self)
+        elif self.spf_explorer.simulator is not self.simulator:
+            self.spf_explorer.recalculate()
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)==1:
+            index=self.spf_explorer.source.findData(selected[0].device.id)
+            if index>=0: self.spf_explorer.source.setCurrentIndex(index)
+        self.spf_explorer.show()
+        self.spf_explorer.graph.fit_graph()
+        self.spf_explorer.raise_()
+        self.spf_explorer.activateWindow()
+
+    def _show_advanced_status(self):
+        if self.advanced_status is None:
+            self.advanced_status=AdvancedStatus(lambda:self.simulator,self)
+        self.advanced_status.refresh()
+        self.advanced_status.show()
+        self.advanced_status.raise_()
+        self.advanced_status.activateWindow()
+
+    def _configure_advanced(self):
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)!=1 or selected[0].device.device_type not in ("router","switch"):
+            return
+        dialog=AdvancedDialog(self.simulator,selected[0].device,self)
+        if dialog.exec() and dialog.changed:
+            self.playback.clear()
+            self._refresh_stp_styles()
+            self._selection_changed()
+            self.statusBar().showMessage("Advanced configuration updated.",4000)
+            if self.advanced_status is not None:
+                self.advanced_status.refresh()
 
     def _show_transport_status(self):
         TransportStatus(self.simulator,self).exec()
@@ -664,6 +711,7 @@ class MainWindow(QMainWindow):
         self.service_button.setEnabled(device.device_type in ("pc","server"))
         self.transport_button.setEnabled(device.device_type in ("pc","server"))
         self.helper_button.setEnabled(device.device_type=="router")
+        self.advanced_button.setEnabled(device.device_type in ("router","switch"))
 
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
@@ -709,6 +757,13 @@ class MainWindow(QMainWindow):
         self._refresh_stp_styles()
         self._selection_changed()
 
+    def _update_window_title(self) -> None:
+        label = f"PyNetLab {display_version()}"
+        if self.current_file is None:
+            self.setWindowTitle(f"{label} — Network Simulator")
+        else:
+            self.setWindowTitle(f"{self.current_file.name} — {label}")
+
     def _new_project(self) -> None:
         if self.topology.devices or self.topology.cables:
             answer = QMessageBox.question(
@@ -728,7 +783,7 @@ class MainWindow(QMainWindow):
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
-        self.setWindowTitle("PyNetLab 0.8 — Network Simulator")
+        self._update_window_title()
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> None:
@@ -746,7 +801,7 @@ class MainWindow(QMainWindow):
         try:
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self.setWindowTitle(f"{file_path.name} — PyNetLab 0.8")
+            self._update_window_title()
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
@@ -769,7 +824,8 @@ class MainWindow(QMainWindow):
             self.current_file = Path(selected_path)
             self._rebuild_scene()
             self._refresh_console_devices()
-            self.setWindowTitle(f"{self.current_file.name} — PyNetLab 0.8")
+            self._update_window_title()
             self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))
+

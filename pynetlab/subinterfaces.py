@@ -108,6 +108,14 @@ def remove_subinterface(device,name):
         raise ValueError("Remove static routes using this subinterface first.")
     if port.id in device.dhcp_helpers:
         raise ValueError('Remove DHCP helper from this subinterface first.')
+    if port.id in device.acl_bindings:
+        raise ValueError('Remove ACL bindings from this subinterface first.')
+    if port.id in device.firewall_inside:
+        raise ValueError('Remove firewall inside designation from this subinterface first.')
+    if device.nat and (port.id==device.nat['outside'] or port.id in device.nat['inside']):
+        raise ValueError('Remove NAT configuration before deleting this interface.')
+    if port.id in device.ospf.get('interfaces',{}):
+        raise ValueError('Remove OSPF interface configuration before deleting this interface.')
     device.interfaces.remove(port)
 
 def interface_lines(device):
@@ -116,3 +124,4 @@ def interface_lines(device):
         encap=(f" dot1q {p.vlan_id}"+(" native" if p.native else "")) if p.parent_id else ""
         lines.append(f"{p.name} {p.ip_address or 'unassigned'} / {p.subnet_mask} {'enabled' if interface_up(device,p) else 'disabled'}{encap} {p.mac_address}")
     return lines
+

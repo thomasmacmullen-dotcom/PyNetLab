@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 Beta 1 (development)
+
+Staged graphical router and switch advanced configuration (ACLs, firewall, NAT/PAT, port security, DHCP snooping/ARP inspection and OSPF); modeless auto-refreshing security and routing dashboard, atomic shared validation, targeted runtime invalidation, eleven engine and four GUI regression tests. No new dependencies or project format changes.
+
 ## 0.9 Alpha 7 (development)
 
 Hotfix: derive window titles and application metadata from the package version at startup and on project open/save/new; add version-format and GUI title regressions.

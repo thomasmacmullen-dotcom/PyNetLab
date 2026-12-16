@@ -364,3 +364,13 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 - [66 OSPF VLAN adjacency](../examples/66_ospf_vlan_adjacency.json): Router 1 and Router 3 are neighbors through Switch 1 on VLAN 10. From Switch 1 issue `switchport port2 access vlan 20`, observe the Router 1 neighbor and route disappear, then restore `switchport port2 access vlan 10`. Toggle Router 1's transit interface passive setting to compare adjacency formation with passive prefix advertising.
 
 The SPF command lists settled routers with distances and predecessors. Convergence is computed immediately, without simulated Hello timers or actual OSPF control packets. Router LAN interfaces are passive and still advertise the attached subnets.
+
+## Beta 1 graphical configuration exercises
+
+Reuse the existing labs without issuing configuration commands:
+
+1. **52**: Select Router 1 and open **Advanced configuration → ACL rules**. Inspect extended ACL 100 and the **ACL bindings** tab. Add a rule, move it before the relevant existing rule, then click Cancel and verify that traffic behavior is unchanged. Repeat and click OK; inspect hit counts via **Teaching → Security and routing status → ACLs**.
+2. **55**: Inspect the inside interfaces and policy on the Firewall tab. Open the dashboard, start a TCP connection from PC 1, and observe the firewall session while the console remains accessible.
+3. **61**: Inspect the PAT mode, inside/outside interfaces and pool. Open the dashboard's NAT/PAT tab and send UDP messages from both PCs; watch the mappings update.
+4. **63**: Inspect switch DHCP snooping/ARP inspection, trusted ports and static bindings. Compare the drop counter before and after a synthetic false claim. Toggle inspection in the dialog and compare outcomes. Console `arp -d` clears previously poisoned endpoint caches.
+5. **64**: On Router 1 change the OSPF eth2 cost from 30 to 5 via the OSPF tab. Confirm OSPF route cost 6 and a changed traceroute. The dashboard's OSPF and Routes tabs show the recalculated network state.

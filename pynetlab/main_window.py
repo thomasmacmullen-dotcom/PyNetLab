@@ -42,6 +42,7 @@ from .stp_config import StpDialog
 from .stp import show as show_stp
 from .service_config import ServiceDialog,HelperDialog,RuntimeDialog
 from .transport_config import TransportDialog,TransportStatus
+from .advanced_dialog import AdvancedDialog,AdvancedStatus
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
@@ -124,6 +125,7 @@ class MainWindow(QMainWindow):
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
+        self.advanced_status=None
         self.current_file: Path | None = None
         self._update_window_title()
         self.node_items: dict[str, DeviceItem] = {}
@@ -191,7 +193,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -294,6 +296,8 @@ class MainWindow(QMainWindow):
             self.console_output.append("\n".join(trace))
         self.command_edit.clear()
         self.console_output.ensureCursorVisible()
+        if self.advanced_status is not None and self.advanced_status.isVisible():
+            self.advanced_status.refresh()
 
     def _build_palette(self) -> QWidget:
         panel = QFrame(self)
@@ -385,6 +389,10 @@ class MainWindow(QMainWindow):
         self.helper_button.clicked.connect(self._configure_helpers)
         self.helper_button.setEnabled(False)
         layout.addWidget(self.helper_button)
+        self.advanced_button=QPushButton("Advanced configuration")
+        self.advanced_button.clicked.connect(self._configure_advanced)
+        self.advanced_button.setEnabled(False)
+        layout.addWidget(self.advanced_button)
         layout.addStretch(1)
         self._set_property_fields_enabled(False)
         return panel
@@ -399,6 +407,7 @@ class MainWindow(QMainWindow):
         self.service_button.setEnabled(False)
         self.transport_button.setEnabled(False)
         self.helper_button.setEnabled(False)
+        self.advanced_button.setEnabled(False)
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
@@ -438,6 +447,27 @@ class MainWindow(QMainWindow):
         if not ok:
             return None
         return free[0].id if choice == labels[0] else next(i.id for i in free if i.name == choice)
+
+    def _show_advanced_status(self):
+        if self.advanced_status is None:
+            self.advanced_status=AdvancedStatus(lambda:self.simulator,self)
+        self.advanced_status.refresh()
+        self.advanced_status.show()
+        self.advanced_status.raise_()
+        self.advanced_status.activateWindow()
+
+    def _configure_advanced(self):
+        selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
+        if len(selected)!=1 or selected[0].device.device_type not in ("router","switch"):
+            return
+        dialog=AdvancedDialog(self.simulator,selected[0].device,self)
+        if dialog.exec() and dialog.changed:
+            self.playback.clear()
+            self._refresh_stp_styles()
+            self._selection_changed()
+            self.statusBar().showMessage("Advanced configuration updated.",4000)
+            if self.advanced_status is not None:
+                self.advanced_status.refresh()
 
     def _show_transport_status(self):
         TransportStatus(self.simulator,self).exec()
@@ -665,6 +695,7 @@ class MainWindow(QMainWindow):
         self.service_button.setEnabled(device.device_type in ("pc","server"))
         self.transport_button.setEnabled(device.device_type in ("pc","server"))
         self.helper_button.setEnabled(device.device_type=="router")
+        self.advanced_button.setEnabled(device.device_type in ("router","switch"))
 
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):

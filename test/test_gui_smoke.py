@@ -348,6 +348,82 @@ class GuiSmokeTests(unittest.TestCase):
         window.playback.step()
 
 
+    def test_advanced_router_editor_accept_cancel(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedDialog
+        from pynetlab.advanced_config import snapshot
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"64_ospf_shortest_path.json")
+        sim=NetworkSimulator(t)
+        router=t.get_device("r1")
+        before=snapshot(router)
+        dialog=AdvancedDialog(sim,router)
+        table=dialog.fields["ospf_interfaces"].table
+        row=next(i for i in range(table.rowCount()) if table.cellWidget(i,0).currentText()=="eth2")
+        table.item(row,1).setText("5")
+        dialog.reject()
+        self.assertEqual(snapshot(router),before)
+        dialog=AdvancedDialog(sim,router)
+        table=dialog.fields["ospf_interfaces"].table
+        table.item(row,1).setText("5")
+        dialog.save()
+        self.assertEqual(dialog.result(),1)
+        self.assertEqual(dialog.changed,{"ospf"})
+        self.assertEqual(sim.lookup_route(router,"192.168.30.10")[3],6)
+
+    def test_advanced_switch_editor_and_invalid_atomic(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from PySide6.QtCore import Qt
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedDialog
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"63_dynamic_arp_inspection.json")
+        sim=NetworkSimulator(t)
+        sw=t.get_device("sw")
+        dialog=AdvancedDialog(sim,sw)
+        before=t.to_dict()
+        dialog.fields["inspection"].item(0).setCheckState(Qt.CheckState.Unchecked)
+        table=dialog.fields["arp_static"].table
+        old=table.item(0,1).text()
+        table.item(0,1).setText("invalid")
+        with patch("pynetlab.advanced_dialog.QMessageBox.warning"):
+            dialog.save()
+        self.assertEqual(t.to_dict(),before)
+        table.item(0,1).setText(old)
+        dialog.save()
+        self.assertEqual(sw.arp_security["inspection"],[])
+        self.assertEqual(dialog.changed,{"arp_security"})
+
+    def test_advanced_dashboard_tracks_traffic_and_project(self):
+        from pathlib import Path
+        from pynetlab.networking import NetworkSimulator
+        from pynetlab.advanced_dialog import AdvancedStatus
+        from pynetlab.models import Topology
+        t=load_topology(Path(__file__).resolve().parents[1]/"examples"/"61_pat_shared_address.json")
+        self.window.topology=t
+        self.window.simulator=NetworkSimulator(t)
+        dialog=AdvancedStatus(lambda:self.window.simulator,self.window)
+        dialog.device.setCurrentIndex(dialog.device.findData("r"))
+        self.assertIn("Active mappings: 0",dialog.views["NAT/PAT"].toPlainText())
+        self.assertTrue(self.window.simulator.udp_send("a","192.168.30.2",9000,"hello",9001).success)
+        dialog.refresh()
+        self.assertIn("Active mappings: 1",dialog.views["NAT/PAT"].toPlainText())
+        self.window.simulator=NetworkSimulator(Topology())
+        dialog.refresh()
+        self.assertIn("Add a router",dialog.views["Status"].toPlainText())
+        dialog.close()
+
+    def test_advanced_inspector_availability(self):
+        window=self.window
+        self.assertFalse(window.advanced_button.isEnabled())
+        window._add_device("router")
+        self.assertTrue(window.advanced_button.isEnabled())
+        window._add_device("switch")
+        self.assertTrue(window.advanced_button.isEnabled())
+        window._add_device("pc")
+        self.assertFalse(window.advanced_button.isEnabled())
+
+
 if __name__ == "__main__":
     unittest.main()
 

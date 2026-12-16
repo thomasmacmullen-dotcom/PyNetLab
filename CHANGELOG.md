@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9 RC 1 (release candidate)
+
+Feature freeze after Beta 2. Release-focused round-trip, compatibility and cross-protocol regression coverage; consolidated documentation, lab index, release notes and citation metadata. No intentional protocol, dependency or format changes.
+
 ## 0.9 Beta 2 (development)
 
 Interactive modeless Dijkstra explorer using recorded iterations of the real OSPF SPF function, directed graph, tentative/settled/predecessor table, relaxation details, step/play navigation, comparison and CSV export. One new lab, eleven engine and three GUI regression tests. Normal forwarding does not retain trace history; format 9 retained.

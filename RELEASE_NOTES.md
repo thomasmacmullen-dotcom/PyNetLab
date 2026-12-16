@@ -1,3 +1,25 @@
+# PyNetLab v0.9 RC 1: Network Security and Dynamic Routing
+
+Feature-frozen release candidate for testing, not a stable release.
+
+## Highlights since v0.8
+
+- Standard and extended IPv4 ACLs, stateful firewall, switch port security, NAT/PAT, DHCP snooping and Dynamic ARP Inspection.
+- Single-area OSPF and Dijkstra SPF with cost changes, failure recovery and route withdrawal.
+- Graphical advanced configuration and modeless security/routing monitoring.
+- Interactive Dijkstra algorithm explorer using the actual SPF implementation, including step navigation, relaxations, comparison and CSV evidence.
+- 21 additional lab projects (69 total), six topology views, 24 playback filters, project format 9.
+
+## RC 1 validation
+
+The candidate adds regression coverage for all example project file round-trips, early-format migration and combined security/routing behavior. It introduces no intended protocol or dependency changes from Beta 2. See the GitHub Actions run attached to the candidate commit for full automated validation. Manual acceptance and stable publication are separate steps.
+
+## Compatibility and limits
+
+Formats 1–8 open in format 9; retain separate copies when upgrading. Runtime state is not saved. PyNetLab sends no real traffic. See the [security and routing guide](docs/SECURITY_ROUTING_GUIDE.md) and [transport guide](docs/TRANSPORT_GUIDE.md) for model limitations. Formal software license selection remains pending. The v0.8 stable release and frozen v0.6 research baseline are unchanged.
+
+## Prior releases
+
 # PyNetLab v0.8: Transport Layer
 
 Stable release prepared December 10, 2026.
@@ -29,3 +51,4 @@ Both RC1 GitHub Actions workflows completed successfully; RC1 contains 126 autom
 
 ## Known limitations
 All traffic is modeled. DHCP lease duration is metadata; renew repeats DORA; one helper per interface; no relay chaining or Option 82. DNS is local authoritative simulation with positive cache; no external recursion, TCP fallback or DNSSEC. Runtime leases and cache are not saved. UDP probes do not check application listeners. Formal software license selection remains pending.
+

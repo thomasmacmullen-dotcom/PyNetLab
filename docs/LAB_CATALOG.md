@@ -1,6 +1,6 @@
 # Classroom laboratory catalog
 
-Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
+The 69 projects cover numbered labs 01 through 67, including 16b and 16c. Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
 
 Prerequisites: 01–02 Ethernet and ARP; 03–10 IPv4 and routing; 11–15 VLANs; 16–16c inter-VLAN routing; 17–20 STP.
 
@@ -324,9 +324,9 @@ Submit trace, prediction, observed result and explanation. See [Transport guide]
 
 ## Standard ACLs (v0.9)
 
-Labs 47–50 demonstrate host denial, wildcard masks, implicit deny and outbound filtering. Predict PC 1 ping to 192.168.20.10, inspect IPv4 ACL events and router show access-lists, detach the ACL and retest. Compare rule ordering and reply-path effects.
+[47](../examples/47_standard_acl_basics.json), [48](../examples/48_acl_wildcard_masks.json), [49](../examples/49_acl_implicit_deny.json) and [50](../examples/50_acl_direction.json) demonstrate host denial, wildcard masks, implicit deny and outbound filtering. Predict PC 1 ping to 192.168.20.10, inspect IPv4 ACL events and router show access-lists, detach the ACL and retest. Compare rule ordering and reply-path effects.
 
-## Extended ACLs (v0.9 Alpha 2)
+## Extended ACLs (v0.9)
 
 | Lab | Experiment |
 |---|---|
@@ -349,7 +349,7 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 
 ## NAT and PAT
 
-59 static NAT: ping server from PC 1. 60 dynamic NAT: ping from PC 1 then PC 2, clear translations and retry. 61 PAT: send UDP from both PCs to server port 9000, inspect received messages and router translation table; TCP connect to 8080. PAT supports TCP/UDP only.
+[59 static NAT](../examples/59_static_nat.json): ping server from PC 1. [60 dynamic NAT](../examples/60_dynamic_nat.json): ping from PC 1 then PC 2, clear translations and retry. [61 PAT](../examples/61_pat_shared_address.json): send UDP from both PCs to server port 9000, inspect received messages and router translation table; TCP connect to 8080. PAT supports TCP/UDP only.
 
 
 ## DHCP snooping and Dynamic ARP Inspection
@@ -365,7 +365,7 @@ All four use static client IPs. Observe ACL hit counts and packet decisions. Pol
 
 The SPF command lists settled routers with distances and predecessors. Convergence is computed immediately, without simulated Hello timers or actual OSPF control packets. Router LAN interfaces are passive and still advertise the attached subnets.
 
-## Beta 1 graphical configuration exercises
+## Graphical configuration exercises
 
 Reuse the existing labs without issuing configuration commands:
 
@@ -375,7 +375,7 @@ Reuse the existing labs without issuing configuration commands:
 4. **63**: Inspect switch DHCP snooping/ARP inspection, trusted ports and static bindings. Compare the drop counter before and after a synthetic false claim. Toggle inspection in the dialog and compare outcomes. Console `arp -d` clears previously poisoned endpoint caches.
 5. **64**: On Router 1 change the OSPF eth2 cost from 30 to 5 via the OSPF tab. Confirm OSPF route cost 6 and a changed traceroute. The dashboard's OSPF and Routes tabs show the recalculated network state.
 
-## Beta 2 interactive Dijkstra explorer
+## Interactive Dijkstra explorer
 
 - [67 Dijkstra explorer](../examples/67_dijkstra_explorer.json): Open **Teaching → Dijkstra algorithm explorer** and choose Router 1. Step through initialization and each iteration. Predict each next settled router before advancing. Router 4 improves from 19 to 13 via Router 3; Router 5 improves from 25 to 15 via Router 4. The final router distances are 0, 7, 9, 13, 15. The route to 192.168.50.0/24 costs 16 (including the passive LAN interface cost). Disable the Router 3–Router 4 link with **Toggle link**, then press **Recalculate from topology** in the explorer. Router 5 now costs 21; compare the two runs and export the CSV. The final route to 192.168.50.0/24 costs 22.
 - Reopen labs 64–66 and use **Previous**/**Next** to examine weighted paths, reconvergence and disconnected VLAN components. The current frame is immutable until recalculation; **Compare runs** compares final distances from consecutive calculations for the same source in the same open project.

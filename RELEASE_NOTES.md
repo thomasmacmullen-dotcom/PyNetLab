@@ -1,3 +1,23 @@
+# PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
+
+Development build. Adds a seven-layer OSI packet field inspector, per-field decimal/hex/binary representations, searchable diagnostic timeline, event seeking and previous navigation, labeled packet animation, event summary counters and filtered CSV export. Includes an IPv4/IPv6 subnet calculator with network/host bit visualization. Existing format 11, 76 labs and protocol behavior are unchanged. All visualizations represent modeled events rather than actual raw traffic. See [diagnostics guide](docs/DIAGNOSTICS_GUIDE.md).
+
+# PyNetLab v1.0 Alpha 3: Classroom Activity Framework
+
+Development build. Embeds classroom instructions and weighted objectives in project format 11 (reads formats 1–10). Includes student and instructor views, graphical objective authoring, isolated checks and text completion reports, plus three activities (72–74). Student and instructor views are not security roles; reports are formative evidence rather than authenticated grades. Existing IPv4/IPv6 protocol behavior is unchanged. See [classroom guide](docs/CLASSROOM_ACTIVITY_GUIDE.md).
+
+# PyNetLab v1.0 Alpha 2: IPv6 Fundamentals
+
+Development build. Adds static IPv6 configuration and automatic MAC-derived link-local addresses, simulated Neighbor Solicitation and Advertisement, separate neighbor cache, ICMPv6 echo, connected/static routing with Hop Limit and longest prefix, and dual-stack operation. Includes four labs (68–71), one IPv6 topology view, three IPv6-related playback filters, a teaching menu configuration dialog and console commands. Project format 10 reads formats 1–9; retain original copies because v0.9 cannot read format 10. IPv4 security policies and application protocols do not apply to IPv6; shared Ethernet VLAN, STP and port-security logic does. See [IPv6 guide](docs/IPV6_GUIDE.md) for model limitations.
+
+# PyNetLab v1.0 Alpha 1 Update 1: Editor Safety and Polish
+
+Development build. Adds up to 100 topology history snapshots, undo/redo for configuration edits, grouped device drags, unsaved-state indicators and Save/Discard/Cancel prompts on replacement or exit. Recovery snapshots are written locally after a 1.5-second delay and offered at startup or via File > Recover unsaved project. Recovered projects are unsaved copies. Runtime state is not undoable or recovered. Adds compact, type-specific equipment symbols. No protocol, dependencies or project format changes.
+
+# PyNetLab v1.0 Alpha 1: Welcome and Laboratory Browser
+
+Development build, not a stable release. Includes a startup welcome screen, search and topic filtering of all 69 labs, recent project history and working-copy protection for bundled examples. Use File > Welcome and lab browser to reopen it. The startup preference is stored locally with recent files; missing files are omitted. The existing simulator is unchanged. Undo/redo, recovery and further visual polish are deferred to later milestones. Project format 9 retained.
+
 # PyNetLab v0.9: Network Security and Dynamic Routing
 
 Stable release prepared December 15, 2026, following maintainer acceptance of RC1.

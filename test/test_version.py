@@ -9,6 +9,7 @@ class VersionTests(unittest.TestCase):
             ("0.9.0a7","0.9 Alpha 7"),
             ("0.9.0b2","0.9 Beta 2"),
             ("1.0.0rc1","1.0 RC 1"),
+            ("1.0.0a1.post1","1.0 Alpha 1 Update 1"),
             ("1.2.3a4","1.2.3 Alpha 4"),
             ("1.0.0","1.0.0"),
         ]:

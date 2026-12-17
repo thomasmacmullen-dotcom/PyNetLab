@@ -1,8 +1,8 @@
-# PyNetLab v0.9: Network Security and Dynamic Routing
+# PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 0.9 is the stable release following accepted RC1. The previous v0.8 release and frozen v0.6 research baseline remain available.
+Version 1.0 Alpha 4 adds an OSI field inspector, searchable diagnostic timeline with CSV export, labeled packet playback, and an IPv4/IPv6 subnet calculator. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -13,7 +13,13 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-Open a project from `examples/` and save a separate copy before editing. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
+On startup, use the welcome screen to start a blank topology, open a project, reopen recent projects, or search and filter the 76 bundled labs. Opening a bundled lab starts an unsaved working copy; Save asks for a new file outside the examples folder. Reopen the welcome screen from File > Welcome and lab browser. You can turn off the startup screen there. Select a device and use the console `help` command. Use Teaching > Fit topology to fit the workspace and playback filters to isolate events.
+
+## Editor safety
+
+Use Edit > Undo topology edit (Ctrl+Z) or Redo topology edit (Ctrl+Y or Ctrl+Shift+Z). Configuration changes and a complete drag are grouped into individual history entries; read-only commands do not create entries. Up to 100 configuration snapshots are retained in memory. Undo/redo resets simulator runtime (including packet playback and derived protocol state), but does not alter saved files. An asterisk indicates unsaved configuration; opening, creating or closing a project prompts to Save, Discard or Cancel. Native text fields retain their normal editing shortcuts.
+
+Dirty projects are written to a local recovery snapshot about 1.5 seconds after an edit. The next launch checks for available snapshots; File > Recover unsaved project can also reopen them as unsaved copies. Successful saves, explicit discards and returning to the saved state clear the current snapshot. Snapshots do not contain live protocol state and may lag the most recent edit if the application terminates abruptly.
 
 ## Features
 
@@ -24,7 +30,17 @@ Open a project from `examples/` and save a separate copy before editing. Select 
 - Standard and extended ACLs, stateful firewall, switch port security, static/dynamic NAT and TCP/UDP PAT, DHCP snooping and Dynamic ARP Inspection.
 - Single-area OSPF with weighted, deterministic Dijkstra shortest-path routing, link failure and reconvergence.
 - Graphical advanced configuration, live read-only security/routing and transport dashboards, and interactive Dijkstra explorer with step playback and CSV export.
-- Six topology views, 24 event filters and 69 example projects (numbered 01 through 67, including 16b and 16c). Project format 9 can open formats 1 through 8; save upgraded copies separately.
+- Seven topology views, 27 event filters and 76 example projects (numbered 01 through 74, including 16b and 16c). Project format 11 can open formats 1 through 10; save upgraded copies separately.
+
+- Static IPv6 interfaces, automatic link-local addresses, Neighbor Discovery, ICMPv6 echo, connected/static IPv6 routing and dual-stack labs. See the [IPv6 guide](docs/IPV6_GUIDE.md).
+
+## Visualization and diagnostics
+
+Use Teaching > Diagnostic timeline / packet inspector after running a command; filter/search events, seek, inspect individual modeled fields in hex and binary and export CSV. Teaching > Subnet calculator provides IPv4 and IPv6 subnet arithmetic with colored network/host bits. See the [diagnostics guide](docs/DIAGNOSTICS_GUIDE.md).
+
+## Classroom activities
+
+Open labs 72–74 from the Classroom activities category, or create your own activity via Teaching > Classroom activity and Instructor view. Checks run on isolated configuration copies; results are formative, not secured grades. See the [classroom guide](docs/CLASSROOM_ACTIVITY_GUIDE.md).
 
 ## Try the Dijkstra explorer
 

@@ -745,3 +745,63 @@ class WelcomeGuiTests(unittest.TestCase):
         self.assertIsNone(w.topology.activity)
         w._redo()
         self.assertEqual(w.topology.activity["title"],"Practice")
+
+    def test_diagnostic_timeline_search_seek_and_export(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from pynetlab.lab_catalog import discover_labs
+        w=self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number=="68")))
+        w.visual_checkbox.setChecked(False)
+        w.command_edit.setText("ping6 2001:db8:1::11")
+        w._run_command()
+        dock=w.playback
+        self.assertTrue(dock.all_events)
+        self.assertTrue(dock.isHidden())
+        w._show_diagnostics()
+        self.assertFalse(dock.isHidden())
+        dock.search.setText("Neighbor Solicitation")
+        self.assertTrue(dock.events)
+        self.assertTrue(all("Neighbor Solicitation" in e.message or (e.frame and "Neighbor Solicitation" in e.frame.payload) for e in dock.events))
+        dock.select_event(0)
+        self.assertIn("filtered 1/",dock.position.text())
+        self.assertEqual(dock.inspector.tree.topLevelItemCount(),7)
+        dock.search.clear()
+        dock.scrub.setValue(len(dock.events))
+        self.assertEqual(dock.index,len(dock.events)-1)
+        dock.previous()
+        self.assertEqual(dock.index,len(dock.events)-2)
+        path=Path(self.folder.name)/"timeline.csv"
+        with patch("pynetlab.playback.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+            dock.export_timeline()
+        self.assertIn("Event order,Kind,Protocol",path.read_text())
+        dock.search.setText("impossible query xyz")
+        self.assertFalse(dock.events)
+        self.assertFalse(dock.scrub.isEnabled())
+
+    def test_inspector_select_field_and_clear(self):
+        from pynetlab.diagnostic_dialog import PacketInspector
+        from pynetlab.networking import EthernetFrame, SimulationEvent
+        p=PacketInspector()
+        p.show_event(SimulationEvent("transmit","ARP",frame=EthernetFrame(
+            "02:00:00:00:00:01","ff:ff:ff:ff:ff:ff","ARP request","10.0.0.1","10.0.0.2")))
+        root=p.tree.topLevelItem(5)
+        ethernet=root.child(0)
+        item=ethernet.child(0)
+        p.tree.setCurrentItem(item)
+        self.assertIn("Hex: 0xFFFFFFFFFFFF",p.field.toPlainText())
+        self.assertIn("Width: 48 bits",p.field.toPlainText())
+        p.show_event(None)
+        self.assertIn("No packet fields",p.field.toPlainText())
+
+    def test_subnet_calculator_examples_and_invalid_input(self):
+        from pynetlab.diagnostic_dialog import SubnetCalculator
+        dialog=SubnetCalculator(self.window)
+        self.assertIn("192.168.1.64/26",dialog.output.toPlainText())
+        dialog.ipv6_example()
+        self.assertIn("Same subnet",dialog.output.toPlainText())
+        self.assertIn("18,446,744,073,709,551,616",dialog.output.toPlainText())
+        dialog.address.setText("broken")
+        dialog.calculate()
+        self.assertTrue(dialog.error.text())
+        self.assertFalse(dialog.output.toPlainText())

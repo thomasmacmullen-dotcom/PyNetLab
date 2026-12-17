@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Alpha 4 (development)
+
+Visualization and diagnostics: seven-layer OSI field inspector, decimal/hex/binary encodings of recorded fields, combined event search and protocol filters, event seek/previous, labeled playback markers, diagnostic counters and filtered CSV export, IPv4/IPv6 subnet calculator. Records events even when automatic playback is off. No actual packet capture, new protocols, dependencies, labs or file-format changes.
+
 ## 1.0 Alpha 3 (development)
 
 Classroom activity framework: embedded instructions, eleven declarative configuration and reachability check types, weighted feedback, staged instructor authoring, student view, local text reports, and three troubleshooting activities. Format 11 migrates 1–10. Checks isolate runtime; modes and reports are not secure assessment controls.

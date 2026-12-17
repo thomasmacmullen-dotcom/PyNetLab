@@ -1,8 +1,8 @@
-# PyNetLab v1.0 Alpha 3: Classroom Activity Framework
+# PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Alpha 3 adds embedded classroom instructions, weighted objective checks, student/instructor views and local completion reports. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 Alpha 4 adds an OSI field inspector, searchable diagnostic timeline with CSV export, labeled packet playback, and an IPv4/IPv6 subnet calculator. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Quick start
 
@@ -33,6 +33,10 @@ Dirty projects are written to a local recovery snapshot about 1.5 seconds after 
 - Seven topology views, 27 event filters and 76 example projects (numbered 01 through 74, including 16b and 16c). Project format 11 can open formats 1 through 10; save upgraded copies separately.
 
 - Static IPv6 interfaces, automatic link-local addresses, Neighbor Discovery, ICMPv6 echo, connected/static IPv6 routing and dual-stack labs. See the [IPv6 guide](docs/IPV6_GUIDE.md).
+
+## Visualization and diagnostics
+
+Use Teaching > Diagnostic timeline / packet inspector after running a command; filter/search events, seek, inspect individual modeled fields in hex and binary and export CSV. Teaching > Subnet calculator provides IPv4 and IPv6 subnet arithmetic with colored network/host bits. See the [diagnostics guide](docs/DIAGNOSTICS_GUIDE.md).
 
 ## Classroom activities
 

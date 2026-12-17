@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
+
+Development build. Adds a seven-layer OSI packet field inspector, per-field decimal/hex/binary representations, searchable diagnostic timeline, event seeking and previous navigation, labeled packet animation, event summary counters and filtered CSV export. Includes an IPv4/IPv6 subnet calculator with network/host bit visualization. Existing format 11, 76 labs and protocol behavior are unchanged. All visualizations represent modeled events rather than actual raw traffic. See [diagnostics guide](docs/DIAGNOSTICS_GUIDE.md).
+
 # PyNetLab v1.0 Alpha 3: Classroom Activity Framework
 
 Development build. Embeds classroom instructions and weighted objectives in project format 11 (reads formats 1–10). Includes student and instructor views, graphical objective authoring, isolated checks and text completion reports, plus three activities (72–74). Student and instructor views are not security roles; reports are formative evidence rather than authenticated grades. Existing IPv4/IPv6 protocol behavior is unchanged. See [classroom guide](docs/CLASSROOM_ACTIVITY_GUIDE.md).

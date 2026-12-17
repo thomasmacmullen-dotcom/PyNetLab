@@ -7,9 +7,9 @@ from pynetlab.lab_catalog import discover_labs, filter_labs, recent_paths, is_bu
 class LabCatalogTests(unittest.TestCase):
     def test_all_examples_discovered_and_ordered(self):
         labs = discover_labs()
-        self.assertEqual(len(labs), 73)
+        self.assertEqual(len(labs), 76)
         self.assertEqual([l.number for l in labs[15:19]], ["16", "16b", "16c", "17"])
-        self.assertEqual(labs[-1].number, "71")
+        self.assertEqual(labs[-1].number, "74")
         self.assertTrue(all(is_bundled_lab(l.path) for l in labs))
 
     def test_search_by_topic_and_number(self):

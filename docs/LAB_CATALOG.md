@@ -1,6 +1,6 @@
 # Classroom laboratory catalog
 
-The 73 projects cover numbered labs 01 through 71, including 16b and 16c. Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
+The 76 projects cover numbered labs 01 through 74, including 16b and 16c. Open a copy of each example. Predict reachability before testing. Run the indicated command as PC 1. The expected results refer to the original supplied topology. Submit configuration evidence, a trace and your explanation. See the student and educator guides.
 
 Prerequisites: 01–02 Ethernet and ARP; 03–10 IPv4 and routing; 11–15 VLANs; 16–16c inter-VLAN routing; 17–20 STP.
 
@@ -388,3 +388,11 @@ Reuse the existing labs without issuing configuration commands:
 - [71 IPv6 static routing](../examples/71_ipv6_static_routing.json): PC 1: `ping6 2001:db8:20::10` succeeds. Use `ping6 2001:db8:20::10 -i 1` for Hop Limit exhaustion. On Router 2 remove the return route with `no ipv6 route 2001:db8:10::/64 2001:db8:12::1 eth0`; repeat, then restore it using `ipv6 route 2001:db8:10::/64 2001:db8:12::1 eth0`.
 
 See the [IPv6 teaching guide](IPV6_GUIDE.md).
+
+## Classroom activities
+
+- 72: LAN repair (configure PC 2 as 192.168.1.11/24).
+- 73: Static route repair (Router 2 return route to 192.168.1.0/24 via 10.0.0.1).
+- 74: Dual-stack VLAN repair (Switch 1 port2 in VLAN 1).
+
+Open the activity dock to check weighted objectives and export evidence. See the classroom activity guide.

@@ -5,8 +5,8 @@ from pynetlab.models import Topology
 from pynetlab.networking import NetworkSimulator
 
 class CompatibilityTests(unittest.TestCase):
-    def test_formats_one_through_ten(self):
-        for version in range(1,11):
+    def test_formats_one_through_eleven(self):
+        for version in range(1,12):
             with self.subTest(version=version):
                 t=Topology()
                 a,b=t.add_device("pc"),t.add_device("pc")
@@ -42,6 +42,6 @@ class CompatibilityTests(unittest.TestCase):
                         c.pop("source_interface_id",None)
                         c.pop("target_interface_id",None)
                 loaded=Topology.from_dict(data)
-                self.assertEqual(loaded.to_dict()["format_version"],10)
+                self.assertEqual(loaded.to_dict()["format_version"],11)
                 self.assertTrue(NetworkSimulator(loaded).ping(a.id,b.ip_address,1).success)
 

@@ -26,7 +26,7 @@ class ReleaseCandidateTests(unittest.TestCase):
                     save_topology(original, dest)
                     reopened = load_topology(dest)
                     self.assertEqual(original.to_dict(), reopened.to_dict())
-                    self.assertEqual(reopened.to_dict()["format_version"], 10)
+                    self.assertEqual(reopened.to_dict()["format_version"], 11)
                     self.assertFalse(dest.with_name(dest.name + ".tmp").exists())
 
     def test_pat_firewall_acl_and_reload(self):

@@ -518,7 +518,7 @@ class WelcomeGuiTests(unittest.TestCase):
     def test_search_category_and_choice(self):
         from pynetlab.welcome import WelcomeDialog
         dialog = WelcomeDialog(self.settings, self.window)
-        self.assertEqual(dialog.results.count(), 73)
+        self.assertEqual(dialog.results.count(), 76)
         dialog.search.setText("67")
         self.assertEqual(dialog.results.count(), 1)
         self.assertIn("Dijkstra", dialog.results.item(0).text())
@@ -686,3 +686,62 @@ class WelcomeGuiTests(unittest.TestCase):
         self.window._run_command()
         self.assertIn("Reply from",self.window.console_output.toPlainText())
         self.assertTrue(any(e.frame and e.frame.ip_version==6 for e in self.window.simulator.events))
+
+    def test_classroom_student_check_edit_and_export(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from pynetlab.lab_catalog import discover_labs
+        w=self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number=="72")))
+        dock=w.activity_dock
+        self.assertEqual(dock.mode.currentText(),"Student view")
+        self.assertTrue(dock.author.isHidden())
+        self.assertEqual(dock.table.rowCount(),3)
+        dock.run_checks()
+        self.assertIn("0/100",dock.score.text())
+        w.topology.devices[1].ip_address="192.168.1.11"
+        w._record_edit()
+        self.assertIsNone(dock.result)
+        dock.run_checks()
+        self.assertIn("100/100",dock.score.text())
+        path=Path(self.folder.name)/"report.txt"
+        dock.student.setText("Student A")
+        with patch("pynetlab.activity_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+            dock.export_report()
+        self.assertIn("Score: 100/100",path.read_text())
+        dock.mode.setCurrentIndex(1)
+        self.assertFalse(dock.author.isHidden())
+        self.assertIn("IPv4 interface address",dock.table.item(0,0).text())
+        w._undo()
+        self.assertIsNone(dock.result)
+        dock.run_checks()
+        self.assertIn("0/100",dock.score.text())
+
+    def test_classroom_authoring_staged_and_undo(self):
+        from unittest.mock import patch
+        from pynetlab.activity_dialog import ActivityEditor, ObjectiveEditor
+        w=self.window
+        w._add_device("pc")
+        editor=ActivityEditor(w.topology,w)
+        editor.title.setText("Practice")
+        editor.instructions.setPlainText("Configure the first PC.")
+        objective=ObjectiveEditor(w.topology,parent=editor)
+        objective.label.setText("Configure address")
+        objective.value.setText("192.168.1.10/24")
+        objective.save()
+        self.assertIsNotNone(objective.result)
+        with patch("pynetlab.activity_dialog.ObjectiveEditor",return_value=objective) as factory:
+            objective.exec=lambda: 1
+            editor.add()
+        editor.save()
+        self.assertIsNone(w.topology.activity)
+        self.assertEqual(editor.result["title"],"Practice")
+        w.activity_dock.mode.setCurrentIndex(1)
+        with patch("pynetlab.activity_dialog.ActivityEditor",return_value=editor):
+            editor.exec=lambda: 1
+            w.activity_dock.author_activity()
+        self.assertEqual(w.topology.activity["title"],"Practice")
+        w._undo()
+        self.assertIsNone(w.topology.activity)
+        w._redo()
+        self.assertEqual(w.topology.activity["title"],"Practice")

@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Alpha 3: Classroom Activity Framework
+
+Development build. Embeds classroom instructions and weighted objectives in project format 11 (reads formats 1–10). Includes student and instructor views, graphical objective authoring, isolated checks and text completion reports, plus three activities (72–74). Student and instructor views are not security roles; reports are formative evidence rather than authenticated grades. Existing IPv4/IPv6 protocol behavior is unchanged. See [classroom guide](docs/CLASSROOM_ACTIVITY_GUIDE.md).
+
 # PyNetLab v1.0 Alpha 2: IPv6 Fundamentals
 
 Development build. Adds static IPv6 configuration and automatic MAC-derived link-local addresses, simulated Neighbor Solicitation and Advertisement, separate neighbor cache, ICMPv6 echo, connected/static routing with Hop Limit and longest prefix, and dual-stack operation. Includes four labs (68–71), one IPv6 topology view, three IPv6-related playback filters, a teaching menu configuration dialog and console commands. Project format 10 reads formats 1–9; retain original copies because v0.9 cannot read format 10. IPv4 security policies and application protocols do not apply to IPv6; shared Ethernet VLAN, STP and port-security logic does. See [IPv6 guide](docs/IPV6_GUIDE.md) for model limitations.

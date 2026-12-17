@@ -39,6 +39,7 @@ from .storage import load_topology, save_topology
 from .lab_catalog import is_bundled_lab, recent_paths
 from .welcome import WelcomeDialog
 from .ipv6_dialog import IPv6Dialog
+from .activity_dialog import ActivityDock
 from .edit_history import EditHistory
 from .recovery import RecoveryStore
 from .networking import NetworkSimulator
@@ -194,6 +195,9 @@ class MainWindow(QMainWindow):
         self.playback = PlaybackDock(self)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.playback)
         self.playback.hide()
+        self.activity_dock = ActivityDock(self)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.activity_dock)
+        self.activity_dock.hide()
         self.statusBar().showMessage("Ready. Add devices from the left palette.")
 
     def _build_toolbar(self) -> None:
@@ -263,7 +267,7 @@ class MainWindow(QMainWindow):
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Configure IPv6 on selected device',self._configure_ipv6),('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Classroom activity',self._show_activity),('Configure IPv6 on selected device',self._configure_ipv6),('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
@@ -653,6 +657,11 @@ class MainWindow(QMainWindow):
             self.playback.clear()
             self.simulator.reset()
 
+    def _show_activity(self):
+        self.activity_dock.refresh()
+        self.activity_dock.show()
+        self.activity_dock.raise_()
+
     @track_edit
     def _configure_ipv6(self):
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
@@ -880,6 +889,8 @@ class MainWindow(QMainWindow):
         self._refresh_console_devices()
         self._update_window_title()
         self._refresh_history_ui()
+        self.activity_dock.reset_project()
+        self.activity_dock.hide()
         self.statusBar().showMessage("New topology created.")
 
     def _save_project(self) -> bool:
@@ -974,6 +985,8 @@ class MainWindow(QMainWindow):
         self._update_window_title()
         self._fit_topology()
         self._refresh_history_ui()
+        self.activity_dock.reset_project()
+        self.activity_dock.setVisible(bool(self.topology.activity))
         if working_copy:
             self.statusBar().showMessage(f"Opened working copy of {path.name}. Save to a new file.", 5000)
         else:
@@ -1004,6 +1017,8 @@ class MainWindow(QMainWindow):
         self._update_window_title()
         self.undo_action.setEnabled(self.history.can_undo)
         self.redo_action.setEnabled(self.history.can_redo)
+        if hasattr(self, "activity_dock"):
+            self.activity_dock.refresh()
 
     def _restore_history(self, state):
         if state is None:
@@ -1105,6 +1120,8 @@ class MainWindow(QMainWindow):
                 self.current_lab = "Recovered topology"
                 self.history.reset(loaded.to_dict(), clean=False)
                 self._restore_history(loaded.to_dict())
+                self.activity_dock.reset_project()
+                self.activity_dock.setVisible(bool(self.topology.activity))
                 # Remove the old snapshot only when the replacement is safely on disk.
                 if self._write_recovery():
                     path.unlink(missing_ok=True)

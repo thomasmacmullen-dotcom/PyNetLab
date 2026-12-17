@@ -1,0 +1,169 @@
+{
+  "format_version": 11,
+  "devices": [
+    {
+      "id": "d1",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -500.0,
+      "y": -80.0,
+      "ip_address": "192.168.1.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "d1-p0",
+          "device_id": "d1",
+          "name": "eth0",
+          "mac_address": "02:00:00:00:01:00",
+          "ip_address": "192.168.1.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {}
+    },
+    {
+      "id": "d2",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 500.0,
+      "y": -80.0,
+      "ip_address": "192.168.2.11",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "d2-p0",
+          "device_id": "d2",
+          "name": "eth0",
+          "mac_address": "02:00:00:00:02:00",
+          "ip_address": "192.168.2.11",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {}
+    }
+  ],
+  "cables": [
+    {
+      "id": "c1",
+      "source_id": "d1",
+      "target_id": "d2",
+      "enabled": true,
+      "source_interface_id": "d1-p0",
+      "target_interface_id": "d2-p0"
+    }
+  ],
+  "activity": {
+    "title": "Repair a small LAN",
+    "instructions": "PC 1 and PC 2 should share 192.168.1.0/24. Configure PC 2 as 192.168.1.11/24, then test ping in both directions. Use Check objectives and save your project and report.",
+    "objectives": [
+      {
+        "label": "Configure PC 2 on the assigned subnet",
+        "kind": "ipv4_address",
+        "device": "d2",
+        "interface": "d2-p0",
+        "value": "192.168.1.11/24",
+        "points": 40
+      },
+      {
+        "label": "PC 1 can reach PC 2",
+        "kind": "ping",
+        "device": "d1",
+        "interface": "",
+        "value": "192.168.1.11",
+        "points": 30
+      },
+      {
+        "label": "PC 2 can reach PC 1",
+        "kind": "ping",
+        "device": "d2",
+        "interface": "",
+        "value": "192.168.1.10",
+        "points": 30
+      }
+    ]
+  }
+}

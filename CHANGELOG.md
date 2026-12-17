@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Alpha 3 (development)
+
+Classroom activity framework: embedded instructions, eleven declarative configuration and reachability check types, weighted feedback, staged instructor authoring, student view, local text reports, and three troubleshooting activities. Format 11 migrates 1–10. Checks isolate runtime; modes and reports are not secure assessment controls.
+
 ## 1.0 Alpha 2 (development)
 
 IPv6 fundamentals: static interface addresses, MAC-derived link-local addresses, Neighbor Discovery, ICMPv6 echo, connected and static IPv6 routes with global or scoped link-local next hops, IPv6 view and playback filters, graphical configuration, and four labs. Format 10 migrates 1–9. IPv4 policies and services remain IPv4-only. No real network traffic or SLAAC, RA, DHCPv6, OSPFv3, IPv6 transport or timed NDP state machine.

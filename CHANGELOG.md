@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0 Beta 1 (development)
+
+Native onedir packaging for Windows, Linux and macOS, platform build matrix, per-build checksums and frozen GUI smoke tests, branded icon, Help/About and bundled guides. Source license selection deferred to RC1; no stable distribution or protocol/format changes.
+
 ## 1.0 Alpha 4 (development)
 
 Visualization and diagnostics: seven-layer OSI field inspector, decimal/hex/binary encodings of recorded fields, combined event search and protocol filters, event seek/previous, labeled playback markers, diagnostic counters and filtered CSV export, IPv4/IPv6 subnet calculator. Records events even when automatic playback is off. No actual packet capture, new protocols, dependencies, labs or file-format changes.

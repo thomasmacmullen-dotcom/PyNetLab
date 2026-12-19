@@ -2,8 +2,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 import re
+from .resources import resource_path
 
-EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+EXAMPLES = resource_path("examples")
 GROUPS = (
     (2, "Ethernet and ARP", "LAN switching MAC ICMP"),
     (10, "IPv4 routing", "IP static routes subnet gateway traceroute"),

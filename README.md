@@ -1,8 +1,12 @@
-# PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
+# PyNetLab v1.0 Beta 1: Distribution and Packaging
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Alpha 4 adds an OSI field inspector, searchable diagnostic timeline with CSV export, labeled packet playback, and an IPv4/IPv6 subnet calculator. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 Beta 1 adds native portable package builds, application branding, bundled documentation and distribution smoke tests. The v0.9 stable release and frozen v0.6 research baseline remain available.
+
+## Native beta packages
+
+The Native packages GitHub Actions workflow builds Windows x86-64, Linux x86-64 and macOS arm64 test distributions. Download the matching artifact, extract the contained archive and follow START_HERE.txt. See the [packaging guide](docs/PACKAGING_GUIDE.md) for instructions and limitations. Source launch remains supported.
 
 ## Quick start
 

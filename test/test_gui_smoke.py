@@ -805,3 +805,19 @@ class WelcomeGuiTests(unittest.TestCase):
         dialog.calculate()
         self.assertTrue(dialog.error.text())
         self.assertFalse(dialog.output.toPlainText())
+
+    def test_distribution_smoke_from_source(self):
+        from pynetlab.app import distribution_smoke
+        from pynetlab.resources import resource_path
+        from PySide6.QtGui import QIcon
+        from pynetlab import __version__
+        app=self.app
+        previous=app.windowIcon()
+        app.setWindowIcon(QIcon(str(resource_path("assets","pynetlab.png"))))
+        try:
+            result=distribution_smoke(app)
+            self.assertEqual(result["status"],"passed")
+            self.assertEqual(result["version"],__version__)
+            self.assertEqual(result["labs"],76)
+        finally:
+            app.setWindowIcon(previous)

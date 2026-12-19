@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import display_version
+from .resources import resource_path
 from .graphics import CableItem, DeviceItem
 from .models import Topology
 from .storage import load_topology, save_topology
@@ -272,6 +273,34 @@ class MainWindow(QMainWindow):
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
+
+        help_menu = self.menuBar().addMenu("&Help")
+        guide = QAction("Open documentation folder", self)
+        guide.triggered.connect(self._open_documentation)
+        help_menu.addAction(guide)
+        about = QAction("About PyNetLab", self)
+        about.triggered.connect(self._show_about)
+        help_menu.addAction(about)
+
+    def _open_documentation(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        path = resource_path("docs")
+        if not path.is_dir() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.warning(self, "Documentation", "Could not open the documentation folder.")
+
+    def _show_about(self):
+        from . import __version__
+        from .lab_catalog import discover_labs
+        import sys
+        QMessageBox.about(self, "About PyNetLab",
+            f"<h2>PyNetLab {display_version()}</h2>"
+            "<p>Interactive network laboratory for computer science education.</p>"
+            "<p>Created by Thomas MacMullen.</p>"
+            f"<p>Version: {__version__}<br>Bundled labs: {len(discover_labs())}<br>"
+            f"Distribution: {'Packaged application' if getattr(sys, 'frozen', False) else 'Source checkout'}</p>"
+            "<p>All network activity is simulated. No real packets are sent.</p>"
+            '<p><a href="https://github.com/thomasmacmullen-dotcom/PyNetLab">Project repository</a></p>')
 
     def _build_central_widget(self) -> None:
         central = QWidget(self)

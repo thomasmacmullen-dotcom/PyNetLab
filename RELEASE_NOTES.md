@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Beta 1: Distribution and Packaging
+
+Development build. Native portable packages via PyInstaller and GitHub Actions, includes all 76 labs and documentation, branded icon, About dialog, resource lookup independent of working directory, SHA-256 checksum and packaged smoke-test report. Windows x86-64, Linux x86-64 and macOS arm64 target matrix. Test builds are unsigned for public distribution and not production installers. Source license selection deferred until RC1; dependency license review remains pending. Existing project format 11 and networking behavior unchanged. See [packaging guide](docs/PACKAGING_GUIDE.md).
+
 # PyNetLab v1.0 Alpha 4: Visualization and Diagnostics
 
 Development build. Adds a seven-layer OSI packet field inspector, per-field decimal/hex/binary representations, searchable diagnostic timeline, event seeking and previous navigation, labeled packet animation, event summary counters and filtered CSV export. Includes an IPv4/IPv6 subnet calculator with network/host bit visualization. Existing format 11, 76 labs and protocol behavior are unchanged. All visualizations represent modeled events rather than actual raw traffic. See [diagnostics guide](docs/DIAGNOSTICS_GUIDE.md).

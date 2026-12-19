@@ -48,7 +48,7 @@ The script uses PyInstaller to generate a native onedir distribution. The
 result, checksum and smoke-test report appear in release/. Build outputs use
 the version and the detected target architecture in their names. Run on each
 target OS rather than cross-compiling. The GitHub matrix uses Windows 2022,
-Ubuntu 22.04 and macOS 14 runners. Top-level tool/runtime versions are pinned;
+Ubuntu 22.04 and macOS 15 runners. Top-level tool/runtime versions are pinned;
 this does not promise bit-for-bit reproducible builds.
 
 The smoke test launches the packaged application from an unrelated working

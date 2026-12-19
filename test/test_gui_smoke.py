@@ -556,7 +556,8 @@ class WelcomeGuiTests(unittest.TestCase):
         self.assertEqual(dialog.recent.count(), 1)
         dialog.recent.setCurrentRow(0)
         dialog.reopen.click()
-        self.assertEqual(dialog.choice, ("recent", str(dest)))
+        self.assertEqual(dialog.choice[0], "recent")
+        self.assertEqual(Path(dialog.choice[1]).resolve(), dest.resolve())
 
     def test_cancel_replacement_and_startup_preference(self):
         from unittest.mock import patch

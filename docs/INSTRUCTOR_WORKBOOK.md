@@ -1,5 +1,5 @@
 # PyNetLab Instructor Workbook
-## Teaching notes and expected observations | 1.0 Beta 2
+## Teaching notes and expected observations | 1.0 RC1
 
 Thomas MacMullen
 

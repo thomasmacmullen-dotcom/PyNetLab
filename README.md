@@ -1,10 +1,10 @@
-# PyNetLab v1.0 Beta 2: Instructional Readiness
+# PyNetLab v1.0 RC1: Release Candidate
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Beta 2 adds a 14-exercise student workbook, instructor companion, complete curriculum map, classroom deployment checklist and keyboard-based topology workflows, building on Beta 1 native packaging. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 RC1 freezes the feature set and project format, adopts the MIT license for original PyNetLab code and documentation, and prepares the 14-exercise workbook, 76 labs, diagnostics and native test distributions for final acceptance. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
-## Native beta packages
+## Native release-candidate packages
 
 The Native packages GitHub Actions workflow builds Windows x86-64, Linux x86-64 and macOS arm64 test distributions. Download the matching artifact, extract the contained archive and follow START_HERE.txt. See the [packaging guide](docs/PACKAGING_GUIDE.md) for instructions and limitations. Source launch remains supported.
 
@@ -78,6 +78,10 @@ Select Server 1 and run `show tcp received`. Teaching > Transport status shows r
 - [Changelog](CHANGELOG.md)
 - [Citation](CITATION.cff)
 
+## License and release status
+
+Original PyNetLab code and documentation are available under the [MIT License](LICENSE). Qt for Python, Python and other bundled components have separate licenses; see [third-party notices](packaging/THIRD_PARTY_NOTICES.md). RC1 is an evaluation build; public stable binary redistribution is a separate review gate. See the [release checklist](docs/RELEASE_CHECKLIST.md).
+
 ## Tests
 
 ```sh
@@ -88,6 +92,6 @@ Set `QT_QPA_PLATFORM=offscreen` for headless GUI testing. GitHub Actions runs th
 
 ## Model scope
 
-Deterministic in-memory simulation with completed-command playback and snapshots. No real sockets, physical congestion queues, timed STP or OSPF convergence, adaptive RTO, SACK, ECN or live TCP scheduling. Reno uses a simplified single-loss teaching model; zero-window recovery requires explicit read/resume. Security mechanisms are educational models rather than vendor implementations. OSPF control-plane events are computed, not actual protocol packets. Runtime connections, learned state, counters and derived routes are not persisted. Consult the guides for protocol-specific limitations. Formal software license selection remains pending.
+Deterministic in-memory simulation with completed-command playback and snapshots. No real sockets, physical congestion queues, timed STP or OSPF convergence, adaptive RTO, SACK, ECN or live TCP scheduling. Reno uses a simplified single-loss teaching model; zero-window recovery requires explicit read/resume. Security mechanisms are educational models rather than vendor implementations. OSPF control-plane events are computed, not actual protocol packets. Runtime connections, learned state, counters and derived routes are not persisted. Consult the guides for protocol-specific limitations. PyNetLab original code and documentation are MIT-licensed; separate third-party dependency licenses apply.
 
 The v0.6 tag remains the frozen CCSC Central Plains 2027 research baseline. Cite that version for research conducted with that baseline; do not substitute v0.9 results.

@@ -1,6 +1,6 @@
 # Keyboard and accessibility guide
 
-PyNetLab is a graphical teaching simulator. Beta 2 improves access to common workflows through named controls, text alternatives and keyboard-selectable topology elements. It is not a claim of WCAG conformance or complete screen-reader support.
+PyNetLab is a graphical teaching simulator. Beginning with Beta 2, PyNetLab improves access to common workflows through named controls, text alternatives and keyboard-selectable topology elements. It is not a claim of WCAG conformance or complete screen-reader support.
 
 ## Keyboard workflow
 

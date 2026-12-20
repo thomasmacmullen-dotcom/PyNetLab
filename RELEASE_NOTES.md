@@ -1,3 +1,7 @@
+# PyNetLab v1.0 RC1: Release Candidate
+
+Feature-frozen evaluation build. Retains all 76 laboratories, 14 guided exercises, project format 11 and existing simulation behavior. The maintainer selected MIT for original project code and documentation. Native packages include the license, expanded build and dependency inventories, upstream source references and a packaged smoke-test report. No new networking features or project format changes. Public stable binary redistribution, actual classroom deployment and comprehensive accessibility validation remain separate review gates. See [release checklist](docs/RELEASE_CHECKLIST.md).
+
 # PyNetLab v1.0 Beta 2: Instructional Readiness
 
 Development build. Adds the student workbook (14 guided exercises), instructor companion, curriculum map covering all 76 bundled laboratories, classroom deployment checklist and keyboard/accessibility guide. New Edit menu actions select Ethernet links and devices, connect named devices and focus the console without canvas clicks. Help opens the workbook and keyboard guide as modeless dialogs. Named controls and textual selection status improve navigation; full assistive-technology support and real classroom readiness have not yet been validated. Format 11 and existing simulation behavior are unchanged. Native beta packages remain unsigned; source license selection deferred until RC1.

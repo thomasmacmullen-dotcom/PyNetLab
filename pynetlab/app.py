@@ -39,9 +39,11 @@ def distribution_smoke(app):
     topologies = {lab.number: load_topology(lab.path) for lab in labs}
     for guide in ("STUDENT_GUIDE.md", "EDUCATOR_GUIDE.md", "LAB_CATALOG.md", "DIAGNOSTICS_GUIDE.md",
                   "STUDENT_WORKBOOK.md", "INSTRUCTOR_WORKBOOK.md", "CURRICULUM_MAP.md",
-                  "CLASSROOM_DEPLOYMENT.md", "ACCESSIBILITY.md"):
+                  "CLASSROOM_DEPLOYMENT.md", "ACCESSIBILITY.md", "RELEASE_CHECKLIST.md"):
         if not resource_path("docs", guide).is_file():
             raise RuntimeError(f"Missing bundled guide: {guide}")
+    if not resource_path("LICENSE").is_file():
+        raise RuntimeError("Original project license missing")
     if app.windowIcon().isNull():
         raise RuntimeError("Application icon not available")
     with tempfile.TemporaryDirectory(prefix="pynetlab-smoke-") as folder:
@@ -84,7 +86,7 @@ def distribution_smoke(app):
     return {"status":"passed", "version":__version__, "display_version":display_version(),
             "labs":len(labs), "frozen":bool(getattr(sys,"frozen",False)),
             "checks":["GUI startup", "branding", "lab browser", "all project loads",
-                      "bundled guides", "workbook viewer", "protected working copy", "classroom activity",
+                      "bundled guides", "original project license", "workbook viewer", "protected working copy", "classroom activity",
                       "save / reopen", "IPv4 ping", "IPv6 ping", "subnet calculator"]}
 
 

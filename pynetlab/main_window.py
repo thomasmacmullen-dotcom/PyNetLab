@@ -401,7 +401,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(self, "About PyNetLab",
             f"<h2>PyNetLab {display_version()}</h2>"
             "<p>Interactive network laboratory for computer science education.</p>"
-            "<p>Created by Thomas MacMullen.</p>"
+            "<p>Created by Thomas MacMullen. Original project: MIT License.</p>"
             f"<p>Version: {__version__}<br>Bundled labs: {len(discover_labs())}<br>"
             f"Distribution: {'Packaged application' if getattr(sys, 'frozen', False) else 'Source checkout'}</p>"
             "<p>All network activity is simulated. No real packets are sent.</p>"

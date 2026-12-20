@@ -43,4 +43,4 @@ Use local course-approved submission methods (such as Canvas). Students submit t
 - Instructor performs manual smoke tests on a representative deployment machine.
 - Workbook tasks and core commands validated against the current simulator.
 - Accessibility review and alternative workflow documented; full assistive-technology testing is not yet complete.
-- License and third-party redistribution review remain a separate RC1 gate.
+- Original source licensing is complete (MIT); third-party binary redistribution review remains a separate stable-release gate.

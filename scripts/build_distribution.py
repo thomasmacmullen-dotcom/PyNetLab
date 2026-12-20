@@ -9,6 +9,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,12 +53,25 @@ def collect_notices(destination):
             target = destination / name / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
-    for name in ("LICENSE.txt", "LICENSE"):
-        source = Path(sys.base_prefix) / name
-        if source.is_file():
-            shutil.copy2(source, destination / "Python-LICENSE.txt")
-            break
+    python_license = next((p for base in (Path(sys.base_prefix), Path(sysconfig.get_path("stdlib")))
+                           for name in ("LICENSE.txt", "LICENSE")
+                           if (p := base / name).is_file()), None)
+    if python_license:
+        shutil.copy2(python_license, destination / "Python-LICENSE.txt")
     return inventory
+
+
+def bundle_manifest(root):
+    """Inventory actual application files, not merely installed dependencies."""
+    entries = []
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            entries.append({"path": relative, "type": "symlink", "target": os.readlink(path)})
+        elif path.is_file():
+            entries.append({"path": relative, "type": "file", "bytes": path.stat().st_size,
+                            "sha256": sha256_file(path)})
+    return entries
 
 
 def smoke_test(executable, destination):
@@ -108,16 +122,32 @@ def main():
         shutil.copy2(ROOT/"packaging"/"START_HERE.txt", stage/"START_HERE.txt")
         shutil.copy2(ROOT/"packaging"/"THIRD_PARTY_NOTICES.md", stage/"THIRD_PARTY_NOTICES.md")
         dependencies = collect_notices(stage/"dependency-notices")
+        notice_files = sorted(p.relative_to(stage).as_posix()
+                              for p in (stage/"dependency-notices").rglob("*") if p.is_file())
+        app_root = stage/("PyNetLab.app" if system == "macos" else "PyNetLab")
+        (stage/"BUNDLE_MANIFEST.json").write_text(json.dumps({
+            "application_root": app_root.name,
+            "scope": "application payload only; excluding outer documentation and audit reports",
+            "files": bundle_manifest(app_root)
+        },indent=2)+"\n",encoding="utf-8")
+        if not (stage/"LICENSE").is_file():
+            raise RuntimeError("Original project license missing from distribution")
         (stage/"BUILD_INFO.json").write_text(json.dumps({
             "application":"PyNetLab","version":__version__,"display_version":display_version(),
             "platform":system,"architecture":arch,"python":platform.python_version(),
-            "dependencies":dependencies,"source_commit":os.environ.get("GITHUB_SHA","local checkout"),
-            "distribution":"unsigned test build"
+            "dependencies":dependencies,"notice_files":notice_files,
+            "source_license":"MIT",
+            "source_commit":os.environ.get("GITHUB_SHA","local checkout"),
+            "dependency_review_status":"inventory only; public binary redistribution review pending",
+            "distribution":"unsigned release-candidate evaluation build"
         },indent=2)+"\n",encoding="utf-8")
         archive = Path(shutil.make_archive(str(output/name), "zip" if system=="windows" else "gztar",
                                             root_dir=work, base_dir=name))
         (output/(archive.name+".sha256")).write_text(f"{sha256_file(archive)}  {archive.name}\n",encoding="utf-8")
-        shutil.copy2(stage/"SMOKE_TEST.json",output/(name+"-smoke.json"))
+        for report, suffix in (("SMOKE_TEST.json", "-smoke.json"),
+                               ("BUILD_INFO.json", "-build-info.json"),
+                               ("BUNDLE_MANIFEST.json", "-bundle-manifest.json")):
+            shutil.copy2(stage/report,output/(name+suffix))
         print(f"Created {archive} ({archive.stat().st_size:,} bytes)",flush=True)
 
 

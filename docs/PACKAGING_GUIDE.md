@@ -1,6 +1,6 @@
-# PyNetLab 1.0 Beta 2: Native distribution
+# PyNetLab 1.0 RC1: Native distribution
 
-Beta 2 targets Windows x86-64, Linux x86-64 and macOS Apple silicon (arm64).
+RC1 targets Windows x86-64, Linux x86-64 and macOS Apple silicon (arm64).
 Native packages include the Python interpreter, Qt runtime, all 76 labs,
 classroom activities, documentation and the application icon. No separate
 Python install is required to start a compatible package. They are portable
@@ -8,7 +8,7 @@ folder builds, not system installers or single-file executables.
 
 ## Download and run
 
-Find the **Native packages** workflow run for the Beta 2 commit on GitHub
+Find the **Native packages** workflow run for the RC1 commit on GitHub
 Actions. Sign in to GitHub, download the artifact for your platform and
 extract the outer artifact ZIP. The artifact contains the native archive,
 SHA-256 checksum and packaged smoke-test report. Extract the native archive
@@ -61,8 +61,17 @@ For the source checkout, continue using requirements.txt and python run.py.
 
 ## Release gates
 
-Beta 2 artifacts are test builds, not published production releases. The
-maintainer explicitly deferred the original source-code license decision
-until RC1. No new license is granted by this milestone. Third-party notice
-inventory is included for review, but a complete redistribution review,
-signing/notarization and real student-machine testing are separate gates.
+RC1 artifacts are evaluation builds, not published production releases.
+The original PyNetLab source code and documentation are MIT-licensed; the
+third-party licenses for Python, Qt and related components still apply.
+Native distributions contain LICENSE, THIRD_PARTY_NOTICES.md, available
+dependency notices, BUILD_INFO.json, BUNDLE_MANIFEST.json and SMOKE_TEST.json.
+The outer workflow artifact also contains the standalone JSON reports and
+archive checksum for review without extracting the native package.
+
+The inventory is a record of files and installed-package notices, not a
+complete compliance or security audit. Verify corresponding dependency
+sources, license notices, replacement/relinking and other applicable
+redistribution requirements before approving stable binaries. See
+[release checklist](RELEASE_CHECKLIST.md). Unsigned builds require manual
+platform acceptance; no signing or notarization is provided.

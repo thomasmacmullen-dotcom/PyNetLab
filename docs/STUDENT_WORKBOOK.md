@@ -1,5 +1,5 @@
 # PyNetLab Student Workbook
-## Fundamentals of Computer Networks | Version 1.0 Beta 2
+## Fundamentals of Computer Networks | Version 1.0 RC1
 
 Thomas MacMullen · Undergraduate networking laboratory sequence
 

@@ -6,7 +6,7 @@ assets = root / "assets"
 icon = assets / ("pynetlab.ico" if sys.platform == "win32" else
                  "pynetlab.icns" if sys.platform == "darwin" else "pynetlab.png")
 datas = [(str(root / "examples"), "examples"), (str(root / "docs"), "docs"),
-         (str(assets / "pynetlab.png"), "assets")]
+         (str(assets / "pynetlab.png"), "assets"), (str(root / "LICENSE"), ".")]
 a = Analysis([str(root / "run.py")], pathex=[str(root)], binaries=[], datas=datas,
              hiddenimports=[], hookspath=[], hooksconfig={}, runtime_hooks=[], excludes=[], noarchive=False)
 pyz = PYZ(a.pure)
@@ -18,5 +18,5 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="PyNetLab"
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="PyNetLab.app", icon=str(icon),
                  bundle_identifier="org.pynetlab.desktop", version="1.0.0",
-                 info_plist={"CFBundleDisplayName": "PyNetLab", "CFBundleVersion": "1.0.102",
+                 info_plist={"CFBundleDisplayName": "PyNetLab", "CFBundleVersion": "1.0.201",
                              "NSHighResolutionCapable": True})

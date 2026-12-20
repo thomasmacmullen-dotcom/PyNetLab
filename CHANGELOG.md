@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0 RC1 (development)
+
+- Feature freeze: 76 laboratories, 14 student exercises and project format 11 retained.
+- MIT license for original PyNetLab code and documentation, citation metadata and release acceptance checklist.
+- Native bundles include a file inventory, dependency notice inventory, source references and SHA-256 checksums. Public stable binary redistribution remains a separate review gate.
+
 ## 1.0 Beta 2 (development)
 
 - 14 guided student exercises, instructor companion, 76-lab curriculum map and classroom deployment checklist.

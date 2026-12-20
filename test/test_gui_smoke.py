@@ -822,3 +822,61 @@ class WelcomeGuiTests(unittest.TestCase):
             self.assertEqual(result["labs"],76)
         finally:
             app.setWindowIcon(previous)
+
+    def test_keyboard_topology_selection_and_toggle(self):
+        from unittest.mock import patch
+        from pynetlab.lab_catalog import discover_labs
+        w = self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number == "02")))
+        choose_first = lambda parent, title, label, items, *args: (items[0], True)
+        with patch("pynetlab.main_window.QInputDialog.getItem", side_effect=choose_first):
+            w._select_device_by_name()
+            device = w.topology.devices[0]
+            self.assertTrue(w.node_items[device.id].isSelected())
+            self.assertEqual(w.console_device.currentData(), device.id)
+            self.assertIn(device.name, w.selected_label.text())
+            w._select_link_by_name()
+            cable = w.topology.cables[0]
+            self.assertTrue(w.cable_items[cable.id].isSelected())
+            self.assertIn("enabled", w.selected_label.text())
+        w._toggle_link()
+        self.assertFalse(cable.enabled)
+        self.assertIn("disabled", w.selected_label.text())
+        w._undo()
+        self.assertTrue(w.topology.cables[0].enabled)
+
+    def test_connect_by_name_and_cancel(self):
+        from unittest.mock import patch
+        w = self.window
+        w._add_device("pc")
+        w._add_device("pc")
+        before = w.topology.to_dict()
+        with patch("pynetlab.main_window.QInputDialog.getItem", return_value=("", False)):
+            w._connect_by_name()
+        self.assertEqual(before, w.topology.to_dict())
+        choose_first = lambda parent, title, label, items, *args: (items[0], True)
+        with patch("pynetlab.main_window.QInputDialog.getItem", side_effect=choose_first):
+            w._connect_by_name()
+        self.assertEqual(len(w.topology.cables), 1)
+        self.assertEqual(w.topology.cables[0].source_id, w.topology.devices[0].id)
+        self.assertEqual(w.topology.cables[0].target_id, w.topology.devices[1].id)
+
+    def test_learning_guides_and_accessible_controls(self):
+        from PySide6.QtWidgets import QTextBrowser
+        w = self.window
+        w.show()
+        guide = w._show_learning_guide("Student workbook", "STUDENT_WORKBOOK.md")
+        self.assertTrue(guide.isVisible())
+        self.assertFalse(guide.isModal())
+        browser = guide.findChild(QTextBrowser)
+        self.assertIn("Exercise 14", browser.toPlainText())
+        guide.close()
+        self.assertFalse(guide.isVisible())
+        self.assertIs(w._show_learning_guide("Student workbook", "STUDENT_WORKBOOK.md"), guide)
+        guide.close()
+        w.console_dock.hide()
+        w._focus_console()
+        self.assertFalse(w.console_dock.isHidden())
+        for control in (w.view, w.command_edit, w.console_device,
+                        w.playback.timeline, w.playback.inspector.tree, w.activity_dock.table):
+            self.assertTrue(control.accessibleName())

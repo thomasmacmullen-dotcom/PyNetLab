@@ -1,4 +1,4 @@
-PyNetLab 1.0 Beta 1 | Native test distribution
+PyNetLab 1.0 Beta 2 | Native test distribution
 
 Extract the ENTIRE archive to a writable folder.
 
@@ -16,7 +16,9 @@ the documented source-checkout method. Do not disable security protections.
 
 The welcome browser contains 76 example labs. Open a working copy, then
 save your own project to Documents or another writable location.
-Help > Open documentation folder opens the bundled guides.
+Help > Student workbook opens the guided exercises.
+Help > Keyboard and accessibility describes keyboard workflows.
+Help > Open documentation folder opens all bundled guides.
 
 See docs/PACKAGING_GUIDE.md and THIRD_PARTY_NOTICES.md.
 SMOKE_TEST.json records the build-time test of the packaged executable.

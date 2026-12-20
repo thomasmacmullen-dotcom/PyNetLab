@@ -1,3 +1,7 @@
+# PyNetLab v1.0 Beta 2: Instructional Readiness
+
+Development build. Adds the student workbook (14 guided exercises), instructor companion, curriculum map covering all 76 bundled laboratories, classroom deployment checklist and keyboard/accessibility guide. New Edit menu actions select Ethernet links and devices, connect named devices and focus the console without canvas clicks. Help opens the workbook and keyboard guide as modeless dialogs. Named controls and textual selection status improve navigation; full assistive-technology support and real classroom readiness have not yet been validated. Format 11 and existing simulation behavior are unchanged. Native beta packages remain unsigned; source license selection deferred until RC1.
+
 # PyNetLab v1.0 Beta 1: Distribution and Packaging
 
 Development build. Native portable packages via PyInstaller and GitHub Actions, includes all 76 labs and documentation, branded icon, About dialog, resource lookup independent of working directory, SHA-256 checksum and packaged smoke-test report. Windows x86-64, Linux x86-64 and macOS arm64 target matrix. Test builds are unsigned for public distribution and not production installers. Source license selection deferred until RC1; dependency license review remains pending. Existing project format 11 and networking behavior unchanged. See [packaging guide](docs/PACKAGING_GUIDE.md).

@@ -1,8 +1,8 @@
-# PyNetLab v1.0 Beta 1: Distribution and Packaging
+# PyNetLab v1.0 Beta 2: Instructional Readiness
 
 PyNetLab is a lightweight Python/PySide6 educational network simulator for undergraduate networking courses. Build topologies, configure devices, run simulated console commands and inspect recorded protocol events. No real packets are sent.
 
-Version 1.0 Beta 1 adds native portable package builds, application branding, bundled documentation and distribution smoke tests. The v0.9 stable release and frozen v0.6 research baseline remain available.
+Version 1.0 Beta 2 adds a 14-exercise student workbook, instructor companion, complete curriculum map, classroom deployment checklist and keyboard-based topology workflows, building on Beta 1 native packaging. The v0.9 stable release and frozen v0.6 research baseline remain available.
 
 ## Native beta packages
 
@@ -61,6 +61,12 @@ show tcp window
 Select Server 1 and run `show tcp received`. Teaching > Transport status shows recorded state.
 
 ## Documentation
+
+- [Student workbook](docs/STUDENT_WORKBOOK.md)
+- [Instructor workbook](docs/INSTRUCTOR_WORKBOOK.md)
+- [Curriculum map](docs/CURRICULUM_MAP.md)
+- [Classroom deployment checklist](docs/CLASSROOM_DEPLOYMENT.md)
+- [Keyboard and accessibility guide](docs/ACCESSIBILITY.md)
 
 - [Student guide](docs/STUDENT_GUIDE.md)
 - [Educator guide](docs/EDUCATOR_GUIDE.md)

@@ -1,6 +1,6 @@
 # Educator guide
 
-Use the [lab catalog](LAB_CATALOG.md) to select exercises from the 69 supplied projects. Ask students to predict, test, inspect evidence, change one variable and explain the result. Assess the reasoning and configuration, not just successful connectivity. Use starter copies so original labs remain unchanged. Lab 20 covers switching and routing, 46 integrates network services and transport, and 67 integrates OSPF with algorithm evidence. The GUI dashboards are runtime snapshots, not live network captures.
+Use the [lab catalog](LAB_CATALOG.md) to select exercises from the 76 supplied projects. Ask students to predict, test, inspect evidence, change one variable and explain the result. Assess the reasoning and configuration, not just successful connectivity. Use starter copies so original labs remain unchanged. Lab 20 covers switching and routing, 46 integrates network services and transport, and 67 integrates OSPF with algorithm evidence. The GUI dashboards are runtime snapshots, not live network captures.
 
 
 ## Graphical configuration and operational monitoring
@@ -14,3 +14,11 @@ Open **Teaching → Security and routing status** for a modeless read-only dashb
 Use **Teaching → Dijkstra algorithm explorer** to walk through the actual OSPF Dijkstra calculation from a selected source. Start with distance zero at the source and infinity for other routers. Each Next action settles the lowest tentative distance and evaluates its outgoing edges; use the relaxation table to explain updates and non-improving comparisons. Green indicates settled nodes and their predecessor relationships; amber indicates tentative distances and candidate edges; blue indicates the current settled router. The graph shows the eligible global area topology, while disconnected routers remain unreachable from the chosen root. Directed costs may differ, and parallel adjacencies are grouped in the drawing with individual edge costs visible in the relaxation table.
 
 Have students change a link cost or toggle a link in the main window, then explicitly recalculate without closing the explorer. The comparison tab shows final distance differences for the same root and project. Export CSV to obtain a complete reproducible calculation history and final OSPF route candidates for grading or worksheets. Lab 67 offers five routers with multiple distance improvements. Existing labs 64–66 demonstrate simpler path choice, failure and VLAN adjacency.
+
+## Instructional readiness resources
+
+- [Student workbook](STUDENT_WORKBOOK.md): fourteen guided exercises.
+- [Instructor workbook](INSTRUCTOR_WORKBOOK.md): expected outcomes and suggested rubric.
+- [Curriculum map](CURRICULUM_MAP.md): all 76 labs and recommended sequence.
+- [Classroom deployment and pilot checklist](CLASSROOM_DEPLOYMENT.md).
+- [Keyboard and accessibility guide](ACCESSIBILITY.md).

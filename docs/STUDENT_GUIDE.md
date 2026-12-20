@@ -27,4 +27,8 @@ Use the Edit menu to undo or redo configuration changes. Undo and redo restore s
 
 ### IPv6 fundamentals
 
-Select an IP device and use Teaching > Configure IPv6 on selected device. Select IPv6 in View, and use IPv6, Neighbor Discovery and ICMPv6 playback filters. Open labs 68–71 for exercises. Save upgraded format-10 copies separately from older projects. See the [IPv6 guide](IPV6_GUIDE.md).
+Select an IP device and use Teaching > Configure IPv6 on selected device. Select IPv6 in View, and use IPv6, Neighbor Discovery and ICMPv6 playback filters. Open labs 68–71 for exercises. Save upgraded format-11 copies separately from older projects. See the [IPv6 guide](IPV6_GUIDE.md).
+
+## Workbook and keyboard support
+
+Use Help > Student workbook for the guided sequence, or open [the workbook](STUDENT_WORKBOOK.md). For keyboard-based selection and textual alternatives see [Keyboard and accessibility](ACCESSIBILITY.md). The [packaging guide](PACKAGING_GUIDE.md) describes native packages; students need not install Python when using a compatible bundle.

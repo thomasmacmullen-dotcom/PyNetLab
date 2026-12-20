@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QCheckBox,
     QTextEdit,
+    QTextBrowser,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -158,6 +159,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.settings = settings if settings is not None else QSettings("PyNetLab", "PyNetLab")
         self.current_lab = None
+        self.learning_dialogs = {}
         self.resize(1280, 800)
         self.topology = Topology()
         self.history = EditHistory(self.topology.to_dict())
@@ -185,6 +187,7 @@ class MainWindow(QMainWindow):
 
         self.scene = NetworkScene(self)
         self.view = NetworkView(self.scene, self)
+        self.view.setAccessibleName("Network topology canvas")
         self.scene.selectionChanged.connect(self._selection_changed)
         self.scene.drag_started.connect(self._begin_drag)
         self.scene.drag_finished.connect(self._end_drag)
@@ -254,6 +257,18 @@ class MainWindow(QMainWindow):
         link_action = QAction("Toggle link", self)
         link_action.triggered.connect(self._toggle_link)
         toolbar.addAction(link_action)
+        edit_menu.addSeparator()
+        for label, callback in (
+            ("Select topology device", self._select_device_by_name),
+            ("Select topology link", self._select_link_by_name),
+            ("Connect devices by name", self._connect_by_name),
+            ("Focus console command", self._focus_console),
+        ):
+            action = QAction(label, self)
+            action.triggered.connect(callback)
+            edit_menu.addAction(action)
+        edit_menu.addAction(link_action)
+        edit_menu.addAction(delete_action)
         table_action = QAction("MAC table", self)
         table_action.triggered.connect(self._show_mac_table)
         toolbar.addAction(table_action)
@@ -265,6 +280,7 @@ class MainWindow(QMainWindow):
         toolbar.addSeparator()
         toolbar.addWidget(QLabel('View:'))
         self.view_mode=QComboBox()
+        self.view_mode.setAccessibleName("Topology view mode")
         self.view_mode.addItems(MODES)
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
@@ -275,12 +291,101 @@ class MainWindow(QMainWindow):
             menu.addAction(action)
 
         help_menu = self.menuBar().addMenu("&Help")
+        for title, filename in (("Student workbook", "STUDENT_WORKBOOK.md"),
+                                ("Keyboard and accessibility", "ACCESSIBILITY.md")):
+            action = QAction(title, self)
+            action.triggered.connect(lambda checked=False, t=title, f=filename: self._show_learning_guide(t, f))
+            help_menu.addAction(action)
         guide = QAction("Open documentation folder", self)
         guide.triggered.connect(self._open_documentation)
         help_menu.addAction(guide)
         about = QAction("About PyNetLab", self)
         about.triggered.connect(self._show_about)
         help_menu.addAction(about)
+
+    def _show_learning_guide(self, title, filename):
+        dialog = self.learning_dialogs.get(filename)
+        if dialog is None:
+            try:
+                content = resource_path("docs", filename).read_text(encoding="utf-8")
+            except OSError as exc:
+                QMessageBox.warning(self, title, f"Could not read the guide: {exc}")
+                return
+            dialog = QDialog(self)
+            dialog.setWindowTitle(title)
+            dialog.resize(800, 650)
+            layout = QVBoxLayout(dialog)
+            browser = QTextBrowser()
+            browser.setAccessibleName(title)
+            browser.setOpenLinks(False)
+            browser.setMarkdown(content)
+            layout.addWidget(browser)
+            close = QPushButton("Close")
+            close.clicked.connect(dialog.close)
+            layout.addWidget(close)
+            self.learning_dialogs[filename] = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        return dialog
+
+    def _pick_device(self, title, excluded=None):
+        devices = [d for d in self.topology.devices if d.id != excluded]
+        if not devices:
+            self.statusBar().showMessage("No eligible devices available.", 4000)
+            return None
+        labels = [f"{i+1}. {d.name} ({d.device_type}, {d.id})" for i, d in enumerate(devices)]
+        choice, ok = QInputDialog.getItem(self, title, "Device:", labels, 0, False)
+        return devices[labels.index(choice)].id if ok else None
+
+    def _select_device_by_name(self):
+        device_id = self._pick_device("Select topology device")
+        if device_id is not None:
+            item = self.node_items[device_id]
+            self.scene.clearSelection()
+            item.setSelected(True)
+            self.view.centerOn(item)
+            index = self.console_device.findData(device_id)
+            if index >= 0:
+                self.console_device.setCurrentIndex(index)
+            self.statusBar().showMessage(f"Selected {item.device.name}.", 4000)
+
+    def _link_label(self, cable):
+        a = self.topology.get_device(cable.source_id)
+        b = self.topology.get_device(cable.target_id)
+        state = ("disabled" if not cable.enabled else
+                 "enabled, interface down" if not self.topology.cable_active(cable) else
+                 "enabled, interfaces up")
+        return (f"{a.name} / {a.interface(cable.source_interface_id).name} to "
+                f"{b.name} / {b.interface(cable.target_interface_id).name} ({state})")
+
+    def _select_link_by_name(self):
+        cables = self.topology.cables
+        if not cables:
+            self.statusBar().showMessage("No topology links available.", 4000)
+            return
+        labels = [f"{i+1}. {self._link_label(c)}" for i, c in enumerate(cables)]
+        choice, ok = QInputDialog.getItem(self, "Select topology link", "Link:", labels, 0, False)
+        if ok:
+            cable = cables[labels.index(choice)]
+            item = self.cable_items[cable.id]
+            self.scene.clearSelection()
+            item.setSelected(True)
+            self.view.centerOn(item)
+            self.statusBar().showMessage(self._link_label(cable), 4000)
+
+    def _connect_by_name(self):
+        source = self._pick_device("Select first device")
+        if source is None:
+            return
+        target = self._pick_device("Select second device", excluded=source)
+        if target is not None:
+            self._create_connection(source, target, choose_ports=True)
+
+    def _focus_console(self):
+        self.console_dock.show()
+        self.console_dock.raise_()
+        self.command_edit.setFocus()
 
     def _open_documentation(self):
         from PySide6.QtCore import QUrl
@@ -327,6 +432,7 @@ class MainWindow(QMainWindow):
     def _build_console_dock(self) -> None:
         dock = QDockWidget("Simulation Console", self)
         dock.setObjectName("SimulationConsoleDock")
+        self.console_dock = dock
         dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         panel = QWidget(dock)
         layout = QVBoxLayout(panel)
@@ -334,9 +440,11 @@ class MainWindow(QMainWindow):
         controls = QHBoxLayout()
         controls.addWidget(QLabel("Run as:"))
         self.console_device = QComboBox()
+        self.console_device.setAccessibleName("Console run as device")
         self.console_device.setMinimumWidth(150)
         controls.addWidget(self.console_device)
         self.command_edit = QLineEdit()
+        self.command_edit.setAccessibleName("Simulated command")
         self.command_edit.setPlaceholderText("Enter a simulated command, e.g. ping 192.168.1.11")
         self.command_edit.returnPressed.connect(self._run_command)
         controls.addWidget(self.command_edit, 1)
@@ -351,6 +459,7 @@ class MainWindow(QMainWindow):
         controls.addWidget(self.visual_checkbox)
         layout.addLayout(controls)
         self.console_output = QTextEdit()
+        self.console_output.setAccessibleName("Simulation console output")
         self.console_output.setReadOnly(True)
         self.console_output.setMinimumHeight(125)
         self.console_output.setMaximumHeight(210)
@@ -440,14 +549,20 @@ class MainWindow(QMainWindow):
         title.setStyleSheet("font-weight: 700; color: #33485D; padding: 5px;")
         layout.addWidget(title)
         self.selected_label = QLabel("No device selected")
+        self.selected_label.setAccessibleName("Topology selection summary")
         self.selected_label.setStyleSheet("color: #647487; padding: 3px 5px 10px 5px;")
+        self.selected_label.setWordWrap(True)
         layout.addWidget(self.selected_label)
 
         form = QFormLayout()
         self.name_edit = QLineEdit()
+        self.name_edit.setAccessibleName("Device name")
         self.ip_edit = QLineEdit()
+        self.ip_edit.setAccessibleName("IPv4 address")
         self.mask_edit = QLineEdit()
+        self.mask_edit.setAccessibleName("Subnet mask")
         self.gateway_edit = QLineEdit()
+        self.gateway_edit.setAccessibleName("Default gateway")
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit):
             field.setClearButtonEnabled(True)
         form.addRow("Name", self.name_edit)
@@ -772,6 +887,7 @@ class MainWindow(QMainWindow):
                 cable.enabled = not cable.enabled
         self.simulator.reset()
         self._refresh_stp_styles()
+        self._selection_changed()
 
     def _style_cable(self, cable) -> None:
         item = self.cable_items[cable.id]
@@ -835,11 +951,17 @@ class MainWindow(QMainWindow):
     def _selection_changed(self) -> None:
         selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
         if len(selected) != 1:
-            self.selected_label.setText("No device selected" if not selected else "Multiple devices selected")
+            links = [c for c in self.topology.cables if self.cable_items.get(c.id) in self.scene.selectedItems()]
+            if not selected and len(links) == 1:
+                self.selected_label.setText(self._link_label(links[0]))
+            elif not selected and links:
+                self.selected_label.setText(f"{len(links)} links selected")
+            else:
+                self.selected_label.setText("No device selected" if not selected else "Multiple devices selected")
             self._set_property_fields_enabled(False)
             return
         device = selected[0].device
-        self.selected_label.setText(f"{device.device_type.title()} · {device.id[:8]}")
+        self.selected_label.setText(f"{device.name} ({device.device_type.title()}, {device.id[:8]})")
         self.name_edit.setText(device.name)
         self.ip_edit.setText(device.ip_address)
         self.mask_edit.setText(device.subnet_mask)
@@ -877,7 +999,7 @@ class MainWindow(QMainWindow):
                 self.simulator.reset()
             self._refresh_console_devices()
             self._refresh_stp_styles()
-            self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
+            self.selected_label.setText(f"{item.device.name} ({item.device.device_type.title()}, {item.device.id[:8]})")
             self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
         except ValueError as exc:
             QMessageBox.warning(self, "Invalid device properties", str(exc))

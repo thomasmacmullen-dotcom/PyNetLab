@@ -18,5 +18,5 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="PyNetLab"
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="PyNetLab.app", icon=str(icon),
                  bundle_identifier="org.pynetlab.desktop", version="1.0.0",
-                 info_plist={"CFBundleDisplayName": "PyNetLab", "CFBundleVersion": "1.0.101",
+                 info_plist={"CFBundleDisplayName": "PyNetLab", "CFBundleVersion": "1.0.102",
                              "NSHighResolutionCapable": True})

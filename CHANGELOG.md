@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 Beta 2 (development)
+
+- 14 guided student exercises, instructor companion, 76-lab curriculum map and classroom deployment checklist.
+- Modeless student workbook and keyboard guide, keyboard device/link selection and connection, console focus action, accessible control names and textual link status.
+- Expanded distribution smoke checks; existing format 11, protocol behavior and 76 examples retained.
+- Real classroom and assistive technology validation remain pending. Source license selection deferred to RC1.
+
 ## 1.0 Beta 1 (development)
 
 Native onedir packaging for Windows, Linux and macOS, platform build matrix, per-build checksums and frozen GUI smoke tests, branded icon, Help/About and bundled guides. Source license selection deferred to RC1; no stable distribution or protocol/format changes.

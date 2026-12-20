@@ -37,7 +37,9 @@ def distribution_smoke(app):
     if len(labs) != 76 or not all(is_bundled_lab(lab.path) for lab in labs):
         raise RuntimeError(f"Expected 76 bundled labs, got {len(labs)}")
     topologies = {lab.number: load_topology(lab.path) for lab in labs}
-    for guide in ("STUDENT_GUIDE.md", "EDUCATOR_GUIDE.md", "LAB_CATALOG.md", "DIAGNOSTICS_GUIDE.md"):
+    for guide in ("STUDENT_GUIDE.md", "EDUCATOR_GUIDE.md", "LAB_CATALOG.md", "DIAGNOSTICS_GUIDE.md",
+                  "STUDENT_WORKBOOK.md", "INSTRUCTOR_WORKBOOK.md", "CURRICULUM_MAP.md",
+                  "CLASSROOM_DEPLOYMENT.md", "ACCESSIBILITY.md"):
         if not resource_path("docs", guide).is_file():
             raise RuntimeError(f"Missing bundled guide: {guide}")
     if app.windowIcon().isNull():
@@ -53,6 +55,10 @@ def distribution_smoke(app):
             if welcome.results.count() != len(labs):
                 raise RuntimeError("Welcome browser does not display every bundled lab")
             welcome.close()
+            guide = window._show_learning_guide("Student workbook", "STUDENT_WORKBOOK.md")
+            if guide is None or not guide.isVisible():
+                raise RuntimeError("Bundled workbook viewer failed")
+            guide.close()
             if display_version() not in window.windowTitle():
                 raise RuntimeError("Window version mismatch")
             lab72 = next(lab for lab in labs if lab.number == "72")
@@ -78,7 +84,7 @@ def distribution_smoke(app):
     return {"status":"passed", "version":__version__, "display_version":display_version(),
             "labs":len(labs), "frozen":bool(getattr(sys,"frozen",False)),
             "checks":["GUI startup", "branding", "lab browser", "all project loads",
-                      "bundled guides", "protected working copy", "classroom activity",
+                      "bundled guides", "workbook viewer", "protected working copy", "classroom activity",
                       "save / reopen", "IPv4 ping", "IPv6 ping", "subnet calculator"]}
 
 

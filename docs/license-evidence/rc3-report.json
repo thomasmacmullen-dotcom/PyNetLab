@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "version": "1.0.0",
+  "installer": "RC3",
+  "channel": "unsigned evaluation only",
+  "source_commit": "b45f3bdbf1becb391a9b3cfb7a940b9a906e9e83",
+  "portable_zip_sha256": "3e96c59ceaa09e7f05dfee6505f79a967f8e8caa74fa5dd7aa1242c0389f3a17",
+  "installed_files_verified": 220,
+  "checks": [
+    "compile",
+    "silent per-user install",
+    "payload file hashes",
+    "installed offscreen and Windows GUI smoke tests",
+    "Start Menu shortcut",
+    "silent uninstall",
+    "outside-install sentinel preserved"
+  ],
+  "uses_os_ucrt": true,
+  "native_files": 36,
+  "unmatched_native_origins": [],
+  "inno_license_copied": true,
+  "inno_compiler_version": "6.7.1",
+  "source_candidate_archives": [
+    {
+      "file": "qtbase-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz",
+      "sha256": "56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80",
+      "bytes": 48426536,
+      "notice_candidates": 130
+    },
+    {
+      "file": "qtsvg-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz",
+      "sha256": "35eb516460f00f264eb504baa253432384351cf23fb9980a5857190e8deef438",
+      "bytes": 2009072,
+      "notice_candidates": 10
+    },
+    {
+      "file": "pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "sha256": "d2c896f7f1a6a7ea4c9f98cfe317272fd139703ddf612b86999f09e48aeef0e6",
+      "bytes": 16611768,
+      "notice_candidates": 28
+    }
+  ],
+  "public_redistribution_review": "pending"
+}

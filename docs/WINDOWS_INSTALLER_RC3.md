@@ -86,3 +86,28 @@ References (consulted 2026-12-21):
   https://doc.qt.io/qtforpython-6/overviews/qtdoc-lgpl.html
 - See WINDOWS_BINARY_LICENSE_REVIEW.md and WINDOWS_INSTALLER_RC2.md
   for preceding evidence and source-access plans.
+
+## Automated validation record: December 21, 2026
+
+Build commit b45f3bdbf1becb391a9b3cfb7a940b9a906e9e83;
+[Actions run 50910710719](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/50910710719).
+Installer artifact 17484572479, source candidate artifact 17484233161.
+
+- All 379 automated tests passed.
+- All nine wheel hashes verified against PyPI and all three Qt source archive
+  hashes verified against the pinned upstream values.
+- All 36 bundled DLL/PYD paths match installed wheel or CPython files by SHA-256.
+  No unmatched bundled origin remains; 10 retained MSVC DLL paths remain
+  subject to redistribution review. No app-local API-set/UCRT DLL is shipped.
+- Application payload: 141 files, 36 DLL/PYD paths. Installed payload:
+  220 hash-verified files. Both installed offscreen and native Windows
+  platform smoke tests, shortcut and uninstall checks passed.
+- Installer SHA-256:
+  2ded8adaa8f7135512e1d13673dd96bd5d0c61e92e90779a51f7b98212bd9563
+  (18,207,729 bytes; downloaded EXE matched the supplied digest).
+- The source/archive and wheel verification records, application manifest,
+  runtime inventory and validation reports are preserved in
+  [license-evidence](license-evidence/) (rc3-*). Underlying source and
+  installer evaluation artifacts are retained temporarily by Actions.
+
+Manual acceptance and public redistribution approval are separate, pending gates.

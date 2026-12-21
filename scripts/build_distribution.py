@@ -138,6 +138,10 @@ def main():
             shutil.copytree(dist/"PyNetLab", stage/"PyNetLab", symlinks=True)
             exe = stage/"PyNetLab"/("PyNetLab.exe" if system=="windows" else "PyNetLab")
         smoke_test(exe, stage/"SMOKE_TEST.json")
+        lean = system == "windows" and os.environ.get("PYNETLAB_RC2_LEAN") == "1"
+        if lean:
+            from windows_runtime_inventory import audit_windows_runtime
+            audit_windows_runtime(stage/"PyNetLab", stage/"WINDOWS_RUNTIME_INVENTORY.json")
         shutil.copytree(ROOT/"docs", stage/"docs")
         for item in ("README.md", "RELEASE_NOTES.md", "CHANGELOG.md", "CITATION.cff", "LICENSE", "LICENSE.md"):
             if (ROOT/item).is_file():
@@ -171,6 +175,8 @@ def main():
                                ("BUILD_INFO.json", "-build-info.json"),
                                ("BUNDLE_MANIFEST.json", "-bundle-manifest.json")):
             shutil.copy2(stage/report,output/(name+suffix))
+        if lean:
+            shutil.copy2(stage/"WINDOWS_RUNTIME_INVENTORY.json", output/(name+"-runtime-inventory.json"))
         print(f"Created {archive} ({archive.stat().st_size:,} bytes)",flush=True)
 
 

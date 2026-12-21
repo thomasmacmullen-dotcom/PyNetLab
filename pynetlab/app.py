@@ -26,6 +26,9 @@ def create_application(args):
 
 def distribution_smoke(app):
     """Exercise the actual GUI, bundled resources and engine in isolated settings."""
+    from hashlib import sha256
+    if sha256(b"abc").hexdigest() != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad":
+        raise RuntimeError("SHA-256 fallback failed")
     from .lab_catalog import discover_labs, is_bundled_lab
     from .storage import load_topology, save_topology
     from .activity import assess
@@ -85,7 +88,7 @@ def distribution_smoke(app):
             settings.sync()
     return {"status":"passed", "version":__version__, "display_version":display_version(),
             "labs":len(labs), "frozen":bool(getattr(sys,"frozen",False)),
-            "checks":["GUI startup", "branding", "lab browser", "all project loads",
+            "checks":["SHA-256", "GUI startup", "branding", "lab browser", "all project loads",
                       "bundled guides", "original project license", "workbook viewer", "protected working copy", "classroom activity",
                       "save / reopen", "IPv4 ping", "IPv6 ping", "subnet calculator"]}
 

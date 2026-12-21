@@ -12,7 +12,7 @@ import zipfile
 
 from build_distribution import ROOT, __version__, sha256_file, smoke_test, platform_target
 
-NAME = "PyNetLab-1.0.0-Windows-x64-Installer-RC1-Evaluation"
+NAME = "PyNetLab-1.0.0-Windows-x64-Installer-RC2-Evaluation"
 
 
 def locate_iscc():
@@ -45,9 +45,18 @@ def verify_payload(payload, installed):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "release")
+    parser.add_argument("--source-dir", type=Path, required=True,
+                        help="Verified Qt upstream source candidate evidence directory")
     args = parser.parse_args()
+    source_dir = args.source_dir.resolve()
+    source_info = json.loads((source_dir / "SOURCE_CANDIDATES.json").read_text(encoding="utf-8"))
+    for item in source_info["archives"]:
+        if sha256_file(source_dir / item["file"]) != item["sha256"]:
+            raise RuntimeError("Source candidate hash mismatch")
+    if sha256_file(source_dir / "UPSTREAM_NOTICE_CANDIDATES.zip") != source_info["notice_archive_sha256"]:
+        raise RuntimeError("Notice archive hash mismatch")
     if platform_target() != ("windows", "x86_64") or __version__ != "1.0.0":
-        raise RuntimeError("Installer RC1 targets PyNetLab 1.0.0 on Windows x64.")
+        raise RuntimeError("Installer RC2 targets PyNetLab 1.0.0 on Windows x64.")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"PyNetLab-{__version__}-windows-x86_64.zip"
@@ -55,6 +64,10 @@ def main():
     if sha256_file(archive) != checksum.read_text(encoding="utf-8").split()[0]:
         raise RuntimeError("Portable package checksum mismatch")
     compiler = locate_iscc()
+    version_probe = subprocess.run([str(compiler), "/?"], capture_output=True, text=True, timeout=20)
+    version_text = version_probe.stdout + version_probe.stderr
+    if "6.7.1" not in version_text:
+        raise RuntimeError("RC2 notice evidence is specifically for Inno Setup 6.7.1; verify compiler")
     with tempfile.TemporaryDirectory(prefix="pynetlab-installer-") as folder:
         work = Path(folder)
         with zipfile.ZipFile(archive) as bundle:
@@ -64,11 +77,22 @@ def main():
         if (info["version"], info["platform"], info["architecture"]) != (__version__, "windows", "x86_64"):
             raise RuntimeError("Incorrect installer payload")
         shutil.copy2(ROOT / "packaging" / "INSTALLER_EVALUATION.txt", payload)
-        # Preserve the original license, all dependency notices, and native audit files.
-        inno_license = next((p for p in compiler.parent.iterdir()
-                             if p.name.lower() in {"license.txt", "license"} and p.is_file()), None)
-        if inno_license:
-            shutil.copy2(inno_license, payload / "dependency-notices" / "Inno-Setup-LICENSE.txt")
+        # Preserve notices and hash-verified source candidate records.
+        notices = payload / "dependency-notices"
+        inno_license = ROOT / "packaging" / "upstream-notices" / "Inno-Setup-6.7.1-LICENSE.txt"
+        shutil.copy2(inno_license, notices / inno_license.name)
+        shutil.copy2(source_dir / "UPSTREAM_NOTICE_CANDIDATES.zip", notices)
+        shutil.copy2(source_dir / "SOURCE_CANDIDATES.json", payload)
+        for license_name in ("GPL-3.0-only.txt", "LGPL-3.0-only.txt"):
+            with zipfile.ZipFile(notices / "UPSTREAM_NOTICE_CANDIDATES.zip") as z:
+                candidates = [n for n in z.namelist() if n.startswith("qtbase-") and n.endswith("/LICENSES/" + license_name)]
+                if not candidates:
+                    raise RuntimeError("Missing expected Qt license text: " + license_name)
+                (notices / license_name).write_bytes(z.read(candidates[0]))
+        if not (payload / "WINDOWS_RUNTIME_INVENTORY.json").is_file():
+            raise RuntimeError("RC2 requires a narrowed and audited runtime payload")
+        shutil.copytree(notices, output / "RC2-notice-evidence", dirs_exist_ok=True)
+        shutil.copy2(source_dir / "SOURCE_CANDIDATES.json", output / (NAME + "-source-candidates.json"))
         run([compiler, f"/DPayloadDir={payload}", f"/DInstallerOutputDir={output}",
              ROOT / "packaging" / "windows_installer.iss"], cwd=ROOT)
         installer = output / (NAME + ".exe")
@@ -81,7 +105,7 @@ def main():
                  "/SP-", f"/DIR={installed}", "/TASKS=", f"/LOG={output / (NAME + '-install.log')}"])
             count = verify_payload(payload, installed)
             smoke_test(installed / "PyNetLab" / "PyNetLab.exe", output / (NAME + "-smoke.json"))
-            shortcut = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "PyNetLab Evaluation" / "PyNetLab.lnk"
+            shortcut = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "PyNetLab RC2 Evaluation" / "PyNetLab.lnk"
             if not shortcut.is_file():
                 raise RuntimeError("Start Menu shortcut missing")
         finally:
@@ -98,13 +122,14 @@ def main():
         if sentinel.read_text(encoding="utf-8") != "preserve":
             raise RuntimeError("Uninstall changed a file outside the install directory")
         (output / (NAME + "-report.json")).write_text(json.dumps({
-            "status": "passed", "version": __version__, "installer": "RC1",
+            "status": "passed", "version": __version__, "installer": "RC2",
             "channel": "unsigned evaluation only", "source_commit": info["source_commit"],
             "portable_zip_sha256": sha256_file(archive), "installed_files_verified": count,
             "checks": ["compile", "silent per-user install", "payload file hashes",
                        "installed GUI smoke test", "Start Menu shortcut", "silent uninstall",
                        "outside-install sentinel preserved"],
-            "inno_license_copied": bool(inno_license),
+            "inno_license_copied": True, "inno_compiler_version": "6.7.1",
+            "source_candidate_archives": source_info["archives"],
             "public_redistribution_review": "pending"
         }, indent=2) + "\n", encoding="utf-8")
         (output / (installer.name + ".sha256")).write_text(

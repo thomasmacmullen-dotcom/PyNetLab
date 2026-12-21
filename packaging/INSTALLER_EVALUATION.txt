@@ -1,4 +1,4 @@
-PyNetLab 1.0.0 | Windows Installer RC1 | EVALUATION ONLY
+PyNetLab 1.0.0 | Windows Installer RC2 | EVALUATION ONLY
 
 This unsigned installer is intended for evaluation by the maintainer and
 authorized testers. It is not an approved public binary release.
@@ -10,8 +10,10 @@ remove saved projects, per-user settings, or recovery snapshots. Save your
 work outside the installation folder.
 
 The project is MIT-licensed; bundled dependencies have separate terms.
-See LICENSE, THIRD_PARTY_NOTICES.md, dependency-notices, and the licensing
-review in docs. Public redistribution approval remains outstanding.
+See LICENSE, THIRD_PARTY_NOTICES.md, dependency-notices, SOURCE_CANDIDATES.json,
+and the licensing review in docs. Upstream source archive hashes are verified
+but exact wheel build correspondence and Microsoft redistribution terms remain
+unresolved. Public redistribution approval remains outstanding.
 
 If your operating system or institution blocks this unsigned build, consult
 your administrator. Do not disable security protections.

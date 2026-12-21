@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: '3.11.9'
       - name: Download pinned wheels
-        run: python -m pip download --only-binary=:all: -r requirements-windows-rc3.txt -d wheelhouse
+        run: |
+          python -m pip download --only-binary=:all: -r requirements-windows-rc3.txt -d wheelhouse
       - name: Verify wheel provenance and install exact hashes
         run: |
           python scripts/record_rc3_wheels.py --wheel-dir wheelhouse --output release/source-candidates

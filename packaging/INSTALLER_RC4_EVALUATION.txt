@@ -1,0 +1,25 @@
+PyNetLab 1.0.0 | Windows Installer RC4 | EVALUATION ONLY
+
+This unsigned installer is intended for evaluation by the maintainer and
+authorized testers. It is not an approved public binary release.
+
+The installer is per-user and does not require administrator privileges.
+Choose a writable installation folder. Python is included. Windows 10 or
+11 x64 is required; the operating system supplies the Universal CRT.
+Microsoft Visual C++ v14 Redistributable x64 14.39.33520 or later must be
+installed separately before running Setup. Obtain it directly from Microsoft:
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+The prerequisite may require administrator approval. PyNetLab does not bundle,
+download, install or uninstall the Microsoft redistributable. The uninstaller
+removes installed application files and shortcuts; it does not deliberately
+remove saved projects, per-user settings, or recovery snapshots. Save your
+work outside the installation folder.
+
+The project is MIT-licensed; bundled dependencies have separate terms.
+See LICENSE, THIRD_PARTY_NOTICES.md, dependency-notices, SOURCE_CANDIDATES.json,
+and the licensing review in docs. Upstream source archive hashes are verified
+but exact wheel build correspondence and Microsoft redistribution terms remain
+unresolved. Public redistribution approval remains outstanding.
+
+If your operating system or institution blocks this unsigned build, consult
+your administrator. Do not disable security protections.

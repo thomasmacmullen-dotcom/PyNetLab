@@ -1,7 +1,7 @@
 # Windows Installer RC4: system MSVC runtime evaluation
 
-Status: evaluation only; CI and manual acceptance must be recorded against
-the new artifact before approval. RC3 and v1.0 stable source are unchanged.
+Status: evaluation only; CI passed, manual acceptance outstanding against
+the frozen artifact below. RC3 and v1.0 stable source are unchanged.
 Public redistribution remains blocked.
 
 ## Remediation
@@ -62,3 +62,21 @@ requires a qualified review and explicit maintainer authorization.
 
 References: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
 and https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist.
+
+## RC4 CI validation record (2026-12-21)
+
+- Source commit: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+- Actions run: 50914034309 completed successfully; 380 source tests passed.
+- Installer artifact: 17486573585; candidate source artifact: 17486237702.
+- Installer SHA-256: 60e729d18258545de8b605a8ed25c05bcd3aa88dde336ce8f40ce09e34f0245b
+- Downloaded artifact ZIP SHA-256 matched Actions digest and the installer
+  SHA-256 matched the contained checksum. 230 installed files verified.
+- 26 native DLL/PYD files, all matched wheel or CPython origins; zero app-local
+  MSVC runtime DLLs. The required five imported MSVC runtime library names
+  match the installer prerequisite check. The native and offscreen packaged
+  smoke tests passed and 76 labs were loaded.
+- Uninstall check passed; external project sentinel remained intact.
+- [Report](license-evidence/rc4-report.json), [runtime inventory](license-evidence/rc4-runtime-inventory.json),
+  [native GUI smoke](license-evidence/rc4-windows-gui-smoke.json).
+- Manual testing on clean Windows clients, Qt replacement validation and
+  licensing clearance remain outstanding. No public release authorized.

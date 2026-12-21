@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "version": "1.0.0",
+  "installer": "RC4",
+  "channel": "unsigned evaluation only",
+  "source_commit": "eec60b5df6b9e32b2a8880d6cccc90302dec9437",
+  "portable_zip_sha256": "218a8456d24a0d9dfafca003fed65fb20a68cb9846e52eff44b7fc1b03f291bf",
+  "installed_files_verified": 230,
+  "checks": [
+    "compile",
+    "silent per-user install",
+    "payload file hashes",
+    "installed offscreen and Windows GUI smoke tests",
+    "Start Menu shortcut",
+    "silent uninstall",
+    "outside-install sentinel preserved"
+  ],
+  "uses_os_ucrt": true,
+  "uses_system_msvc": true,
+  "app_local_msvc_dlls": 0,
+  "msvc_imports": [
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll"
+  ],
+  "native_files": 26,
+  "unmatched_native_origins": [],
+  "inno_license_copied": true,
+  "inno_compiler_version": "6.7.1",
+  "source_candidate_archives": [
+    {
+      "file": "qtbase-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz",
+      "sha256": "56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80",
+      "bytes": 48426536,
+      "notice_candidates": 130
+    },
+    {
+      "file": "qtsvg-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz",
+      "sha256": "35eb516460f00f264eb504baa253432384351cf23fb9980a5857190e8deef438",
+      "bytes": 2009072,
+      "notice_candidates": 10
+    },
+    {
+      "file": "pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "sha256": "d2c896f7f1a6a7ea4c9f98cfe317272fd139703ddf612b86999f09e48aeef0e6",
+      "bytes": 16611768,
+      "notice_candidates": 28
+    }
+  ],
+  "public_redistribution_review": "pending"
+}

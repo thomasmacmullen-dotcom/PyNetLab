@@ -1,0 +1,68 @@
+name: RC4 independent Qt C++ replacement (Stage A)
+on:
+  push:
+    branches: [windows-qt-replacement-validation]
+    paths:
+      - '.github/workflows/windows-qt-replacement-stage-a.yml'
+      - 'scripts/validate_qt_cpp_replacement.py'
+      - 'test/test_qt_cpp_replacement.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  independent-cpp-replacement:
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Run replacement validation unit tests
+        run: python -m unittest discover -s test -p test_qt_cpp_replacement.py -v
+      - name: Retrieve frozen RC4 evaluation installer
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC4-Evaluation
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/installer
+      - name: Retrieve frozen RC4 source and wheel evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC4-upstream-source-candidates
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/source
+      - name: Independently rebuild and validate Qt C++ libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $installer = @(Get-ChildItem 'evaluation-input/installer' -Recurse -File -Filter 'PyNetLab-1.0.0-Windows-x64-Installer-RC4-Evaluation.exe')
+          $sources = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'SOURCE_CANDIDATES.json')
+          if ($installer.Count -ne 1 -or $sources.Count -ne 1) { throw 'Frozen RC4 artifacts missing or ambiguous' }
+          python scripts/validate_qt_cpp_replacement.py --installer $installer[0].FullName --source-dir $sources[0].DirectoryName --work C:\pnlqt --evidence "${{ github.workspace }}\replacement-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain diagnostics and evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC4-Qt-Cpp-Stage-A-Evidence
+          path: |
+            replacement-evidence/*.json
+            replacement-evidence/*.log
+            replacement-evidence/*.patch
+            replacement-evidence/*CMakeCache.txt
+            replacement-evidence/*config.summary
+            replacement-evidence/*config.opt
+            replacement-evidence/*config.status
+          if-no-files-found: warn
+          retention-days: 30

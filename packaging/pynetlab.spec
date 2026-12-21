@@ -8,7 +8,8 @@ icon = assets / ("pynetlab.ico" if sys.platform == "win32" else
                  "pynetlab.icns" if sys.platform == "darwin" else "pynetlab.png")
 datas = [(str(root / "examples"), "examples"), (str(root / "docs"), "docs"),
          (str(assets / "pynetlab.png"), "assets"), (str(root / "LICENSE"), ".")]
-lean_windows = sys.platform == "win32" and os.environ.get("PYNETLAB_RC2_LEAN") == "1"
+system_crt = sys.platform == "win32" and os.environ.get("PYNETLAB_RC3_SYSTEM_CRT") == "1"
+lean_windows = sys.platform == "win32" and (system_crt or os.environ.get("PYNETLAB_RC2_LEAN") == "1")
 excluded = ["_hashlib", "_ssl", "ssl", "PySide6.QtNetwork"] if lean_windows else []
 hidden = ["_sha256"] if lean_windows else []
 a = Analysis([str(root / "run.py")], pathex=[str(root)], binaries=[], datas=datas,
@@ -16,8 +17,8 @@ a = Analysis([str(root / "run.py")], pathex=[str(root)], binaries=[], datas=data
 if lean_windows:
     sys.path.insert(0, str(root / "packaging"))
     from windows_payload import filter_windows_toc
-    a.binaries = filter_windows_toc(a.binaries)
-    a.datas = filter_windows_toc(a.datas)
+    a.binaries = filter_windows_toc(a.binaries, system_crt)
+    a.datas = filter_windows_toc(a.datas, system_crt)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="PyNetLab",
           debug=False, bootloader_ignore_signals=False, strip=False,

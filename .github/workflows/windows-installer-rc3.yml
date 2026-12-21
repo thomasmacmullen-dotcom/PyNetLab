@@ -1,0 +1,54 @@
+name: Windows Installer RC3 (evaluation)
+on:
+  push:
+    branches: [windows-installer-rc3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYNETLAB_RC3_SYSTEM_CRT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Download pinned wheels
+        run: python -m pip download --only-binary=:all: -r requirements-windows-rc3.txt -d wheelhouse
+      - name: Verify wheel provenance and install exact hashes
+        run: |
+          python scripts/record_rc3_wheels.py --wheel-dir wheelhouse --output release/source-candidates
+          python -m pip install --force-reinstall --no-index --find-links wheelhouse --require-hashes -r release/source-candidates/WHEEL_LOCK.txt
+      - name: Run source tests
+        run: python -m unittest discover -s test -v
+      - name: Acquire hash-verified upstream source candidates
+        run: python scripts/fetch_rc2_sources.py --output release/source-candidates
+      - name: Build, smoke-test and inventory system UCRT payload
+        run: python scripts/build_distribution.py
+      - name: Compile, install, test native Windows GUI and uninstall
+        run: python scripts/build_windows_installer.py --source-dir release/source-candidates
+      - name: Upload evaluation installer and validation records
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC3-Evaluation
+          path: |
+            release/*Installer-RC3-Evaluation*
+            release/*build-info.json
+            release/*bundle-manifest.json
+            release/*runtime-inventory.json
+            release/RC3-notice-evidence/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload upstream source candidates and wheel provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC3-upstream-source-candidates
+          path: release/source-candidates/
+          retention-days: 30
+          if-no-files-found: error

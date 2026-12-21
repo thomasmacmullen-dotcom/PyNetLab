@@ -1,10 +1,11 @@
-PyNetLab 1.0.0 | Windows Installer RC2 | EVALUATION ONLY
+PyNetLab 1.0.0 | Windows Installer RC3 | EVALUATION ONLY
 
 This unsigned installer is intended for evaluation by the maintainer and
 authorized testers. It is not an approved public binary release.
 
 The installer is per-user and does not require administrator privileges.
-Choose a writable installation folder. Python is included. The uninstaller
+Choose a writable installation folder. Python is included. Windows 10 or
+11 x64 is required; the operating system supplies the Universal CRT. The uninstaller
 removes installed application files and shortcuts; it does not deliberately
 remove saved projects, per-user settings, or recovery snapshots. Save your
 work outside the installation folder.

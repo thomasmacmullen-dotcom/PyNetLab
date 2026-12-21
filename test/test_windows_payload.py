@@ -17,6 +17,14 @@ class WindowsPayloadTests(unittest.TestCase):
                      "PySide6/opengl32sw.dll", "PySide6/translations/qt_help_fr.qm"]:
             self.assertTrue(payload.omit_windows_resource(file), file)
 
+    def test_rc3_uses_system_ucrt_without_removing_supported_msvc_runtime(self):
+        for file in ["ucrtbase.dll", "_internal/api-ms-win-crt-runtime-l1-1-0.dll",
+                     "API-MS-WIN-CORE-FILE-L1-2-0.DLL"]:
+            self.assertTrue(payload.omit_windows_resource(file, system_crt=True), file)
+            self.assertFalse(payload.omit_windows_resource(file), file)
+        for file in ["PySide6/MSVCP140.dll", "VCRUNTIME140_1.dll", "python311.dll"]:
+            self.assertFalse(payload.omit_windows_resource(file, system_crt=True), file)
+
     def test_required_components(self):
         for file in ["PySide6/Qt6Core.dll", "PySide6/Qt6Gui.dll", "PySide6/Qt6Widgets.dll",
                      "_sha256.pyd", "PySide6/plugins/platforms/qwindows.dll",

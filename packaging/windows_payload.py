@@ -2,9 +2,16 @@
 from pathlib import PurePosixPath
 
 
-def omit_windows_resource(name):
+def is_windows_system_crt(name):
+    base = PurePosixPath(name.replace("\\", "/").lower()).name
+    return base == "ucrtbase.dll" or (base.startswith("api-ms-win-") and base.endswith(".dll"))
+
+
+def omit_windows_resource(name, system_crt=False):
     path = name.replace("\\", "/").lower()
     base = PurePosixPath(path).name
+    if system_crt and is_windows_system_crt(base):
+        return True
     if base.startswith(("libcrypto-", "libssl-")) or base in {
         "_hashlib.pyd", "_ssl.pyd", "qt6network.dll", "qtnetwork.pyd", "opengl32sw.dll"
     }:
@@ -20,5 +27,5 @@ def omit_windows_resource(name):
     return False
 
 
-def filter_windows_toc(entries):
-    return [entry for entry in entries if not omit_windows_resource(entry[0])]
+def filter_windows_toc(entries, system_crt=False):
+    return [entry for entry in entries if not omit_windows_resource(entry[0], system_crt)]

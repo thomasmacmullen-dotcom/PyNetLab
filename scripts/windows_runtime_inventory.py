@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 
-def audit_windows_runtime(root, destination):
+def audit_windows_runtime(root, destination, system_crt=False):
     import pefile
     from importlib.metadata import distributions
     from build_distribution import sha256_file
@@ -14,6 +14,8 @@ def audit_windows_runtime(root, destination):
     names = {p.name.lower() for p in files}
     prohibited = sorted(n for n in names if n.startswith(("libcrypto-", "libssl-"))
                         or n in {"_hashlib.pyd", "_ssl.pyd", "opengl32sw.dll", "qt6network.dll", "qtnetwork.pyd"})
+    if system_crt:
+        prohibited.extend(sorted(n for n in names if n == "ucrtbase.dll" or n.startswith("api-ms-win-")))
     if prohibited:
         raise RuntimeError(f"Lean Windows package still contains {prohibited}")
     if not {"qwindows.dll", "qoffscreen.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll"} <= names:
@@ -59,6 +61,12 @@ def audit_windows_runtime(root, destination):
                           "imports": imports})
         finally:
             pe.close()
+    unmatched = [item["path"] for item in found if not item["matched_installed_origins"]]
+    if system_crt and unmatched:
+        raise RuntimeError(f"RC3 unrecognized bundled PE origins: {unmatched}")
+    system_imports = sorted({n for entry in found for n in entry["imports"]
+                             if n.lower() == "ucrtbase.dll" or n.lower().startswith("api-ms-win-")})
     destination.write_text(json.dumps({"count": len(found), "files": found,
+        "unmatched_origins": unmatched, "uses_os_ucrt": system_crt, "system_crt_imports": system_imports,
         "scope": "Native PE inventory; unmatched origins and all redistribution terms need review."},
         indent=2) + "\n", encoding="utf-8")

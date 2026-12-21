@@ -24,8 +24,8 @@ def main():
     records = []
     lock = []
     wheels = sorted(args.wheel_dir.glob("*.whl"))
-    if len(wheels) != 8:
-        raise RuntimeError(f"Expected eight pinned wheels, got {len(wheels)}")
+    if len(wheels) != 9:
+        raise RuntimeError(f"Expected nine pinned wheels, got {len(wheels)}")
     for path in wheels:
         with zipfile.ZipFile(path) as z:
             metadata_path = next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))

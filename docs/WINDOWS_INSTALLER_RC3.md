@@ -19,7 +19,7 @@ the installed folder.
   CPython runtime file, or fail the build. Report actual version, SHA-256,
   imports and origin. Assert prohibited legacy libraries and app-local UCRT
   are absent. OS imports are expected, not a missing-dependency error.
-- Pin all eight build dependency versions, compare the wheel SHA-256 with
+- Pin all nine build dependency versions, compare the wheel SHA-256 with
   PyPI release metadata, then install from those exact local wheel hashes.
   Include wheel names, URLs, versions and metadata in the installed evidence.
   This identifies binary inputs but not their complete corresponding sources.

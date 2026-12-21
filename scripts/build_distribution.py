@@ -35,7 +35,7 @@ def sha256_file(path):
 NOTICE_DISTRIBUTIONS = {
     "pyside6", "pyside6-essentials", "pyside6-addons", "shiboken6",
     "pyinstaller", "pyinstaller-hooks-contrib", "altgraph",
-    "packaging", "pefile", "pywin32-ctypes",
+    "packaging", "pefile", "pywin32-ctypes", "setuptools",
 }
 
 

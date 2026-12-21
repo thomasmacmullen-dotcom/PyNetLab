@@ -110,4 +110,17 @@ Installer artifact 17484572479, source candidate artifact 17484233161.
   [license-evidence](license-evidence/) (rc3-*). Underlying source and
   installer evaluation artifacts are retained temporarily by Actions.
 
-Manual acceptance and public redistribution approval are separate, pending gates.
+## Maintainer acceptance record: December 21, 2026
+
+**Installer RC3 technically accepted for evaluation.** The maintainer reported
+passing all eight manual acceptance tests presented with artifact 17484572479:
+graphical installation, Start Menu launch, optional desktop shortcut,
+representative laboratory projects, topology/packet visualization, project
+save/reopen, uninstall with saved-project preservation, and reinstall/reopen.
+The accepted artifact is the build and SHA-256 recorded above.
+
+The user's acceptance does not independently establish clean Windows 10/11
+testing without Python or MSVC runtimes, rebuilt Qt library substitution,
+complete third-party licensing compliance, code signing, or institutional
+deployment approval. Public redistribution remains unapproved. RC1, RC2 and
+the stable v1.0 source release remain unchanged.

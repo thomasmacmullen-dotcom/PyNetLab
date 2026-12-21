@@ -137,12 +137,13 @@ def main():
         else:
             shutil.copytree(dist/"PyNetLab", stage/"PyNetLab", symlinks=True)
             exe = stage/"PyNetLab"/("PyNetLab.exe" if system=="windows" else "PyNetLab")
-        smoke_test(exe, stage/"SMOKE_TEST.json")
-        system_crt = system == "windows" and os.environ.get("PYNETLAB_RC3_SYSTEM_CRT") == "1"
+        system_msvc = system == "windows" and os.environ.get("PYNETLAB_RC4_SYSTEM_MSVC") == "1"
+        system_crt = system == "windows" and (system_msvc or os.environ.get("PYNETLAB_RC3_SYSTEM_CRT") == "1")
         lean = system == "windows" and (system_crt or os.environ.get("PYNETLAB_RC2_LEAN") == "1")
         if lean:
             from windows_runtime_inventory import audit_windows_runtime
-            audit_windows_runtime(stage/"PyNetLab", stage/"WINDOWS_RUNTIME_INVENTORY.json", system_crt=system_crt)
+            audit_windows_runtime(stage/"PyNetLab", stage/"WINDOWS_RUNTIME_INVENTORY.json", system_crt=system_crt, system_msvc=system_msvc)
+        smoke_test(exe, stage/"SMOKE_TEST.json")
         shutil.copytree(ROOT/"docs", stage/"docs")
         for item in ("README.md", "RELEASE_NOTES.md", "CHANGELOG.md", "CITATION.cff", "LICENSE", "LICENSE.md"):
             if (ROOT/item).is_file():

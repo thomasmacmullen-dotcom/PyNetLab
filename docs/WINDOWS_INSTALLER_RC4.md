@@ -1,6 +1,7 @@
 # Windows Installer RC4: system MSVC runtime evaluation
 
-Status: evaluation only; CI passed, manual acceptance outstanding against
+Status: evaluation only; CI passed and maintainer reported functional
+acceptance. Comprehensive clean-machine coverage remains outstanding against
 the frozen artifact below. RC3 and v1.0 stable source are unchanged.
 Public redistribution remains blocked.
 
@@ -43,6 +44,21 @@ remove system runtimes from a production computer to simulate absence.
 - [ ] Record OS versions, runtime version, artifact SHA-256, tester/date and
   problems. Missing/old-runtime cases may be deferred only as explicitly
   outstanding; not silently marked passed.
+
+## Maintainer functional acceptance (2026-12-21)
+
+Professor MacMullen reported: "RC4 installs, launches, runs simulations, and
+uninstalls correctly."
+
+Result: PASS for the reported functional smoke/acceptance scope (installation,
+launch, simulation execution, uninstallation). This is a maintainer-reported
+result, not a new automated test. OS edition/build, runtime version, locally
+computed installer hash, particular scenarios/labs, project preservation,
+missing/outdated runtime rejection, clean-client combinations and coexistence
+were not separately reported; those checklist items remain outstanding.
+The reported functional acceptance does not establish complete clean-machine
+coverage, independently rebuilt library replacement, source correspondence,
+or legal clearance. Public redistribution remains on hold.
 
 ## Remaining licensing gates
 

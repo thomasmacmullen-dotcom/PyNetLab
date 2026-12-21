@@ -14,8 +14,9 @@ No new installer, source release, or dependency upgrade was produced.
 - Existing CI evidence: 380 source tests; 230 installed files verified;
   26 native DLL/PYD files; zero unmatched origins; zero app-local MSVC
   runtime DLLs; native and offscreen GUI smoke; 76 labs; uninstall passed.
-- Manual acceptance of RC3 does not establish acceptance of RC4.
-  RC4 was not rebuilt or re-run during this evidence-only phase.
+- RC4 functional acceptance was reported by the maintainer on 2026-12-21;
+  broader clean-machine prerequisite coverage remains outstanding.
+  RC4 was not rebuilt or re-run by the review agent.
 
 See [RC4 manual acceptance](WINDOWS_INSTALLER_RC4.md).
 
@@ -99,8 +100,8 @@ user settings.
 
 1. Preserve the exact evaluation installer, archive, artifact hashes,
    wheel lock, and source records. Install RC4 on a VM with the official
-   x64 Microsoft runtime prerequisite. Confirm its complete manual
-   acceptance first.
+   x64 Microsoft runtime prerequisite. Review the maintainer's functional acceptance and complete outstanding
+   clean-machine scenarios before release.
 2. Acquire appropriate build tools and rights (no purchases authorized).
    Use Qt's [Windows build guide](https://doc.qt.io/qt-6.8/windows-building.html)
    and [Qt for Python Windows build guide](https://doc.qt.io/qtforpython-6.8/building_from_source/windows.html).
@@ -151,6 +152,21 @@ review and extend the harness explicitly instead of ignoring them.
    then reviews user-facing replacement instructions and distribution
    permissions. The functional smoke alone does not close the gate.
 
+## Maintainer functional acceptance (2026-12-21)
+
+Professor MacMullen reported: "RC4 installs, launches, runs simulations, and
+uninstalls correctly."
+
+Result: PASS for the reported functional smoke/acceptance scope (installation,
+launch, simulation execution, uninstallation). This is a maintainer-reported
+result, not a new automated test. OS edition/build, runtime version, locally
+computed installer hash, particular scenarios/labs, project preservation,
+missing/outdated runtime rejection, clean-client combinations and coexistence
+were not separately reported; those checklist items remain outstanding.
+The reported functional acceptance does not establish complete clean-machine
+coverage, independently rebuilt library replacement, source correspondence,
+or legal clearance. Public redistribution remains on hold.
+
 ### Validation performed during this phase
 
 - Private source archive checksum, membership and CRC verification: PASS.
@@ -159,15 +175,16 @@ review and extend the harness explicitly instead of ignoring them.
   (original hash drift, missing replacement, stock copies, traversal,
   existing destination and full set coverage).
 - Windows replacement execution and loaded-module review: NOT RUN.
-- Clean-machine RC4 manual acceptance: NOT REPORTED.
+- RC4 maintainer functional acceptance: PASS (reported scope only).
+- Complete clean-machine RC4 prerequisite and environment coverage: NOT REPORTED.
 - Exact build correspondence, legal review, public equivalent source access:
   OPEN.
 
 ## Review recommendation
 
 Continue with RC4 as an unsigned evaluation build only. Do not promote it
-to a public binary or rebuild simply to change its label. Complete manual
-acceptance and obtain exact upstream build evidence. If the wheel provenance
+to a public binary or rebuild simply to change its label. Complete outstanding clean-machine acceptance scenarios and obtain exact
+upstream build evidence. If the wheel provenance
 cannot be established, a controlled Qt rebuild and newly validated candidate
 (or retaining source-only distribution) is preferable to relying on
 version-matched tarballs alone. Keep the accepted stable source release

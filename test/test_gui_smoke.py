@@ -18,10 +18,15 @@ class GuiSmokeTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        self.window = MainWindow()
+        self.recovery_folder = tempfile.TemporaryDirectory()
+        self.window = MainWindow(recovery_dir=self.recovery_folder.name)
 
     def tearDown(self):
-        self.window.close()
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.window.close()
+        self.recovery_folder.cleanup()
 
     def test_add_move_connect_edit_and_save(self):
         self.window._add_device("pc")
@@ -490,3 +495,388 @@ if __name__ == "__main__":
     unittest.main()
 
 
+
+
+class WelcomeGuiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        from PySide6.QtCore import QSettings
+        self.folder = tempfile.TemporaryDirectory()
+        self.settings = QSettings(os.path.join(self.folder.name, "settings.ini"), QSettings.Format.IniFormat)
+        self.window = MainWindow(settings=self.settings, recovery_dir=self.folder.name)
+
+    def tearDown(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.window.close()
+        self.folder.cleanup()
+
+    def test_search_category_and_choice(self):
+        from pynetlab.welcome import WelcomeDialog
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertEqual(dialog.results.count(), 76)
+        dialog.search.setText("67")
+        self.assertEqual(dialog.results.count(), 1)
+        self.assertIn("Dijkstra", dialog.results.item(0).text())
+        dialog.category.setCurrentIndex(dialog.category.findText("Ethernet and ARP"))
+        self.assertEqual(dialog.results.count(), 0)
+        self.assertFalse(dialog.open_lab.isEnabled())
+        dialog.category.setCurrentIndex(0)
+        dialog.open_lab.click()
+        self.assertEqual(dialog.choice[0], "lab")
+        self.assertTrue(dialog.choice[1].endswith("67_dijkstra_explorer.json"))
+
+    def test_working_copy_save_and_recent_projects(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from pynetlab.lab_catalog import discover_labs
+        from pynetlab.welcome import WelcomeDialog
+        source = discover_labs()[0].path
+        before = source.read_bytes()
+        self.assertTrue(self.window._load_project(source))
+        self.assertIsNone(self.window.current_file)
+        self.assertIn("working copy", self.window.windowTitle())
+        self.assertTrue(self.window.topology.devices)
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(source), "")), \
+             patch("pynetlab.main_window.QMessageBox.warning") as warning:
+            self.window._save_project()
+            warning.assert_called_once()
+        self.assertEqual(source.read_bytes(), before)
+        dest = Path(self.folder.name) / "working.json"
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(dest), "")):
+            self.window._save_project()
+        self.assertEqual(self.window.current_file, dest)
+        self.assertEqual(source.read_bytes(), before)
+        self.assertTrue(dest.exists())
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertEqual(dialog.recent.count(), 1)
+        dialog.recent.setCurrentRow(0)
+        dialog.reopen.click()
+        self.assertEqual(dialog.choice[0], "recent")
+        self.assertEqual(Path(dialog.choice[1]).resolve(), dest.resolve())
+
+    def test_cancel_replacement_and_startup_preference(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        from pynetlab.lab_catalog import discover_labs
+        from pynetlab.welcome import WelcomeDialog
+        self.window._add_device("pc")
+        original = self.window.topology
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.No):
+            self.assertFalse(self.window._load_project(discover_labs()[1].path))
+        self.assertIs(self.window.topology, original)
+        dialog = WelcomeDialog(self.settings, self.window)
+        self.assertTrue(dialog.startup.isChecked())
+        dialog.startup.setChecked(False)
+        dialog.reject()
+        self.assertFalse(self.window.show_welcome_at_startup())
+
+    def test_editor_history_and_dirty_after_save(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        w = self.window
+        w._add_device("pc")
+        w._add_device("switch")
+        ids = [d.id for d in w.topology.devices]
+        w._create_connection(*ids)
+        self.assertTrue(w.history.dirty)
+        self.assertIn("*", w.windowTitle())
+        w._undo()
+        self.assertFalse(w.topology.cables)
+        w._redo()
+        self.assertEqual(len(w.topology.cables), 1)
+        path = Path(self.folder.name) / "saved.json"
+        with patch("pynetlab.main_window.QFileDialog.getSaveFileName", return_value=(str(path), "")):
+            self.assertTrue(w._save_project())
+        self.assertFalse(w.history.dirty)
+        w._undo()
+        self.assertTrue(w.history.dirty)
+        w._redo()
+        self.assertFalse(w.history.dirty)
+        self.assertNotIn("*", w.windowTitle())
+        self.assertEqual(load_topology(path).to_dict(), w.topology.to_dict())
+
+    def test_drag_grouped_and_redo_invalidated(self):
+        w = self.window
+        w._add_device("pc")
+        device = w.topology.devices[0]
+        original = (device.x, device.y)
+        w._begin_drag()
+        w.node_items[device.id].setPos(10, 20)
+        w.node_items[device.id].setPos(30, 40)
+        w._end_drag()
+        w._undo()
+        restored = w.topology.get_device(device.id)
+        self.assertEqual((restored.x, restored.y), original)
+        w._redo()
+        restored = w.topology.get_device(device.id)
+        self.assertEqual((restored.x, restored.y), (30, 40))
+        w._undo()
+        w._add_device("server")
+        self.assertFalse(w.history.can_redo)
+
+    def test_snapshot_recovery_and_discard_cancel(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QMessageBox
+        from pynetlab.recovery import RecoveryStore
+        from pynetlab.models import Topology
+        store = RecoveryStore(self.folder.name)
+        topology = Topology()
+        topology.add_device("server")
+        store.write(topology)
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+            self.assertTrue(self.window._offer_recovery(startup=True))
+        self.assertTrue(self.window.history.dirty)
+        self.assertIsNone(self.window.current_file)
+        self.assertEqual(self.window.topology.to_dict(), topology.to_dict())
+        self.assertTrue(self.window.recovery.path.exists())
+        self.assertFalse(store.path.exists())
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Cancel):
+            self.assertFalse(self.window.close())
+        self.assertTrue(self.window.recovery.path.exists())
+        with patch("pynetlab.main_window.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard):
+            self.assertTrue(self.window.close())
+        self.assertFalse(self.window.recovery.path.exists())
+
+    def test_command_configuration_is_undoable_and_runtime_not_saved(self):
+        w = self.window
+        w._add_device("pc")
+        before = w.topology.to_dict()
+        w.command_edit.setText("ipconfig")
+        w._run_command()
+        self.assertEqual(w.topology.to_dict(), before)
+        w.command_edit.setText("dns-server 192.168.1.2")
+        w._run_command()
+        after = w.topology.to_dict()
+        self.assertNotEqual(after, before)
+        w._undo()
+        self.assertEqual(w.topology.to_dict(), before)
+        self.assertIsNone(w.last_trace)
+        w._redo()
+        self.assertEqual(w.topology.to_dict(), after)
+        w._undo()
+        w._undo()
+        self.assertFalse(w.topology.devices)
+
+    def test_ipv6_editor_commit_and_cancel(self):
+        from PySide6.QtCore import Qt
+        from pynetlab.ipv6_dialog import IPv6Dialog
+        self.window._add_device("pc")
+        device=self.window.topology.devices[0]
+        dialog=IPv6Dialog(device,self.window)
+        dialog.table.item(0,1).setCheckState(Qt.CheckState.Checked)
+        dialog.table.item(0,2).setText("2001:db8::10/64")
+        dialog.reject()
+        self.assertFalse(device.ipv6)
+        dialog=IPv6Dialog(device,self.window)
+        dialog.table.item(0,1).setCheckState(Qt.CheckState.Checked)
+        dialog.table.item(0,2).setText("2001:db8::10/64")
+        dialog.save()
+        self.assertEqual(device.ipv6["interfaces"][device.interfaces[0].id],"2001:db8::10/64")
+
+    def test_ipv6_view_and_console_playback(self):
+        from pynetlab.lab_catalog import discover_labs
+        self.assertTrue(self.window._load_project(next(l.path for l in discover_labs() if l.number=="68")))
+        self.window.view_mode.setCurrentText("IPv6")
+        self.assertIn("2001:db8",self.window.node_items[self.window.topology.devices[0].id].overlay_label)
+        self.window.command_edit.setText("ping6 2001:db8:1::11")
+        self.window._run_command()
+        self.assertIn("Reply from",self.window.console_output.toPlainText())
+        self.assertTrue(any(e.frame and e.frame.ip_version==6 for e in self.window.simulator.events))
+
+    def test_classroom_student_check_edit_and_export(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from pynetlab.lab_catalog import discover_labs
+        w=self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number=="72")))
+        dock=w.activity_dock
+        self.assertEqual(dock.mode.currentText(),"Student view")
+        self.assertTrue(dock.author.isHidden())
+        self.assertEqual(dock.table.rowCount(),3)
+        dock.run_checks()
+        self.assertIn("0/100",dock.score.text())
+        w.topology.devices[1].ip_address="192.168.1.11"
+        w._record_edit()
+        self.assertIsNone(dock.result)
+        dock.run_checks()
+        self.assertIn("100/100",dock.score.text())
+        path=Path(self.folder.name)/"report.txt"
+        dock.student.setText("Student A")
+        with patch("pynetlab.activity_dialog.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+            dock.export_report()
+        self.assertIn("Score: 100/100",path.read_text())
+        dock.mode.setCurrentIndex(1)
+        self.assertFalse(dock.author.isHidden())
+        self.assertIn("IPv4 interface address",dock.table.item(0,0).text())
+        w._undo()
+        self.assertIsNone(dock.result)
+        dock.run_checks()
+        self.assertIn("0/100",dock.score.text())
+
+    def test_classroom_authoring_staged_and_undo(self):
+        from unittest.mock import patch
+        from pynetlab.activity_dialog import ActivityEditor, ObjectiveEditor
+        w=self.window
+        w._add_device("pc")
+        editor=ActivityEditor(w.topology,w)
+        editor.title.setText("Practice")
+        editor.instructions.setPlainText("Configure the first PC.")
+        objective=ObjectiveEditor(w.topology,parent=editor)
+        objective.label.setText("Configure address")
+        objective.value.setText("192.168.1.10/24")
+        objective.save()
+        self.assertIsNotNone(objective.result)
+        with patch("pynetlab.activity_dialog.ObjectiveEditor",return_value=objective) as factory:
+            objective.exec=lambda: 1
+            editor.add()
+        editor.save()
+        self.assertIsNone(w.topology.activity)
+        self.assertEqual(editor.result["title"],"Practice")
+        w.activity_dock.mode.setCurrentIndex(1)
+        with patch("pynetlab.activity_dialog.ActivityEditor",return_value=editor):
+            editor.exec=lambda: 1
+            w.activity_dock.author_activity()
+        self.assertEqual(w.topology.activity["title"],"Practice")
+        w._undo()
+        self.assertIsNone(w.topology.activity)
+        w._redo()
+        self.assertEqual(w.topology.activity["title"],"Practice")
+
+    def test_diagnostic_timeline_search_seek_and_export(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        from pynetlab.lab_catalog import discover_labs
+        w=self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number=="68")))
+        w.visual_checkbox.setChecked(False)
+        w.command_edit.setText("ping6 2001:db8:1::11")
+        w._run_command()
+        dock=w.playback
+        self.assertTrue(dock.all_events)
+        self.assertTrue(dock.isHidden())
+        w._show_diagnostics()
+        self.assertFalse(dock.isHidden())
+        dock.search.setText("Neighbor Solicitation")
+        self.assertTrue(dock.events)
+        self.assertTrue(all("Neighbor Solicitation" in e.message or (e.frame and "Neighbor Solicitation" in e.frame.payload) for e in dock.events))
+        dock.select_event(0)
+        self.assertIn("filtered 1/",dock.position.text())
+        self.assertEqual(dock.inspector.tree.topLevelItemCount(),7)
+        dock.search.clear()
+        dock.scrub.setValue(len(dock.events))
+        self.assertEqual(dock.index,len(dock.events)-1)
+        dock.previous()
+        self.assertEqual(dock.index,len(dock.events)-2)
+        path=Path(self.folder.name)/"timeline.csv"
+        with patch("pynetlab.playback.QFileDialog.getSaveFileName",return_value=(str(path),"")):
+            dock.export_timeline()
+        self.assertIn("Event order,Kind,Protocol",path.read_text())
+        dock.search.setText("impossible query xyz")
+        self.assertFalse(dock.events)
+        self.assertFalse(dock.scrub.isEnabled())
+
+    def test_inspector_select_field_and_clear(self):
+        from pynetlab.diagnostic_dialog import PacketInspector
+        from pynetlab.networking import EthernetFrame, SimulationEvent
+        p=PacketInspector()
+        p.show_event(SimulationEvent("transmit","ARP",frame=EthernetFrame(
+            "02:00:00:00:00:01","ff:ff:ff:ff:ff:ff","ARP request","10.0.0.1","10.0.0.2")))
+        root=p.tree.topLevelItem(5)
+        ethernet=root.child(0)
+        item=ethernet.child(0)
+        p.tree.setCurrentItem(item)
+        self.assertIn("Hex: 0xFFFFFFFFFFFF",p.field.toPlainText())
+        self.assertIn("Width: 48 bits",p.field.toPlainText())
+        p.show_event(None)
+        self.assertIn("No packet fields",p.field.toPlainText())
+
+    def test_subnet_calculator_examples_and_invalid_input(self):
+        from pynetlab.diagnostic_dialog import SubnetCalculator
+        dialog=SubnetCalculator(self.window)
+        self.assertIn("192.168.1.64/26",dialog.output.toPlainText())
+        dialog.ipv6_example()
+        self.assertIn("Same subnet",dialog.output.toPlainText())
+        self.assertIn("18,446,744,073,709,551,616",dialog.output.toPlainText())
+        dialog.address.setText("broken")
+        dialog.calculate()
+        self.assertTrue(dialog.error.text())
+        self.assertFalse(dialog.output.toPlainText())
+
+    def test_distribution_smoke_from_source(self):
+        from pynetlab.app import distribution_smoke
+        from pynetlab.resources import resource_path
+        from PySide6.QtGui import QIcon
+        from pynetlab import __version__
+        app=self.app
+        previous=app.windowIcon()
+        app.setWindowIcon(QIcon(str(resource_path("assets","pynetlab.png"))))
+        try:
+            result=distribution_smoke(app)
+            self.assertEqual(result["status"],"passed")
+            self.assertEqual(result["version"],__version__)
+            self.assertEqual(result["labs"],76)
+        finally:
+            app.setWindowIcon(previous)
+
+    def test_keyboard_topology_selection_and_toggle(self):
+        from unittest.mock import patch
+        from pynetlab.lab_catalog import discover_labs
+        w = self.window
+        self.assertTrue(w._load_project(next(l.path for l in discover_labs() if l.number == "02")))
+        choose_first = lambda parent, title, label, items, *args: (items[0], True)
+        with patch("pynetlab.main_window.QInputDialog.getItem", side_effect=choose_first):
+            w._select_device_by_name()
+            device = w.topology.devices[0]
+            self.assertTrue(w.node_items[device.id].isSelected())
+            self.assertEqual(w.console_device.currentData(), device.id)
+            self.assertIn(device.name, w.selected_label.text())
+            w._select_link_by_name()
+            cable = w.topology.cables[0]
+            self.assertTrue(w.cable_items[cable.id].isSelected())
+            self.assertIn("enabled", w.selected_label.text())
+        w._toggle_link()
+        self.assertFalse(cable.enabled)
+        self.assertIn("disabled", w.selected_label.text())
+        w._undo()
+        self.assertTrue(w.topology.cables[0].enabled)
+
+    def test_connect_by_name_and_cancel(self):
+        from unittest.mock import patch
+        w = self.window
+        w._add_device("pc")
+        w._add_device("pc")
+        before = w.topology.to_dict()
+        with patch("pynetlab.main_window.QInputDialog.getItem", return_value=("", False)):
+            w._connect_by_name()
+        self.assertEqual(before, w.topology.to_dict())
+        choose_first = lambda parent, title, label, items, *args: (items[0], True)
+        with patch("pynetlab.main_window.QInputDialog.getItem", side_effect=choose_first):
+            w._connect_by_name()
+        self.assertEqual(len(w.topology.cables), 1)
+        self.assertEqual(w.topology.cables[0].source_id, w.topology.devices[0].id)
+        self.assertEqual(w.topology.cables[0].target_id, w.topology.devices[1].id)
+
+    def test_learning_guides_and_accessible_controls(self):
+        from PySide6.QtWidgets import QTextBrowser
+        w = self.window
+        w.show()
+        guide = w._show_learning_guide("Student workbook", "STUDENT_WORKBOOK.md")
+        self.assertTrue(guide.isVisible())
+        self.assertFalse(guide.isModal())
+        browser = guide.findChild(QTextBrowser)
+        self.assertIn("Exercise 14", browser.toPlainText())
+        guide.close()
+        self.assertFalse(guide.isVisible())
+        self.assertIs(w._show_learning_guide("Student workbook", "STUDENT_WORKBOOK.md"), guide)
+        guide.close()
+        w.console_dock.hide()
+        w._focus_console()
+        self.assertFalse(w.console_dock.isHidden())
+        for control in (w.view, w.command_edit, w.console_device,
+                        w.playback.timeline, w.playback.inspector.tree, w.activity_dock.table):
+            self.assertTrue(control.accessibleName())

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+from functools import wraps
+from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QSettings, QTimer, QStandardPaths, QLockFile
 from PySide6.QtGui import QAction, QBrush, QColor, QKeySequence, QPainter, QPen, QTransform
 from PySide6.QtWidgets import (
     QFileDialog,
+    QDialog,
     QInputDialog,
     QFormLayout,
     QFrame,
@@ -15,6 +18,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QCheckBox,
     QTextEdit,
+    QTextBrowser,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -30,12 +34,20 @@ from PySide6.QtWidgets import (
 )
 
 from . import display_version
+from .resources import resource_path
 from .graphics import CableItem, DeviceItem
 from .models import Topology
 from .storage import load_topology, save_topology
+from .lab_catalog import is_bundled_lab, recent_paths
+from .welcome import WelcomeDialog
+from .ipv6_dialog import IPv6Dialog
+from .activity_dialog import ActivityDock
+from .edit_history import EditHistory
+from .recovery import RecoveryStore
 from .networking import NetworkSimulator
 from .commands import CommandProcessor
 from .playback import PlaybackDock
+from .diagnostic_dialog import SubnetCalculator
 from .router_config import InterfaceDialog, RouteDialog, SubinterfaceDialog
 from .switch_config import VlanDialog
 from .stp_config import StpDialog
@@ -47,9 +59,26 @@ from .spf_dialog import SPFDialog
 from .education import MODES,LEGENDS,cable_description,node_description,export_trace,network_summary
 
 
+def track_edit(method):
+    """Group one editor command or configuration dialog into one history entry."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        # Qt button/action signals may supply a checked bool for zero-arg slots.
+        if method.__code__.co_argcount == 1 and len(args) == 1 and isinstance(args[0], bool):
+            args = ()
+        self._record_edit()
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._record_edit()
+    return wrapped
+
+
 class NetworkScene(QGraphicsScene):
     connection_requested = Signal(str, str)
     status_message = Signal(str)
+    drag_started = Signal()
+    drag_finished = Signal()
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -85,7 +114,14 @@ class NetworkScene(QGraphicsScene):
                 self.status_message.emit("Click directly on a device to connect it.")
             event.accept()
             return
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_started.emit()
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.drag_finished.emit()
 
 
 class NetworkView(QGraphicsView):
@@ -119,10 +155,25 @@ class NetworkView(QGraphicsView):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, settings=None, recovery_dir=None) -> None:
         super().__init__()
+        self.settings = settings if settings is not None else QSettings("PyNetLab", "PyNetLab")
+        self.current_lab = None
+        self.learning_dialogs = {}
         self.resize(1280, 800)
         self.topology = Topology()
+        self.history = EditHistory(self.topology.to_dict())
+        self._dragging = False
+        self._restoring_history = False
+        if recovery_dir is None:
+            recovery_dir = Path(QStandardPaths.writableLocation(
+                QStandardPaths.StandardLocation.AppLocalDataLocation)) / "recovery"
+        self.recovery = RecoveryStore(recovery_dir)
+        self.recovery_lock = None
+        self.recovery_timer = QTimer(self)
+        self.recovery_timer.setSingleShot(True)
+        self.recovery_timer.setInterval(1500)
+        self.recovery_timer.timeout.connect(self._write_recovery)
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
@@ -136,7 +187,10 @@ class MainWindow(QMainWindow):
 
         self.scene = NetworkScene(self)
         self.view = NetworkView(self.scene, self)
+        self.view.setAccessibleName("Network topology canvas")
         self.scene.selectionChanged.connect(self._selection_changed)
+        self.scene.drag_started.connect(self._begin_drag)
+        self.scene.drag_finished.connect(self._end_drag)
         self.scene.connection_requested.connect(lambda a, b: self._create_connection(a, b, True))
         self.scene.status_message.connect(self.statusBar().showMessage)
 
@@ -146,6 +200,9 @@ class MainWindow(QMainWindow):
         self.playback = PlaybackDock(self)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.playback)
         self.playback.hide()
+        self.activity_dock = ActivityDock(self)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.activity_dock)
+        self.activity_dock.hide()
         self.statusBar().showMessage("Ready. Add devices from the left palette.")
 
     def _build_toolbar(self) -> None:
@@ -154,6 +211,10 @@ class MainWindow(QMainWindow):
         self.addToolBar(toolbar)
 
         file_menu = self.menuBar().addMenu("&File")
+        welcome_action = QAction("Welcome and lab browser", self)
+        welcome_action.triggered.connect(self._show_welcome)
+        file_menu.addAction(welcome_action)
+        file_menu.addSeparator()
 
         new_action = QAction("New", self)
         new_action.setShortcut(QKeySequence.StandardKey.New)
@@ -173,6 +234,22 @@ class MainWindow(QMainWindow):
         toolbar.addAction(save_action)
         file_menu.addAction(save_action)
 
+        edit_menu = self.menuBar().addMenu("&Edit")
+        self.undo_action = QAction("Undo topology edit", self)
+        self.undo_action.setShortcut(QKeySequence.StandardKey.Undo)
+        self.undo_action.triggered.connect(self._undo)
+        self.redo_action = QAction("Redo topology edit", self)
+        self.redo_action.setShortcuts([QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+Shift+Z")])
+        self.redo_action.triggered.connect(self._redo)
+        for action in (self.undo_action, self.redo_action):
+            edit_menu.addAction(action)
+            toolbar.addAction(action)
+            action.setEnabled(False)
+
+        recover_action = QAction("Recover unsaved project", self)
+        recover_action.triggered.connect(lambda: self._offer_recovery())
+        file_menu.addAction(recover_action)
+
         delete_action = QAction("Delete selected", self)
         delete_action.setShortcut(QKeySequence("Delete"))
         delete_action.triggered.connect(self._delete_selected)
@@ -180,6 +257,18 @@ class MainWindow(QMainWindow):
         link_action = QAction("Toggle link", self)
         link_action.triggered.connect(self._toggle_link)
         toolbar.addAction(link_action)
+        edit_menu.addSeparator()
+        for label, callback in (
+            ("Select topology device", self._select_device_by_name),
+            ("Select topology link", self._select_link_by_name),
+            ("Connect devices by name", self._connect_by_name),
+            ("Focus console command", self._focus_console),
+        ):
+            action = QAction(label, self)
+            action.triggered.connect(callback)
+            edit_menu.addAction(action)
+        edit_menu.addAction(link_action)
+        edit_menu.addAction(delete_action)
         table_action = QAction("MAC table", self)
         table_action.triggered.connect(self._show_mac_table)
         toolbar.addAction(table_action)
@@ -191,14 +280,132 @@ class MainWindow(QMainWindow):
         toolbar.addSeparator()
         toolbar.addWidget(QLabel('View:'))
         self.view_mode=QComboBox()
+        self.view_mode.setAccessibleName("Topology view mode")
         self.view_mode.addItems(MODES)
         self.view_mode.currentTextChanged.connect(self._refresh_stp_styles)
         toolbar.addWidget(self.view_mode)
         menu=self.menuBar().addMenu('&Teaching')
-        for label,callback in [('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
+        for label,callback in [('Classroom activity',self._show_activity),('Diagnostic timeline / packet inspector',self._show_diagnostics),('Subnet calculator',self._show_subnet_calculator),('Configure IPv6 on selected device',self._configure_ipv6),('Network service status',self._show_service_status),('Transport status',self._show_transport_status),('Security and routing status',self._show_advanced_status),('Dijkstra algorithm explorer',self._show_spf_explorer),('Network summary',self._show_summary),('Export last trace',self._export_trace),('Export TCP congestion history',self._export_congestion),('Fit topology',self._fit_topology)]:
             action=QAction(label,self)
             action.triggered.connect(callback)
             menu.addAction(action)
+
+        help_menu = self.menuBar().addMenu("&Help")
+        for title, filename in (("Student workbook", "STUDENT_WORKBOOK.md"),
+                                ("Keyboard and accessibility", "ACCESSIBILITY.md")):
+            action = QAction(title, self)
+            action.triggered.connect(lambda checked=False, t=title, f=filename: self._show_learning_guide(t, f))
+            help_menu.addAction(action)
+        guide = QAction("Open documentation folder", self)
+        guide.triggered.connect(self._open_documentation)
+        help_menu.addAction(guide)
+        about = QAction("About PyNetLab", self)
+        about.triggered.connect(self._show_about)
+        help_menu.addAction(about)
+
+    def _show_learning_guide(self, title, filename):
+        dialog = self.learning_dialogs.get(filename)
+        if dialog is None:
+            try:
+                content = resource_path("docs", filename).read_text(encoding="utf-8")
+            except OSError as exc:
+                QMessageBox.warning(self, title, f"Could not read the guide: {exc}")
+                return
+            dialog = QDialog(self)
+            dialog.setWindowTitle(title)
+            dialog.resize(800, 650)
+            layout = QVBoxLayout(dialog)
+            browser = QTextBrowser()
+            browser.setAccessibleName(title)
+            browser.setOpenLinks(False)
+            browser.setMarkdown(content)
+            layout.addWidget(browser)
+            close = QPushButton("Close")
+            close.clicked.connect(dialog.close)
+            layout.addWidget(close)
+            self.learning_dialogs[filename] = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        return dialog
+
+    def _pick_device(self, title, excluded=None):
+        devices = [d for d in self.topology.devices if d.id != excluded]
+        if not devices:
+            self.statusBar().showMessage("No eligible devices available.", 4000)
+            return None
+        labels = [f"{i+1}. {d.name} ({d.device_type}, {d.id})" for i, d in enumerate(devices)]
+        choice, ok = QInputDialog.getItem(self, title, "Device:", labels, 0, False)
+        return devices[labels.index(choice)].id if ok else None
+
+    def _select_device_by_name(self):
+        device_id = self._pick_device("Select topology device")
+        if device_id is not None:
+            item = self.node_items[device_id]
+            self.scene.clearSelection()
+            item.setSelected(True)
+            self.view.centerOn(item)
+            index = self.console_device.findData(device_id)
+            if index >= 0:
+                self.console_device.setCurrentIndex(index)
+            self.statusBar().showMessage(f"Selected {item.device.name}.", 4000)
+
+    def _link_label(self, cable):
+        a = self.topology.get_device(cable.source_id)
+        b = self.topology.get_device(cable.target_id)
+        state = ("disabled" if not cable.enabled else
+                 "enabled, interface down" if not self.topology.cable_active(cable) else
+                 "enabled, interfaces up")
+        return (f"{a.name} / {a.interface(cable.source_interface_id).name} to "
+                f"{b.name} / {b.interface(cable.target_interface_id).name} ({state})")
+
+    def _select_link_by_name(self):
+        cables = self.topology.cables
+        if not cables:
+            self.statusBar().showMessage("No topology links available.", 4000)
+            return
+        labels = [f"{i+1}. {self._link_label(c)}" for i, c in enumerate(cables)]
+        choice, ok = QInputDialog.getItem(self, "Select topology link", "Link:", labels, 0, False)
+        if ok:
+            cable = cables[labels.index(choice)]
+            item = self.cable_items[cable.id]
+            self.scene.clearSelection()
+            item.setSelected(True)
+            self.view.centerOn(item)
+            self.statusBar().showMessage(self._link_label(cable), 4000)
+
+    def _connect_by_name(self):
+        source = self._pick_device("Select first device")
+        if source is None:
+            return
+        target = self._pick_device("Select second device", excluded=source)
+        if target is not None:
+            self._create_connection(source, target, choose_ports=True)
+
+    def _focus_console(self):
+        self.console_dock.show()
+        self.console_dock.raise_()
+        self.command_edit.setFocus()
+
+    def _open_documentation(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        path = resource_path("docs")
+        if not path.is_dir() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            QMessageBox.warning(self, "Documentation", "Could not open the documentation folder.")
+
+    def _show_about(self):
+        from . import __version__
+        from .lab_catalog import discover_labs
+        import sys
+        QMessageBox.about(self, "About PyNetLab",
+            f"<h2>PyNetLab {display_version()}</h2>"
+            "<p>Interactive network laboratory for computer science education.</p>"
+            "<p>Created by Thomas MacMullen. Original project: MIT License.</p>"
+            f"<p>Version: {__version__}<br>Bundled labs: {len(discover_labs())}<br>"
+            f"Distribution: {'Packaged application' if getattr(sys, 'frozen', False) else 'Source checkout'}</p>"
+            "<p>All network activity is simulated. No real packets are sent.</p>"
+            '<p><a href="https://github.com/thomasmacmullen-dotcom/PyNetLab">Project repository</a></p>')
 
     def _build_central_widget(self) -> None:
         central = QWidget(self)
@@ -225,6 +432,7 @@ class MainWindow(QMainWindow):
     def _build_console_dock(self) -> None:
         dock = QDockWidget("Simulation Console", self)
         dock.setObjectName("SimulationConsoleDock")
+        self.console_dock = dock
         dock.setAllowedAreas(Qt.DockWidgetArea.BottomDockWidgetArea)
         panel = QWidget(dock)
         layout = QVBoxLayout(panel)
@@ -232,9 +440,11 @@ class MainWindow(QMainWindow):
         controls = QHBoxLayout()
         controls.addWidget(QLabel("Run as:"))
         self.console_device = QComboBox()
+        self.console_device.setAccessibleName("Console run as device")
         self.console_device.setMinimumWidth(150)
         controls.addWidget(self.console_device)
         self.command_edit = QLineEdit()
+        self.command_edit.setAccessibleName("Simulated command")
         self.command_edit.setPlaceholderText("Enter a simulated command, e.g. ping 192.168.1.11")
         self.command_edit.returnPressed.connect(self._run_command)
         controls.addWidget(self.command_edit, 1)
@@ -249,6 +459,7 @@ class MainWindow(QMainWindow):
         controls.addWidget(self.visual_checkbox)
         layout.addLayout(controls)
         self.console_output = QTextEdit()
+        self.console_output.setAccessibleName("Simulation console output")
         self.console_output.setReadOnly(True)
         self.console_output.setMinimumHeight(125)
         self.console_output.setMaximumHeight(210)
@@ -273,6 +484,7 @@ class MainWindow(QMainWindow):
         if self.console_device.count() == 0:
             self.console_device.addItem("No devices available", "")
 
+    @track_edit
     def _run_command(self) -> None:
         device_id = self.console_device.currentData()
         command = self.command_edit.text().strip()
@@ -288,9 +500,10 @@ class MainWindow(QMainWindow):
         self.last_trace=export_trace(f'{self.console_device.currentText()}> {command}',output,trace,self.simulator.events)
         self._refresh_stp_styles()
         self._selection_changed()
-        if self.simulator.events and self.visual_checkbox.isChecked():
-            self.playback.show()
+        if self.simulator.events:
             self.playback.load(self.simulator.events)
+            if self.visual_checkbox.isChecked():
+                self.playback.show()
         if output:
             self.console_output.append("\n".join(output))
         if trace and self.trace_checkbox.isChecked():
@@ -336,14 +549,20 @@ class MainWindow(QMainWindow):
         title.setStyleSheet("font-weight: 700; color: #33485D; padding: 5px;")
         layout.addWidget(title)
         self.selected_label = QLabel("No device selected")
+        self.selected_label.setAccessibleName("Topology selection summary")
         self.selected_label.setStyleSheet("color: #647487; padding: 3px 5px 10px 5px;")
+        self.selected_label.setWordWrap(True)
         layout.addWidget(self.selected_label)
 
         form = QFormLayout()
         self.name_edit = QLineEdit()
+        self.name_edit.setAccessibleName("Device name")
         self.ip_edit = QLineEdit()
+        self.ip_edit.setAccessibleName("IPv4 address")
         self.mask_edit = QLineEdit()
+        self.mask_edit.setAccessibleName("Subnet mask")
         self.gateway_edit = QLineEdit()
+        self.gateway_edit.setAccessibleName("Default gateway")
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit):
             field.setClearButtonEnabled(True)
         form.addRow("Name", self.name_edit)
@@ -413,6 +632,7 @@ class MainWindow(QMainWindow):
         for field in (self.name_edit, self.ip_edit, self.mask_edit, self.gateway_edit, self.apply_button):
             field.setEnabled(enabled)
 
+    @track_edit
     def _add_device(self, device_type: str) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -436,6 +656,8 @@ class MainWindow(QMainWindow):
 
     def _device_moved(self, device_id: str, x: float, y: float) -> None:
         self.topology.move_device(device_id, x, y)
+        if not self._dragging:
+            self._record_edit()
 
     def _choose_port(self, device_id: str) -> str | None:
         device = self.topology.get_device(device_id)
@@ -472,6 +694,7 @@ class MainWindow(QMainWindow):
         self.advanced_status.raise_()
         self.advanced_status.activateWindow()
 
+    @track_edit
     def _configure_advanced(self):
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type not in ("router","switch"):
@@ -488,6 +711,7 @@ class MainWindow(QMainWindow):
     def _show_transport_status(self):
         TransportStatus(self.simulator,self).exec()
 
+    @track_edit
     def _configure_transport(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type in ('pc','server'):
@@ -499,6 +723,7 @@ class MainWindow(QMainWindow):
     def _show_service_status(self):
         RuntimeDialog(self.simulator,self).exec()
 
+    @track_edit
     def _configure_helpers(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type=='router':
@@ -506,6 +731,7 @@ class MainWindow(QMainWindow):
                 self.playback.clear()
                 self._refresh_stp_styles()
 
+    @track_edit
     def _configure_services(self):
         selected=[item for item in self.scene.selectedItems() if isinstance(item,DeviceItem)]
         if len(selected)==1 and selected[0].device.device_type in ("pc","server"):
@@ -515,6 +741,7 @@ class MainWindow(QMainWindow):
                 self._refresh_stp_styles()
                 self._selection_changed()
 
+    @track_edit
     def _configure_subinterfaces(self) -> None:
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type!="router":
@@ -526,6 +753,7 @@ class MainWindow(QMainWindow):
             self._refresh_stp_styles()
             self._selection_changed()
 
+    @track_edit
     def _configure_stp(self):
         selected=[i for i in self.scene.selectedItems() if isinstance(i,DeviceItem)]
         if len(selected)!=1 or selected[0].device.device_type!="switch":
@@ -556,6 +784,7 @@ class MainWindow(QMainWindow):
             if cable.id in self.cable_items:
                 self._style_cable(cable)
 
+    @track_edit
     def _configure_vlans(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1 or selected[0].device.device_type != "switch":
@@ -565,6 +794,7 @@ class MainWindow(QMainWindow):
             self.simulator.reset()
             self._refresh_stp_styles()
 
+    @track_edit
     def _configure_routes(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1 or selected[0].device.device_type != "router":
@@ -573,6 +803,30 @@ class MainWindow(QMainWindow):
             self.playback.clear()
             self.simulator.reset()
 
+    def _show_diagnostics(self):
+        self.playback.show()
+        self.playback.raise_()
+
+    def _show_subnet_calculator(self):
+        SubnetCalculator(self).exec()
+
+    def _show_activity(self):
+        self.activity_dock.refresh()
+        self.activity_dock.show()
+        self.activity_dock.raise_()
+
+    @track_edit
+    def _configure_ipv6(self):
+        selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
+        if len(selected) != 1 or selected[0].device.device_type == "switch":
+            self.statusBar().showMessage("Select a PC, server or router for IPv6 configuration.", 4000)
+            return
+        if IPv6Dialog(selected[0].device,self).exec():
+            self.simulator.ndp_cache.clear()
+            self.playback.clear()
+            self._refresh_stp_styles()
+
+    @track_edit
     def _configure_interfaces(self) -> None:
         selected = [i for i in self.scene.selectedItems() if isinstance(i, DeviceItem)]
         if len(selected) != 1:
@@ -586,6 +840,7 @@ class MainWindow(QMainWindow):
             self._refresh_stp_styles()
             self._selection_changed()
 
+    @track_edit
     def _create_connection(self, source_id: str, target_id: str, choose_ports: bool = False) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -606,6 +861,7 @@ class MainWindow(QMainWindow):
         except (KeyError, ValueError) as exc:
             self.statusBar().showMessage(str(exc), 5000)
 
+    @track_edit
     def _delete_selected(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -621,6 +877,7 @@ class MainWindow(QMainWindow):
             self._rebuild_scene()
             self._refresh_console_devices()
 
+    @track_edit
     def _toggle_link(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -630,6 +887,7 @@ class MainWindow(QMainWindow):
                 cable.enabled = not cable.enabled
         self.simulator.reset()
         self._refresh_stp_styles()
+        self._selection_changed()
 
     def _style_cable(self, cable) -> None:
         item = self.cable_items[cable.id]
@@ -693,11 +951,17 @@ class MainWindow(QMainWindow):
     def _selection_changed(self) -> None:
         selected = [item for item in self.scene.selectedItems() if isinstance(item, DeviceItem)]
         if len(selected) != 1:
-            self.selected_label.setText("No device selected" if not selected else "Multiple devices selected")
+            links = [c for c in self.topology.cables if self.cable_items.get(c.id) in self.scene.selectedItems()]
+            if not selected and len(links) == 1:
+                self.selected_label.setText(self._link_label(links[0]))
+            elif not selected and links:
+                self.selected_label.setText(f"{len(links)} links selected")
+            else:
+                self.selected_label.setText("No device selected" if not selected else "Multiple devices selected")
             self._set_property_fields_enabled(False)
             return
         device = selected[0].device
-        self.selected_label.setText(f"{device.device_type.title()} · {device.id[:8]}")
+        self.selected_label.setText(f"{device.name} ({device.device_type.title()}, {device.id[:8]})")
         self.name_edit.setText(device.name)
         self.ip_edit.setText(device.ip_address)
         self.mask_edit.setText(device.subnet_mask)
@@ -713,6 +977,7 @@ class MainWindow(QMainWindow):
         self.helper_button.setEnabled(device.device_type=="router")
         self.advanced_button.setEnabled(device.device_type in ("router","switch"))
 
+    @track_edit
     def _apply_properties(self) -> None:
         if hasattr(self, "playback"):
             self.playback.clear()
@@ -734,7 +999,7 @@ class MainWindow(QMainWindow):
                 self.simulator.reset()
             self._refresh_console_devices()
             self._refresh_stp_styles()
-            self.selected_label.setText(f"{item.device.device_type.title()} · {item.device.id[:8]}")
+            self.selected_label.setText(f"{item.device.name} ({item.device.device_type.title()}, {item.device.id[:8]})")
             self.statusBar().showMessage(f"Updated {item.device.name}.", 3000)
         except ValueError as exc:
             QMessageBox.warning(self, "Invalid device properties", str(exc))
@@ -759,52 +1024,63 @@ class MainWindow(QMainWindow):
 
     def _update_window_title(self) -> None:
         label = f"PyNetLab {display_version()}"
+        mark = " *" if self.history.dirty else ""
         if self.current_file is None:
-            self.setWindowTitle(f"{label} — Network Simulator")
+            if self.current_lab is not None:
+                self.setWindowTitle(f"{self.current_lab} (working copy){mark} — {label}")
+            else:
+                self.setWindowTitle(f"{label} — Network Simulator{mark}")
         else:
-            self.setWindowTitle(f"{self.current_file.name} — {label}")
+            self.setWindowTitle(f"{self.current_file.name}{mark} — {label}")
 
     def _new_project(self) -> None:
-        if self.topology.devices or self.topology.cables:
-            answer = QMessageBox.question(
-                self,
-                "New topology",
-                "Start a new topology? Unsaved changes will be lost.",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
+        if not self._confirm_replace():
+            return
+        self._clear_recovery()
         self.topology = Topology()
         self.simulator = NetworkSimulator(self.topology)
         self.command_processor=CommandProcessor(self.simulator)
         self.last_trace=None
         self.current_file = None
+        self.current_lab = None
+        self.history.reset(self.topology.to_dict())
         self._placement_offset = 0
         self._rebuild_scene()
         self._refresh_console_devices()
         self._update_window_title()
+        self._refresh_history_ui()
+        self.activity_dock.reset_project()
+        self.activity_dock.hide()
         self.statusBar().showMessage("New topology created.")
 
-    def _save_project(self) -> None:
+    def _save_project(self) -> bool:
         file_path = self.current_file
         if file_path is None:
             selected_path, _ = QFileDialog.getSaveFileName(
                 self,
                 "Save PyNetLab Project",
-                "network_topology.pynetlab.json",
+                f"{self.current_lab}_working.pynetlab.json" if self.current_lab else "network_topology.pynetlab.json",
                 "PyNetLab Projects (*.pynetlab.json *.json)",
             )
             if not selected_path:
-                return
+                return False
             file_path = Path(selected_path)
         try:
+            if is_bundled_lab(file_path):
+                QMessageBox.warning(self, "Protected laboratory", "Choose a project file outside the bundled examples folder.")
+                return False
             save_topology(self.topology, file_path)
             self.current_file = file_path
-            self._update_window_title()
+            self.current_lab = None
+            self._remember_project(file_path)
+            self.history.mark_saved(self.topology.to_dict())
+            self._clear_recovery()
+            self._refresh_history_ui()
             self.statusBar().showMessage(f"Saved {file_path}.", 5000)
+            return True
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not save project", str(exc))
+            return False
 
     def _open_project(self) -> None:
         selected_path, _ = QFileDialog.getOpenFileName(
@@ -815,17 +1091,217 @@ class MainWindow(QMainWindow):
         )
         if not selected_path:
             return
+        self._load_project(selected_path)
+
+    def _remember_project(self, path):
+        values = self.settings.value("recentProjects", [])
+        paths = recent_paths([str(path), *([values] if isinstance(values, str) else values or [])])
+        self.settings.setValue("recentProjects", [str(p) for p in paths])
+
+    def show_welcome_at_startup(self):
+        return self.settings.value("showWelcome", True, type=bool)
+
+    def _show_welcome(self):
+        dialog = WelcomeDialog(self.settings, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.choice:
+            return
+        action, path = dialog.choice
+        if action == "new":
+            self._new_project()
+        elif action == "open":
+            self._open_project()
+        else:
+            self._load_project(path, working_copy=(action == "lab"))
+
+    def _load_project(self, selected_path, working_copy=False):
+        """Load safely: bundled labs are detached from their source file."""
         try:
-            loaded = load_topology(selected_path)
-            self.topology = loaded
-            self.simulator = NetworkSimulator(self.topology)
-            self.command_processor=CommandProcessor(self.simulator)
-            self.last_trace=None
-            self.current_file = Path(selected_path)
-            self._rebuild_scene()
-            self._refresh_console_devices()
-            self._update_window_title()
-            self.statusBar().showMessage(f"Opened {self.current_file}.", 5000)
+            path = Path(selected_path).resolve()
+            loaded = load_topology(path)
+            working_copy = working_copy or is_bundled_lab(path)
         except (OSError, ValueError) as exc:
             QMessageBox.critical(self, "Could not open project", str(exc))
+            return False
+        if not self._confirm_replace():
+            return False
+        # Saving during the prompt may have changed the selected file.
+        if self.current_file is not None and self.current_file.resolve() == path:
+            try:
+                loaded = load_topology(path)
+            except (OSError, ValueError) as exc:
+                QMessageBox.critical(self, "Could not open project", str(exc))
+                return False
+        self._clear_recovery()
+        self.topology = loaded
+        self.simulator = NetworkSimulator(self.topology)
+        self.command_processor = CommandProcessor(self.simulator)
+        self.last_trace = None
+        self.current_file = None if working_copy else path
+        self.current_lab = path.stem if working_copy else None
+        self.history.reset(self.topology.to_dict())
+        self._placement_offset = 0
+        self._rebuild_scene()
+        self._refresh_console_devices()
+        self._update_window_title()
+        self._fit_topology()
+        self._refresh_history_ui()
+        self.activity_dock.reset_project()
+        self.activity_dock.setVisible(bool(self.topology.activity))
+        if working_copy:
+            self.statusBar().showMessage(f"Opened working copy of {path.name}. Save to a new file.", 5000)
+        else:
+            self._remember_project(path)
+            self.statusBar().showMessage(f"Opened {path}.", 5000)
+        return True
 
+
+    def _record_edit(self):
+        if self._restoring_history:
+            return
+        if self.history.record(self.topology.to_dict()):
+            self._refresh_history_ui()
+            if self.history.dirty:
+                self.recovery_timer.start()
+            else:
+                self._clear_recovery()
+
+    def _begin_drag(self):
+        self._record_edit()
+        self._dragging = True
+
+    def _end_drag(self):
+        self._dragging = False
+        self._record_edit()
+
+    def _refresh_history_ui(self):
+        self._update_window_title()
+        self.undo_action.setEnabled(self.history.can_undo)
+        self.redo_action.setEnabled(self.history.can_redo)
+        if hasattr(self, "activity_dock"):
+            self.activity_dock.refresh()
+
+    def _restore_history(self, state):
+        if state is None:
+            return
+        self._restoring_history = True
+        try:
+            self.topology = Topology.from_dict(state)
+            self.simulator = NetworkSimulator(self.topology)
+            self.command_processor = CommandProcessor(self.simulator)
+            self.last_trace = None
+            self._dragging = False
+            self.connect_button.setChecked(False)
+            self.scene.set_connect_mode(False)
+            self._rebuild_scene()
+            self._refresh_console_devices()
+            if self.advanced_status is not None:
+                self.advanced_status.refresh()
+            if self.spf_explorer is not None:
+                self.spf_explorer.recalculate()
+            self.console_output.append("\nTopology history restored; simulation runtime cleared.")
+        finally:
+            self._restoring_history = False
+        self._refresh_history_ui()
+        if self.history.dirty:
+            self.recovery_timer.start()
+        else:
+            self._clear_recovery()
+
+    def _undo(self):
+        self._record_edit()
+        self._restore_history(self.history.undo())
+
+    def _redo(self):
+        self._record_edit()
+        self._restore_history(self.history.redo())
+
+    def _confirm_replace(self):
+        self._record_edit()
+        if not self.history.dirty:
+            return True
+        answer = QMessageBox.question(
+            self, "Unsaved topology", "Save changes to the current topology?",
+            QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard |
+            QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel,
+        )
+        if answer == QMessageBox.StandardButton.Save:
+            return self._save_project()
+        return answer == QMessageBox.StandardButton.Discard
+
+    def _write_recovery(self):
+        if not self.history.dirty:
+            return True
+        try:
+            self.recovery.directory.mkdir(parents=True, exist_ok=True)
+            if self.recovery_lock is None:
+                lock = QLockFile(str(self.recovery.path) + ".lock")
+                lock.setStaleLockTime(0)
+                if not lock.tryLock(0):
+                    raise OSError("Recovery file is in use")
+                self.recovery_lock = lock
+            self.recovery.write(self.topology)
+            return True
+        except (OSError, ValueError) as exc:
+            self.statusBar().showMessage(f"Recovery snapshot could not be written: {exc}", 5000)
+            return False
+
+    def _clear_recovery(self):
+        self.recovery_timer.stop()
+        try:
+            self.recovery.clear()
+        except OSError as exc:
+            self.statusBar().showMessage(f"Could not remove old recovery snapshot: {exc}", 5000)
+        if self.recovery_lock is not None:
+            self.recovery_lock.unlock()
+            self.recovery_lock = None
+
+    def _offer_recovery(self, startup=False):
+        for path in self.recovery.candidates():
+            lock = QLockFile(str(path) + ".lock")
+            lock.setStaleLockTime(0)
+            if not lock.tryLock(0):
+                continue
+            try:
+                loaded = load_topology(path)
+                modified = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+                answer = QMessageBox.question(
+                    self, "Recover unsaved topology",
+                    f"A recovery snapshot from {modified} was found. Recover it as an unsaved copy? "
+                    "Choose No to discard this snapshot, or Cancel to keep it for later.",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No |
+                    QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
+                if answer == QMessageBox.StandardButton.No:
+                    path.unlink(missing_ok=True)
+                    continue
+                if answer != QMessageBox.StandardButton.Yes or not self._confirm_replace():
+                    return False
+                self._clear_recovery()
+                self.current_file = None
+                self.current_lab = "Recovered topology"
+                self.history.reset(loaded.to_dict(), clean=False)
+                self._restore_history(loaded.to_dict())
+                self.activity_dock.reset_project()
+                self.activity_dock.setVisible(bool(self.topology.activity))
+                # Remove the old snapshot only when the replacement is safely on disk.
+                if self._write_recovery():
+                    path.unlink(missing_ok=True)
+                return True
+            except (OSError, ValueError) as exc:
+                QMessageBox.warning(self, "Recovery unavailable", str(exc))
+                return False
+            finally:
+                lock.unlock()
+        if not startup:
+            self.statusBar().showMessage("No available recovery snapshots.", 4000)
+        return False
+
+    def start_session(self):
+        if not self._offer_recovery(startup=True) and self.show_welcome_at_startup():
+            self._show_welcome()
+
+    def closeEvent(self, event):
+        if not self._confirm_replace():
+            event.ignore()
+            return
+        self._clear_recovery()
+        super().closeEvent(event)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtCore import QRectF, Qt, Signal, QPointF
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QFontMetrics
 from PySide6.QtWidgets import QGraphicsItem, QGraphicsObject, QGraphicsPathItem, QGraphicsSimpleTextItem
 
@@ -59,13 +59,18 @@ class DeviceItem(QGraphicsObject):
         title_font.setBold(True)
         painter.setFont(title_font)
         painter.setPen(QColor("#182635"))
-        painter.drawText(QRectF(10, 10, self.WIDTH - 20, 24), Qt.AlignmentFlag.AlignCenter, self.device.name)
+        self.paint_icon(painter, accent)
+        painter.setFont(title_font)
+        painter.setPen(QColor("#182635"))
+        title_rect = QRectF(39, 8, self.WIDTH - 47, 24)
+        painter.drawText(title_rect, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                         QFontMetrics(title_font).elidedText(self.device.name, Qt.TextElideMode.ElideRight, int(title_rect.width())))
 
         kind_font = QFont("Segoe UI", 8)
         painter.setFont(kind_font)
         painter.setPen(QColor("#4D5B68"))
         kind_label = {"pc": "WORKSTATION", "switch": "SWITCH", "router": "ROUTER", "server":"SERVER"}[self.device.device_type]
-        painter.drawText(QRectF(8, 35, self.WIDTH - 16, 15), Qt.AlignmentFlag.AlignCenter, kind_label)
+        painter.drawText(QRectF(39, 32, self.WIDTH - 47, 15), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, kind_label)
         label=self.device.ip_address if self.overlay_label is None else self.overlay_label
         if label:
             painter.drawText(
@@ -73,6 +78,35 @@ class DeviceItem(QGraphicsObject):
                 Qt.AlignmentFlag.AlignCenter,
                 QFontMetrics(kind_font).elidedText(label,Qt.TextElideMode.ElideRight,int(self.WIDTH-16)),
             )
+
+    def paint_icon(self, painter, accent):
+        """Small type-specific equipment symbols with native Qt drawing."""
+        painter.save()
+        painter.setPen(QPen(accent, 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        kind = self.device.device_type
+        if kind == "pc":
+            painter.drawRoundedRect(QRectF(10, 13, 22, 16), 2, 2)
+            painter.drawLine(QPointF(21, 29), QPointF(21, 34))
+            painter.drawLine(QPointF(15, 34), QPointF(27, 34))
+        elif kind == "server":
+            for y in (12, 24):
+                painter.drawRoundedRect(QRectF(10, y, 22, 10), 2, 2)
+                painter.drawEllipse(QPointF(15, y + 5), 1, 1)
+                painter.drawLine(QPointF(21, y + 5), QPointF(28, y + 5))
+        elif kind == "switch":
+            painter.drawRoundedRect(QRectF(9, 16, 24, 16), 3, 3)
+            for x in (13, 19, 25):
+                painter.drawRect(QRectF(x, 21, 4, 5))
+        else:
+            painter.drawEllipse(QRectF(10, 12, 23, 23))
+            for x, y, dx, dy in ((15, 18, 13, 0), (28, 28, -13, 0)):
+                painter.drawLine(QPointF(x, y), QPointF(x + dx, y))
+                end = x + dx
+                sign = 1 if dx > 0 else -1
+                painter.drawLine(QPointF(end, y), QPointF(end - 4 * sign, y - 3))
+                painter.drawLine(QPointF(end, y), QPointF(end - 4 * sign, y + 3))
+        painter.restore()
 
     def refresh(self) -> None:
         self.setToolTip(f"{self.device.name}\n{self.device.device_type.title()}")
@@ -126,3 +160,4 @@ class CableItem(QGraphicsPathItem):
         self.overlay.setText(label)
         self.overlay.setVisible(bool(label))
         self.position_label()
+

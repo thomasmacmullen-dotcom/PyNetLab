@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.0.0 (2026-12-20)
+
+- Promoted accepted RC1 to the stable source release with MIT licensing, versioned citation metadata and final instructional documentation.
+- Retains 76 labs, 14 workbook exercises, project format 11 and the feature-frozen simulator.
+- All 372 automated tests passed on RC1 and the maintainer passed manual acceptance. Stable source and native evaluation builds rerun the full suite. Native artifacts remain for evaluation pending separate redistribution review.
+
+## 1.0 RC1 (development)
+
+- Feature freeze: 76 laboratories, 14 student exercises and project format 11 retained.
+- MIT license for original PyNetLab code and documentation, citation metadata and release acceptance checklist.
+- Native bundles include a file inventory, dependency notice inventory, source references and SHA-256 checksums. Public stable binary redistribution remains a separate review gate.
+
+## 1.0 Beta 2 (development)
+
+- 14 guided student exercises, instructor companion, 76-lab curriculum map and classroom deployment checklist.
+- Modeless student workbook and keyboard guide, keyboard device/link selection and connection, console focus action, accessible control names and textual link status.
+- Expanded distribution smoke checks; existing format 11, protocol behavior and 76 examples retained.
+- Real classroom and assistive technology validation remain pending. Source license selection deferred to RC1.
+
+## 1.0 Beta 1 (development)
+
+Native onedir packaging for Windows, Linux and macOS, platform build matrix, per-build checksums and frozen GUI smoke tests, branded icon, Help/About and bundled guides. Source license selection deferred to RC1; no stable distribution or protocol/format changes.
+
+## 1.0 Alpha 4 (development)
+
+Visualization and diagnostics: seven-layer OSI field inspector, decimal/hex/binary encodings of recorded fields, combined event search and protocol filters, event seek/previous, labeled playback markers, diagnostic counters and filtered CSV export, IPv4/IPv6 subnet calculator. Records events even when automatic playback is off. No actual packet capture, new protocols, dependencies, labs or file-format changes.
+
+## 1.0 Alpha 3 (development)
+
+Classroom activity framework: embedded instructions, eleven declarative configuration and reachability check types, weighted feedback, staged instructor authoring, student view, local text reports, and three troubleshooting activities. Format 11 migrates 1–10. Checks isolate runtime; modes and reports are not secure assessment controls.
+
+## 1.0 Alpha 2 (development)
+
+IPv6 fundamentals: static interface addresses, MAC-derived link-local addresses, Neighbor Discovery, ICMPv6 echo, connected and static IPv6 routes with global or scoped link-local next hops, IPv6 view and playback filters, graphical configuration, and four labs. Format 10 migrates 1–9. IPv4 policies and services remain IPv4-only. No real network traffic or SLAAC, RA, DHCPv6, OSPFv3, IPv6 transport or timed NDP state machine.
+
+## 1.0 Alpha 1 Update 1 (development)
+
+Bounded whole-topology undo/redo, drag grouping, save-point tracking, Save/Discard/Cancel prompts, local recovery snapshots and distinct device symbols. History and recovery cover persisted configuration only; runtime is reset on history restoration. No protocol or project-format changes.
+
+## 1.0 Alpha 1 (development)
+
+Adds an optional startup welcome screen, searchable categorized browser for all 69 labs, recent project history, protected working copies of bundled examples and confirmation before replacing a populated topology. First user-experience milestone; no engine, dependencies or project format changes.
+
 ## 0.9.0 (stable, 2026-12-15)
 
 Network Security and Dynamic Routing. Promotes accepted RC1 with stable version and release metadata only. Adds ACLs, stateful firewall, port security, NAT/PAT, DHCP snooping, Dynamic ARP Inspection, single-area OSPF and interactive Dijkstra explorer since v0.8. Includes 69 labs and 307 automated test methods.

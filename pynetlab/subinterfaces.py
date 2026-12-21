@@ -86,6 +86,8 @@ def configure_subinterface(device,parent_name,vid,ip,mask,native=False,enabled=T
     # Explicit subinterface configuration converts the parent to an unnumbered trunk.
     if any(r.interface_id==parent.id for r in device.static_routes):
         raise ValueError("Remove static routes using the physical parent first.")
+    if parent.id in device.ipv6.get("interfaces", {}):
+        raise ValueError("Disable IPv6 on the physical parent before configuring subinterfaces.")
     parent.ip_address=""
     if parent is device.interfaces[0]:
         device.ip_address=""
@@ -116,6 +118,8 @@ def remove_subinterface(device,name):
         raise ValueError('Remove NAT configuration before deleting this interface.')
     if port.id in device.ospf.get('interfaces',{}):
         raise ValueError('Remove OSPF interface configuration before deleting this interface.')
+    if port.id in device.ipv6.get("interfaces", {}):
+        raise ValueError("Disable IPv6 on this subinterface before deleting it.")
     device.interfaces.remove(port)
 
 def interface_lines(device):

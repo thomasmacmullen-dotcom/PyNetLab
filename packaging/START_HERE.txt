@@ -1,0 +1,27 @@
+PyNetLab 1.0.0 | Native test distribution
+
+Extract the ENTIRE archive to a writable folder.
+
+Windows x86-64: open the PyNetLab folder and double-click PyNetLab.exe.
+Keep the _internal folder beside the executable.
+macOS Apple silicon: extract the .tar.gz, then open PyNetLab.app.
+This test build is not Developer ID signed or notarized.
+Linux x86-64: extract the .tar.gz, then launch PyNetLab/PyNetLab.
+A compatible desktop environment and Qt system libraries are required.
+
+Python and PySide6 do not need to be installed separately for a native bundle.
+These packages are unsigned evaluation builds, not production installers.
+If your OS or institution blocks the build, consult your administrator or use
+the documented source-checkout method. Do not disable security protections.
+
+The welcome browser contains 76 example labs. Open a working copy, then
+save your own project to Documents or another writable location.
+Help > Student workbook opens the guided exercises.
+Help > Keyboard and accessibility describes keyboard workflows.
+Help > Open documentation folder opens all bundled guides.
+
+See LICENSE for the original PyNetLab code and documentation.
+See docs/PACKAGING_GUIDE.md and THIRD_PARTY_NOTICES.md for dependency licenses.
+BUNDLE_MANIFEST.json inventories the application files for review.
+SMOKE_TEST.json records the build-time test of the packaged executable.
+BUILD_INFO.json records the target architecture and dependency versions.

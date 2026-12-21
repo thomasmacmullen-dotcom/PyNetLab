@@ -1,0 +1,391 @@
+{
+  "format_version": 10,
+  "devices": [
+    {
+      "id": "b0261658-3a09-4ccf-810d-ec3ac122eedd",
+      "device_type": "pc",
+      "name": "PC 1",
+      "x": -420.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.10",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "334148d3-d8d5-5bde-a9ae-04612b5a9f60",
+          "device_id": "b0261658-3a09-4ccf-810d-ec3ac122eedd",
+          "name": "eth0",
+          "mac_address": "6a:d0:4e:57:69:c1",
+          "ip_address": "192.168.1.10",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "334148d3-d8d5-5bde-a9ae-04612b5a9f60": "2001:db8:10::10/64"
+        },
+        "gateway": "2001:db8:10::1",
+        "routes": []
+      }
+    },
+    {
+      "id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+      "device_type": "router",
+      "name": "Router 1",
+      "x": -180.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.1",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "3f08b62b-bafb-538e-b8aa-433a2af110f2",
+          "device_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+          "name": "eth0",
+          "mac_address": "62:87:7c:9c:d7:30",
+          "ip_address": "192.168.1.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "4e9955ae-07e7-508e-85d9-24e44e48b795",
+          "device_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+          "name": "eth1",
+          "mac_address": "42:19:c9:be:6a:2d",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "5411edb0-ab1b-5a0a-b518-906a2aa4f2ea",
+          "device_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+          "name": "eth2",
+          "mac_address": "be:75:a6:cb:05:b1",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "bc03a2d1-78ba-5cac-9167-e5d421db3c3d",
+          "device_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+          "name": "eth3",
+          "mac_address": "2e:04:47:29:7a:26",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "3f08b62b-bafb-538e-b8aa-433a2af110f2": "2001:db8:10::1/64",
+          "4e9955ae-07e7-508e-85d9-24e44e48b795": "2001:db8:12::1/64"
+        },
+        "gateway": "",
+        "routes": [
+          {
+            "network": "2001:db8:20::/64",
+            "next_hop": "2001:db8:12::2",
+            "interface_id": "4e9955ae-07e7-508e-85d9-24e44e48b795",
+            "metric": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+      "device_type": "router",
+      "name": "Router 2",
+      "x": 80.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.1",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "",
+      "interfaces": [
+        {
+          "id": "9b94635d-a991-5a90-b649-068b3b94db74",
+          "device_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+          "name": "eth0",
+          "mac_address": "16:6c:90:8f:b4:db",
+          "ip_address": "192.168.1.1",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "7554f39f-169f-5e8a-961c-c00f11069324",
+          "device_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+          "name": "eth1",
+          "mac_address": "ba:ee:f3:5d:6d:a9",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "71495e72-e70e-5ee7-b905-6711707a06f0",
+          "device_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+          "name": "eth2",
+          "mac_address": "a2:3e:e7:5f:f7:59",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        },
+        {
+          "id": "3d581cbe-fd57-5058-846d-59d8fb772dd5",
+          "device_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+          "name": "eth3",
+          "mac_address": "3e:92:bf:ab:3e:af",
+          "ip_address": "",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "9b94635d-a991-5a90-b649-068b3b94db74": "2001:db8:12::2/64",
+          "7554f39f-169f-5e8a-961c-c00f11069324": "2001:db8:20::1/64"
+        },
+        "gateway": "",
+        "routes": [
+          {
+            "network": "2001:db8:10::/64",
+            "next_hop": "2001:db8:12::1",
+            "interface_id": "9b94635d-a991-5a90-b649-068b3b94db74",
+            "metric": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "aa6629e4-2057-4ca9-b99d-ad16834a470e",
+      "device_type": "pc",
+      "name": "PC 2",
+      "x": 340.0,
+      "y": 0.0,
+      "ip_address": "192.168.1.11",
+      "subnet_mask": "255.255.255.0",
+      "default_gateway": "192.168.1.1",
+      "interfaces": [
+        {
+          "id": "a06be225-4d4c-5c3b-830d-53a8bde896e0",
+          "device_id": "aa6629e4-2057-4ca9-b99d-ad16834a470e",
+          "name": "eth0",
+          "mac_address": "f2:3e:cf:1b:43:08",
+          "ip_address": "192.168.1.11",
+          "subnet_mask": "255.255.255.0",
+          "enabled": true,
+          "parent_id": "",
+          "vlan_id": null,
+          "native": false
+        }
+      ],
+      "static_routes": [],
+      "vlans": {
+        "1": "Default"
+      },
+      "access_vlans": {},
+      "trunks": {},
+      "stp_enabled": true,
+      "bridge_priority": 32768,
+      "stp_costs": {},
+      "services": {},
+      "address_mode": "static",
+      "dns_server": "",
+      "dhcp_pools": [],
+      "dhcp_helpers": {},
+      "dns_records": [],
+      "udp_listeners": [],
+      "udp_drop_every": 0,
+      "tcp_listeners": [],
+      "tcp_mss": 500,
+      "tcp_loss": 0,
+      "tcp_ack_loss": 0,
+      "tcp_send_window": 0,
+      "tcp_receive_window": 65535,
+      "tcp_auto_read": true,
+      "tcp_congestion": "off",
+      "tcp_initial_cwnd": 1,
+      "tcp_ssthresh": 16,
+      "tcp_drop_once": 0,
+      "access_lists": {},
+      "acl_bindings": {},
+      "firewall_enabled": false,
+      "firewall_inside": [],
+      "firewall_policy": null,
+      "port_security": {},
+      "nat": {},
+      "arp_security": {},
+      "ospf": {},
+      "ipv6": {
+        "interfaces": {
+          "a06be225-4d4c-5c3b-830d-53a8bde896e0": "2001:db8:20::10/64"
+        },
+        "gateway": "2001:db8:20::1",
+        "routes": []
+      }
+    }
+  ],
+  "cables": [
+    {
+      "id": "5f275200-a512-431c-a431-ff9383cf8d7b",
+      "source_id": "b0261658-3a09-4ccf-810d-ec3ac122eedd",
+      "target_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+      "enabled": true,
+      "source_interface_id": "334148d3-d8d5-5bde-a9ae-04612b5a9f60",
+      "target_interface_id": "3f08b62b-bafb-538e-b8aa-433a2af110f2"
+    },
+    {
+      "id": "b29a032c-6b0e-4958-a9fd-2b8a499577e5",
+      "source_id": "0dadcbfe-3bc2-441f-a7d9-9ce97400fd6b",
+      "target_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+      "enabled": true,
+      "source_interface_id": "4e9955ae-07e7-508e-85d9-24e44e48b795",
+      "target_interface_id": "9b94635d-a991-5a90-b649-068b3b94db74"
+    },
+    {
+      "id": "7701946e-7b00-4527-aa52-b62478652d7c",
+      "source_id": "e45a77e7-9b6e-4a70-85b0-ded1f9c37ae7",
+      "target_id": "aa6629e4-2057-4ca9-b99d-ad16834a470e",
+      "enabled": true,
+      "source_interface_id": "7554f39f-169f-5e8a-961c-c00f11069324",
+      "target_interface_id": "a06be225-4d4c-5c3b-830d-53a8bde896e0"
+    }
+  ]
+}

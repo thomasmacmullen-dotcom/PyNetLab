@@ -8,6 +8,7 @@ from collections import deque
 from dataclasses import dataclass, field, replace
 from ipaddress import IPv4Address, IPv4Network, ip_network
 from .routing import ConnectedRouting
+from .ipv6 import IPv6Simulation, receives_ns
 from .vlans import ingress_vlan, eligible, egress_tag
 from .subinterfaces import interface_up, wire_tag, router_ingress
 from .stp import calculate, signature
@@ -33,6 +34,8 @@ class EthernetFrame:
     vlan_tag: int | None = None
     udp: UDPDatagram | None = None
     tcp: TCPSegment | None = None
+    ip_version: int = 4
+    ndp_target: str = ""
 
 
 @dataclass(frozen=True)
@@ -62,12 +65,14 @@ from time import monotonic
 
 from .transport import Transport
 
-class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
+class NetworkSimulator(IPv6Simulation,ConnectedRouting,DHCP,DNS,Transport,TCP):
     """Simulate a small switched IPv4 LAN for teaching purposes."""
 
     def __init__(self, topology: Topology) -> None:
         self.topology = topology
         self.events: list[SimulationEvent] = []
+        self.ndp_cache = {}
+        self._ipv6_signature = None
         self.arp_cache: dict[str, dict[str, str]] = {}
         self.mac_tables: dict[str, dict[str, str]] = {}
         self.router_arp: dict[str, dict[str, str]] = {}
@@ -130,6 +135,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
         return matches[0]
 
     def reset(self) -> None:
+        self.ndp_cache.clear()
         self.nat_tables.clear()
         self.nat_signatures.clear()
         self.firewall_sessions.clear()
@@ -231,7 +237,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                 self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                 continue
             if device.device_type in HOST_TYPES:
-                if frame.destination_mac in (BROADCAST, self.mac_for(device)):
+                if frame.destination_mac in (BROADCAST, self.mac_for(device)) or receives_ns(device, device.interfaces[0], frame):
                     delivered.add(node)
                     trace.append(f"{device.name}: receives {frame.payload}.")
                     self.events.append(SimulationEvent("receive", trace[-1], sender, node, incoming, frame))
@@ -245,7 +251,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
                     trace.append(message)
                     self.events.append(SimulationEvent("drop",message,sender,node,incoming,frame))
                     continue
-                if frame.destination_mac in (BROADCAST, interface.mac_address):
+                if frame.destination_mac in (BROADCAST, interface.mac_address) or receives_ns(device, interface, frame):
                     delivered.add(interface.id)
                     trace.append(f"{device.name}:{interface.name} receives {frame.payload}.")
                     self.events.append(SimulationEvent("receive", trace[-1], sender, node, incoming, frame))
@@ -279,7 +285,7 @@ class NetworkSimulator(ConnectedRouting,DHCP,DNS,Transport,TCP):
             trace.append(f"{device.name}: learns {frame.source_mac} on port {incoming[:8]} (VLAN {vid}).")
             active = {p:d for p,d in ports[node] if eligible(device,endpoints[(node,p)],vid) and not blocked(self,device,endpoints[(node,p)])}
             destination = table.get(frame.destination_mac)
-            if frame.destination_mac == BROADCAST or destination not in active:
+            if frame.destination_mac == BROADCAST or (frame.ip_version == 6 and frame.destination_mac.startswith("33:33:")) or destination not in active:
                 trace.append(f"{device.name}: floods {frame.payload}.")
                 outgoing = [(p, d) for p, d in active.items() if p != incoming]
             elif destination == incoming:

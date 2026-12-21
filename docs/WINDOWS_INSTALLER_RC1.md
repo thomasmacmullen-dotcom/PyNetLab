@@ -24,7 +24,25 @@ that a file outside the installation directory was preserved. The report
 does not certify a standard-user desktop installation, clean Windows machine,
 or actual student-project retention under all scenarios.
 
-## Maintainer acceptance checklist
+## Acceptance record: December 21, 2026
+
+**Installer RC1 technically accepted by the maintainer.** The maintainer
+reported that all eight manual acceptance tests presented with the evaluation
+artifact passed: graphical wizard, optional desktop shortcut, Start Menu
+launch, saving a working copy of a lab, application restart, uninstall via
+Installed Apps, preservation of the saved project, and reinstall/reopen.
+
+The accepted build is commit 13add4d7c172221e7683c49e76576df29e05982a,
+[GitHub Actions run 50897233706](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/50897233706)
+with Inno Setup 6.7.1. All 372 source tests and automated installation,
+installed-payload integrity, application smoke, shortcut and uninstall checks
+passed. Technical acceptance does not establish licensing approval or
+institutional deployment clearance.
+
+The extended checklist below remains available for separately confirming
+items not explicitly included in the eight-test manual acceptance record.
+
+## Extended maintainer acceptance checklist
 
 - [ ] Verify installer SHA-256 against the supplied checksum.
 - [ ] Launch wizard on Windows x64 without Python installed.
@@ -52,7 +70,7 @@ establish LGPL compliance.
 | Qt/PySide6/Shiboken | Community packages 6.8.3, LGPLv3/GPLv3 options; identify exact DLLs/plugins, source including patches, notices, replacement/relinking and applicable installation-information obligations. |
 | Python | PSF and bundled component terms; verify full notices for the actual build. |
 | PyInstaller | Build tool exception allows application packaging subject to dependency terms; verify exact version terms and included components. |
-| Inno Setup | Record actual compiler version, exact applicable license, and terms for generated installers; evaluate vendor commercial-use request if applicable. |
+| Inno Setup | Compiler 6.7.1 recorded; verify exact applicable license, and terms for generated installers; evaluate vendor commercial-use request if applicable. |
 | Microsoft runtimes and other DLLs | Identify actual versions and permitted redistribution, along with required notices. |
 
 Primary reference URLs (consulted December 21, 2026):

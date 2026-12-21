@@ -49,6 +49,29 @@ The automated smoke test now includes a known SHA-256 value alongside
 76 labs, classroom scoring, file round trip, IPv4/IPv6, GUI and documentation.
 The installed payload is validated byte-for-byte and uninstalled silently.
 
+## Acceptance record: December 21, 2026
+
+**Installer RC2 technically accepted by the maintainer.** The maintainer
+reported that all eight manual acceptance checks presented with the evaluation
+artifact passed: graphical installation, Start Menu launch, desktop shortcut,
+representative labs, graphical topology/icons/packet visualization, project
+save/reopen, uninstall with saved project preservation, and reinstall/reopen.
+
+Accepted build: commit aff5d4aa02ac94a4de30adff007df78c952bb1d1,
+[Actions run 50905637744](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/50905637744),
+artifact 17483455655. Installer SHA-256:
+8eed3bb298ab2603e46507f8620e47d946713521fbc11242d4a73aef2fe4559e.
+CI passed 378 tests, installed-file verification, application smoke test,
+shortcut check and uninstall. The actual application manifest contained
+183 files, including 79 DLL/PYD files; no targeted OpenSSL or Mesa payload
+remained. The 43 unmatched native origins were Microsoft API-set DLLs and
+ucrtbase.dll. Source candidate archive artifact 17483825224 is temporary
+evaluation evidence, not durable public source access.
+
+Separate testing on clean representative Windows machines and actual rebuilt
+Qt library replacement is not established by the maintainer report.
+Licensing and public redistribution remain unapproved.
+
 ## Qt replacement and source access plan (not proven yet)
 
 The application installs Qt6Core.dll, Qt6Gui.dll, Qt6Widgets.dll and Qt6Svg.dll
@@ -75,9 +98,9 @@ and do not establish durable public source availability.
   installer engine attribution needs, and author contribution/asset rights.
 - Validate compatible-library substitution with actual rebuilt libraries.
 - Establish durable equivalent source access; obtain qualified review.
-- User must repeat manual graphical installation and uninstall, optional
-  desktop shortcut, Start Menu launch, save/reopen, reinstall, all relevant
-  lab/GUI features, and test on representative Windows machines without Python.
+- [x] Maintainer completed the eight manual acceptance checks described above.
+- [ ] Verify representative clean Windows machines without Python, independent
+  of the maintainer acceptance environment.
 - No public binary release until explicitly authorized after all review gates.
 
 See WINDOWS_BINARY_LICENSE_REVIEW.md for the original RC1 evidence.

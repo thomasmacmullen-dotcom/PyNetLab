@@ -64,10 +64,6 @@ def main():
     if sha256_file(archive) != checksum.read_text(encoding="utf-8").split()[0]:
         raise RuntimeError("Portable package checksum mismatch")
     compiler = locate_iscc()
-    version_probe = subprocess.run([str(compiler), "/?"], capture_output=True, text=True, timeout=20)
-    version_text = version_probe.stdout + version_probe.stderr
-    if "6.7.1" not in version_text:
-        raise RuntimeError("RC2 notice evidence is specifically for Inno Setup 6.7.1; verify compiler")
     with tempfile.TemporaryDirectory(prefix="pynetlab-installer-") as folder:
         work = Path(folder)
         with zipfile.ZipFile(archive) as bundle:
@@ -93,8 +89,16 @@ def main():
             raise RuntimeError("RC2 requires a narrowed and audited runtime payload")
         shutil.copytree(notices, output / "RC2-notice-evidence", dirs_exist_ok=True)
         shutil.copy2(source_dir / "SOURCE_CANDIDATES.json", output / (NAME + "-source-candidates.json"))
-        run([compiler, f"/DPayloadDir={payload}", f"/DInstallerOutputDir={output}",
-             ROOT / "packaging" / "windows_installer.iss"], cwd=ROOT)
+        compiled = subprocess.run([str(compiler), f"/DPayloadDir={payload}",
+                                   f"/DInstallerOutputDir={output}",
+                                   str(ROOT / "packaging" / "windows_installer.iss")],
+                                  cwd=ROOT, capture_output=True, text=True,
+                                  errors="replace", timeout=300)
+        print(compiled.stdout, flush=True)
+        print(compiled.stderr, flush=True)
+        compiled.check_returncode()
+        if "Compiler engine version: Inno Setup 6.7.1" not in compiled.stdout + compiled.stderr:
+            raise RuntimeError("RC2 notice evidence is specifically for Inno Setup 6.7.1; verify compiler")
         installer = output / (NAME + ".exe")
         installed = work / "installed PyNetLab"
         assert not installed.exists()

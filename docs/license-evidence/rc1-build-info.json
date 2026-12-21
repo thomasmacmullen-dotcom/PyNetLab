@@ -1,0 +1,25 @@
+{
+  "application": "PyNetLab",
+  "version": "1.0.0",
+  "display_version": "1.0.0",
+  "platform": "windows",
+  "architecture": "x86_64",
+  "python": "3.11.9",
+  "dependencies": {
+    "altgraph": "0.17.5",
+    "pyinstaller": "6.16.0",
+    "pyinstaller-hooks-contrib": "2026.11",
+    "shiboken6": "6.8.3"
+  },
+  "notice_files": [
+    "dependency-notices/Python-LICENSE.txt",
+    "dependency-notices/altgraph/altgraph-0.17.5.dist-info/LICENSE",
+    "dependency-notices/pyinstaller-hooks-contrib/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE",
+    "dependency-notices/pyinstaller/pyinstaller-6.16.0.dist-info/licenses/COPYING.txt",
+    "dependency-notices/shiboken6/shiboken6-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt"
+  ],
+  "source_license": "MIT",
+  "source_commit": "13add4d7c172221e7683c49e76576df29e05982a",
+  "dependency_review_status": "inventory only; public binary redistribution review pending",
+  "distribution": "unsigned native evaluation build"
+}

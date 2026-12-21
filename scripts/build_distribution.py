@@ -6,6 +6,7 @@ import importlib.metadata as metadata
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -31,24 +32,42 @@ def sha256_file(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
+NOTICE_DISTRIBUTIONS = {
+    "pyside6", "pyside6-essentials", "pyside6-addons", "shiboken6",
+    "pyinstaller", "pyinstaller-hooks-contrib", "altgraph",
+    "packaging", "pefile", "pywin32-ctypes",
+}
+
+
+def normalized_distribution_name(name):
+    """PEP 503 normalization: wheels may use underscores or periods."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def is_notice_path(relative):
+    parts = [part.lower() for part in relative.parts]
+    return (parts[-1].startswith(("license", "licence", "copying", "notice",
+                                   "copyright", "lgpl", "gpl", "authors"))
+            or any(part in {"licenses", "licences", "sbom", "copyrights"}
+                   for part in parts[:-1])
+            or parts[-1].endswith((".spdx", ".spdx.json")))
+
+
 def collect_notices(destination):
-    """Inventory installed component notices, not a compliance audit."""
+    """Inventory installed wheel evidence; not proof of redistribution rights."""
     destination.mkdir(parents=True, exist_ok=True)
     inventory = {}
     for dist in metadata.distributions():
-        name = dist.metadata.get("Name") or "unknown"
-        if name.lower() not in {"pyside6", "pyside6-essentials", "pyside6-addons", "shiboken6",
-                                "pyinstaller", "pyinstaller-hooks-contrib", "altgraph"}:
+        name = normalized_distribution_name(dist.metadata.get("Name") or "unknown")
+        if name not in NOTICE_DISTRIBUTIONS:
             continue
         inventory[name] = dist.version
         for entry in dist.files or ():
             relative = Path(str(entry))
-            base = relative.name.lower()
-            if not (base.startswith(("license", "licence", "copying", "notice")) or
-                    "licenses" in [p.lower() for p in relative.parts]):
+            if relative.is_absolute() or ".." in relative.parts or not is_notice_path(relative):
                 continue
             source = Path(dist.locate_file(entry))
-            if not source.is_file() or ".." in relative.parts or relative.is_absolute():
+            if not source.is_file():
                 continue
             target = destination / name / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -58,6 +77,10 @@ def collect_notices(destination):
                            if (p := base / name).is_file()), None)
     if python_license:
         shutil.copy2(python_license, destination / "Python-LICENSE.txt")
+    # Fail on missing essential dependency inventory; missing license texts
+    # are exposed by review and must never be interpreted as approval.
+    if not {"pyside6-essentials", "shiboken6", "pyinstaller"} <= inventory.keys():
+        raise RuntimeError("Missing essential build dependency metadata")
     return inventory
 
 

@@ -1,0 +1,21 @@
+{
+  "accepted_installer_sha256": "bdd10b89faaa81d2fcbe798d59f3c7a2b4c4c7ef66b9dfc4f42a8f4caa8149b6",
+  "accepted_installer_artifact": 17480110490,
+  "portable_comparison_artifact": 17399453712,
+  "portable_binary_matches": 99,
+  "portable_notice_hashes": {
+    "dependency-notices/Python-LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+    "dependency-notices/pyinstaller/pyinstaller-6.16.0.dist-info/licenses/COPYING.txt": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+    "dependency-notices/altgraph/altgraph-0.17.5.dist-info/LICENSE": "6c194d6db0c64d45535d10c95142b9b0cda7b7dcc7f1ddee302b3d536f3dbe46",
+    "dependency-notices/pyinstaller-hooks-contrib/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE": "91d0baaff00773038e72c0a1fc9d5d2d38706b7a2b9c04f34296608f931b9cd0",
+    "dependency-notices/shiboken6/shiboken6-6.8.3.dist-info/LicenseRef-Qt-Commercial.txt": "4f54763ac0fe2abd8f7f8d8fe370a94a08ebf84786aa0b91045bd6628deb08a3"
+  },
+  "version_strings_from_matching_binaries": {
+    "_internal/libcrypto-3.dll": "OpenSSL 3.0.13 30 Jan 2024",
+    "_internal/libcrypto-3-x64.dll": "OpenSSL 3.5.9 29 Sep 2026",
+    "_internal/PySide6/opengl32sw.dll": [
+      "Mesa 11.2.2",
+      "llvm-mc (based on LLVM 3.6.2)"
+    ]
+  }
+}

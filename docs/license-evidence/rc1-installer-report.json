@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "version": "1.0.0",
+  "installer": "RC1",
+  "channel": "unsigned evaluation only",
+  "source_commit": "13add4d7c172221e7683c49e76576df29e05982a",
+  "portable_zip_sha256": "e301947a1443b67ec386ef6949cdcc5920941dda6b1b144479621028b4fef0b5",
+  "installed_files_verified": 324,
+  "checks": [
+    "compile",
+    "silent per-user install",
+    "payload file hashes",
+    "installed GUI smoke test",
+    "Start Menu shortcut",
+    "silent uninstall",
+    "outside-install sentinel preserved"
+  ],
+  "inno_license_copied": false,
+  "public_redistribution_review": "pending"
+}

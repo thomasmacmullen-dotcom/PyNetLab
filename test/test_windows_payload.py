@@ -25,6 +25,18 @@ class WindowsPayloadTests(unittest.TestCase):
         for file in ["PySide6/MSVCP140.dll", "VCRUNTIME140_1.dll", "python311.dll"]:
             self.assertFalse(payload.omit_windows_resource(file, system_crt=True), file)
 
+    def test_rc4_removes_all_app_local_msvc_copies(self):
+        files = ["PySide6/MSVCP140.dll", "PySide6/MSVCP140_1.dll",
+                 "PySide6/MSVCP140_2.dll", "PySide6/VCRUNTIME140.dll",
+                 "PySide6/VCRUNTIME140_1.dll", "shiboken6/MSVCP140.dll",
+                 "shiboken6/VCRUNTIME140.dll", "shiboken6/VCRUNTIME140_1.dll",
+                 "VCRUNTIME140.dll", "VCRUNTIME140_1.dll"]
+        entries = [(file, "origin", "BINARY") for file in files + ["python311.dll", "PySide6/Qt6Core.dll"]]
+        self.assertEqual(payload.filter_windows_toc(entries, True, True), entries[-2:])
+        self.assertEqual(payload.filter_windows_toc(entries, True), entries)
+        self.assertTrue(payload.is_msvc_runtime(r"folder\MSVCP140_ATOMIC_WAIT.DLL"))
+        self.assertFalse(payload.is_msvc_runtime("msvcp-not-a-dll.txt"))
+
     def test_required_components(self):
         for file in ["PySide6/Qt6Core.dll", "PySide6/Qt6Gui.dll", "PySide6/Qt6Widgets.dll",
                      "_sha256.pyd", "PySide6/plugins/platforms/qwindows.dll",

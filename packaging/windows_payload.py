@@ -7,9 +7,16 @@ def is_windows_system_crt(name):
     return base == "ucrtbase.dll" or (base.startswith("api-ms-win-") and base.endswith(".dll"))
 
 
-def omit_windows_resource(name, system_crt=False):
+def is_msvc_runtime(name):
+    base = PurePosixPath(name.replace("\\", "/").lower()).name
+    return base.endswith(".dll") and base.startswith(("msvcp", "vcruntime", "concrt", "vccorlib", "vcomp", "msvcr", "mfc", "mfcm", "vcamp"))
+
+
+def omit_windows_resource(name, system_crt=False, system_msvc=False):
     path = name.replace("\\", "/").lower()
     base = PurePosixPath(path).name
+    if system_msvc and is_msvc_runtime(base):
+        return True
     if system_crt and is_windows_system_crt(base):
         return True
     if base.startswith(("libcrypto-", "libssl-")) or base in {
@@ -27,5 +34,5 @@ def omit_windows_resource(name, system_crt=False):
     return False
 
 
-def filter_windows_toc(entries, system_crt=False):
-    return [entry for entry in entries if not omit_windows_resource(entry[0], system_crt)]
+def filter_windows_toc(entries, system_crt=False, system_msvc=False):
+    return [entry for entry in entries if not omit_windows_resource(entry[0], system_crt, system_msvc)]

@@ -1,3 +1,24 @@
+# PyNetLab v1.0 Stable
+
+First major stable source release, prepared December 20, 2026, following maintainer acceptance of RC1.
+
+## Highlights since v0.9
+
+- Welcome screen, searchable 76-lab browser, protected working copies, undo/redo and unsaved recovery.
+- Static IPv6 addressing and routing, Neighbor Discovery, ICMPv6 and dual-stack educational labs.
+- Classroom activity instructions, formative objective checks and local completion reports.
+- Seven-layer OSI packet-field inspector, event search and filters, timeline exports, and IPv4/IPv6 subnet calculator.
+- Fourteen guided student exercises, instructor companion, curriculum map, keyboard alternatives and deployment guide.
+- MIT license for original project code and documentation, citation metadata and native evaluation build automation.
+
+## Validation and compatibility
+
+RC1 passed 372 automated tests on all three native targets and the maintainer reported all manual acceptance tests passed. The stable promotion changes version and documentation, not simulation behavior. Current format 11 reads formats 1 through 10; save upgraded files separately. No real packets are sent. The v0.9 stable release and frozen v0.6 research baseline are preserved separately.
+
+## Distribution and scope
+
+The stable release is source-only. See README.md for setup and LICENSE for original code/documentation. Qt/PySide6 and other dependencies have separate licenses. Unsigned native builds remain evaluation artifacts pending redistribution review; classroom pilot testing and comprehensive accessibility validation remain outstanding.
+
 # PyNetLab v1.0 RC1: Release Candidate
 
 Feature-frozen evaluation build. Retains all 76 laboratories, 14 guided exercises, project format 11 and existing simulation behavior. The maintainer selected MIT for original project code and documentation. Native packages include the license, expanded build and dependency inventories, upstream source references and a packaged smoke-test report. No new networking features or project format changes. Public stable binary redistribution, actual classroom deployment and comprehensive accessibility validation remain separate review gates. See [release checklist](docs/RELEASE_CHECKLIST.md).

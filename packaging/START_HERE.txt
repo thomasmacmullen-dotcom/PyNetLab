@@ -1,4 +1,4 @@
-PyNetLab 1.0 RC 1 | Native test distribution
+PyNetLab 1.0.0 | Native test distribution
 
 Extract the ENTIRE archive to a writable folder.
 
@@ -10,7 +10,7 @@ Linux x86-64: extract the .tar.gz, then launch PyNetLab/PyNetLab.
 A compatible desktop environment and Qt system libraries are required.
 
 Python and PySide6 do not need to be installed separately for a native bundle.
-These packages are unsigned release-candidate test builds, not production installers.
+These packages are unsigned evaluation builds, not production installers.
 If your OS or institution blocks the build, consult your administrator or use
 the documented source-checkout method. Do not disable security protections.
 

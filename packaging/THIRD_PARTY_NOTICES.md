@@ -3,7 +3,7 @@
 Original PyNetLab code and accompanying documentation are licensed under MIT
 (see LICENSE). The MIT grant does not apply to third-party components.
 
-## Component references for RC1
+## Component references for 1.0
 
 The native build uses Python 3.11, PySide6-Essentials and Shiboken6 6.8.3,
 and PyInstaller 6.16.0. Actual versions appear in BUILD_INFO.json.
@@ -33,7 +33,7 @@ notice or corresponding source has been supplied. Upstream source references
 are starting points for identifying exact corresponding source, including
 patches and build information if applicable.
 
-RC1 native artifacts are for evaluation, not approved for unrestricted public
+Native evaluation artifacts are for evaluation, not approved for unrestricted public
 redistribution. Before public stable binary publication, review every target's
 manifest, notices, exact corresponding source and any applicable source
 delivery, replacement/relinking, reverse-engineering and other license

@@ -139,7 +139,7 @@ def main():
             "source_license":"MIT",
             "source_commit":os.environ.get("GITHUB_SHA","local checkout"),
             "dependency_review_status":"inventory only; public binary redistribution review pending",
-            "distribution":"unsigned release-candidate evaluation build"
+            "distribution":"unsigned native evaluation build"
         },indent=2)+"\n",encoding="utf-8")
         archive = Path(shutil.make_archive(str(output/name), "zip" if system=="windows" else "gztar",
                                             root_dir=work, base_dir=name))

@@ -1,12 +1,15 @@
-# PyNetLab 1.0 release candidate acceptance
+# PyNetLab 1.0 release validation
 
-This checklist is for RC1. Record date, OS, build version, Git commit, test
-result and evidence. Automated checks do not replace local verification.
+RC1 was accepted by the maintainer on December 20, 2026, after the 372-test
+CI suite passed on the RC1 commit (4fb2cfa8c191d32d0f8b5c65adaf713f9a72fa65).
+The maintainer separately authorized source-only stable publication. This record
+does not certify classroom pilot, assistive-technology or binary redistribution
+review. The checklist remains reusable for future changes.
 
 ## Technical and instructional acceptance
 
 - [ ] Confirm all source and native build jobs pass on the RC commit.
-- [ ] Check the reported version (1.0 RC 1 / 1.0.0rc1), About and LICENSE.
+- [ ] Check the reported version (1.0.0 for stable), About and LICENSE.
 - [ ] Extract the correct platform archive; verify its SHA-256 checksum.
 - [ ] Start from a new directory without an installed Python runtime.
 - [ ] Browse all 76 labs; open the student workbook and accessibility guide.
@@ -22,10 +25,10 @@ result and evidence. Automated checks do not replace local verification.
 
 ## Stable source release
 
-- [ ] Maintainer accepts RC1 and closes any release-blocking defects.
+- [x] Maintainer reports all RC1 acceptance tests passed.
 - [ ] Confirm copyright authority to license original materials and review
       separately licensed contributions/assets, if any.
-- [ ] Confirm MIT license, citation version/date, docs and final release notes.
+- [x] Maintainer selected MIT; stable citation, docs and release notes prepared.
 - [ ] Set stable version, rerun tests, merge development branch and tag
       the stable commit only after approval.
 - [ ] Preserve v0.9 and the frozen v0.6 research baseline.

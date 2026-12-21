@@ -1,14 +1,14 @@
-# PyNetLab 1.0 RC1: Native distribution
+# PyNetLab 1.0: Native evaluation distribution
 
-RC1 targets Windows x86-64, Linux x86-64 and macOS Apple silicon (arm64).
+Native evaluation builds target Windows x86-64, Linux x86-64 and macOS Apple silicon (arm64).
 Native packages include the Python interpreter, Qt runtime, all 76 labs,
 classroom activities, documentation and the application icon. No separate
 Python install is required to start a compatible package. They are portable
 folder builds, not system installers or single-file executables.
 
-## Download and run
+## Evaluation and testing (not public release assets)
 
-Find the **Native packages** workflow run for the RC1 commit on GitHub
+Authorized evaluators can find the **Native packages** workflow run on GitHub
 Actions. Sign in to GitHub, download the artifact for your platform and
 extract the outer artifact ZIP. The artifact contains the native archive,
 SHA-256 checksum and packaged smoke-test report. Extract the native archive
@@ -61,7 +61,7 @@ For the source checkout, continue using requirements.txt and python run.py.
 
 ## Release gates
 
-RC1 artifacts are evaluation builds, not published production releases.
+The v1.0 stable release is source-only. Native artifacts are evaluation builds, not published production releases.
 The original PyNetLab source code and documentation are MIT-licensed; the
 third-party licenses for Python, Qt and related components still apply.
 Native distributions contain LICENSE, THIRD_PARTY_NOTICES.md, available

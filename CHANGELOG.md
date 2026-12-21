@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (2026-12-20)
+
+- Promoted accepted RC1 to the stable source release with MIT licensing, versioned citation metadata and final instructional documentation.
+- Retains 76 labs, 14 workbook exercises, project format 11 and the feature-frozen simulator.
+- All 372 automated tests passed on RC1 and the maintainer passed manual acceptance. Stable source and native evaluation builds rerun the full suite. Native artifacts remain for evaluation pending separate redistribution review.
+
 ## 1.0 RC1 (development)
 
 - Feature freeze: 76 laboratories, 14 student exercises and project format 11 retained.

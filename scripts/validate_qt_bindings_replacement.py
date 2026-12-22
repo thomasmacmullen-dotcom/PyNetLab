@@ -22,6 +22,18 @@ CLANG_URL = ("https://download.qt.io/development_releases/prebuilt/libclang/"
              "libclang-release_18.1.5-based-windows-vs2019_64.7z")
 CLANG_SHA256 = "d525ae2410d0aefc9233a0ebdca42b9ba1309eda5501cfc5a7d6beefdc74bbe9"
 BINDING_NAMES = {name for name, (source, _) in MAPPING.items() if source == PYSIDE}
+# PySide 6.8.3's Windows CMake install puts module extensions in
+# site-packages and the shared libraries in bin. The upstream wheel
+# assembly step would copy the latter into the package directories.
+# Use only these explicit install paths, never wheel or build-tree fallbacks.
+BINDING_INSTALL_PATHS = {
+    "PySide6/pyside6.abi3.dll": "bin/pyside6.abi3.dll",
+    "PySide6/QtCore.pyd": "Lib/site-packages/PySide6/QtCore.pyd",
+    "PySide6/QtGui.pyd": "Lib/site-packages/PySide6/QtGui.pyd",
+    "PySide6/QtWidgets.pyd": "Lib/site-packages/PySide6/QtWidgets.pyd",
+    "shiboken6/Shiboken.pyd": "Lib/site-packages/shiboken6/Shiboken.pyd",
+    "shiboken6/shiboken6.abi3.dll": "bin/shiboken6.abi3.dll",
+}
 BINDING_MARKERS = (
     ("sources/pyside6/libpyside/pyside.cpp", "pyside6.abi3.dll", "pynetlab_rc4_pyside_marker"),
     ("sources/shiboken6/libshiboken/basewrapper.cpp", "shiboken6.abi3.dll", "pynetlab_rc4_shiboken_marker"),
@@ -43,7 +55,7 @@ def payload_hashes(root, manifest):
     return {rel: digest(checked_file(root, rel)) for rel in manifest}
 
 
-def select_binding_replacements(app, package_root, inventory):
+def select_binding_replacements(app, install_root, inventory):
     candidates = {}
     for row in inventory["files"]:
         rel, old = row["path"], row["sha256"]
@@ -51,7 +63,9 @@ def select_binding_replacements(app, package_root, inventory):
         if name not in BINDING_NAMES:
             continue
         tail = PurePosixPath(rel).relative_to("_internal").as_posix()
-        built = checked_file(package_root, tail)
+        if tail not in BINDING_INSTALL_PATHS or rel in candidates:
+            raise ValueError(f"Unexpected or duplicate frozen binding path: {rel}")
+        built = checked_file(install_root, BINDING_INSTALL_PATHS[tail])
         sha = digest(built)
         if sha == old:
             raise ValueError(f"Stock binary or identical rebuild: {rel}")
@@ -61,12 +75,24 @@ def select_binding_replacements(app, package_root, inventory):
     return candidates
 
 
-def package_directory(source):
-    candidates = [p for p in source.rglob("package_for_wheels")
-                  if (p / "PySide6").is_dir() and (p / "shiboken6").is_dir()]
+def binding_install_directory(source):
+    # Upstream BuildInfoCollector creates build/<environment-name>/install.
+    # The fresh extracted source tree must have a single such prefix.
+    candidates = [p for p in source.glob("build/*/install") if p.is_dir()]
     if len(candidates) != 1:
-        raise RuntimeError(f"Expected one generated package tree; found {len(candidates)}")
-    return candidates[0]
+        raise RuntimeError(f"Expected one CMake binding install prefix; found {len(candidates)}")
+    install_root = candidates[0]
+    if not install_root.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Binding install prefix escapes controlled source tree")
+    return install_root
+
+
+def binding_build_command(py, prefix, jobs):
+    # Supported by PySide 6.8.3: build_extension and CMake install still run
+    # before the SKIP_PACKAGING branch in PysideBuild.run().
+    return [py, "setup.py", "build", f"--qtpaths={prefix / 'bin/qtpaths.exe'}",
+            "--ignore-git", "--module-subset=Core,Gui,Widgets", "--limited-api=yes",
+            "--make-spec=ninja", "--skip-mypy-test", "--skip-packaging", f"--parallel={jobs}"]
 
 
 def install_clang(work, rec):
@@ -112,23 +138,30 @@ def build_bindings(source, prefix, work, rec, jobs):
         rec.run("binding-build-dependencies", [py, "-m", "pip", "install", "--report",
                 rec.evidence / "bindings-pip-report.json", "-r", source / "requirements.txt"])
         rec.run("binding-build-freeze", [py, "-m", "pip", "freeze", "--all"])
-        rec.run("bindings-build", [py, "setup.py", "build",
-                f"--qtpaths={prefix / 'bin/qtpaths.exe'}", "--ignore-git",
-                "--module-subset=Core,Gui,Widgets", "--limited-api=yes",
-                "--make-spec=ninja", "--skip-mypy-test", f"--parallel={jobs}"], source)
+        rec.run("bindings-build", binding_build_command(py, prefix, jobs), source)
     finally:
         os.environ.clear()
         os.environ.update(old_env)
         # Retain caches on failure too.
         for index, cache in enumerate(sorted(source.rglob("CMakeCache.txt"))):
             shutil.copy2(cache, rec.evidence / f"binding-{index}-{cache.parent.name}-CMakeCache.txt")
-    package_root = package_directory(source)
+    rec.phase = "collect six native outputs from CMake binding install prefix"
+    install_root = binding_install_directory(source)
+    collected = {tail: checked_file(install_root, rel)
+                 for tail, rel in BINDING_INSTALL_PATHS.items()}
+    write_json(rec.evidence / "binding-install-provenance.json", {
+        "method": "upstream build --skip-packaging; native CMake installed outputs only",
+        "install_root": str(install_root),
+        "files": [{"target": "_internal/" + tail,
+                   "source": BINDING_INSTALL_PATHS[tail], "sha256": digest(path)}
+                  for tail, path in sorted(collected.items())],
+    })
     for _, dll, symbol in BINDING_MARKERS:
         package = "PySide6" if dll.startswith("pyside") else "shiboken6"
-        log = rec.run(dll + "-exports", ["dumpbin.exe", "/EXPORTS", checked_file(package_root, package + "/" + dll)])
+        log = rec.run(dll + "-exports", ["dumpbin.exe", "/EXPORTS", collected[package + "/" + dll]])
         if symbol.encode("ascii") not in log.read_bytes():
             raise ValueError(f"Independent binding DLL lacks deliberate marker: {dll}")
-    return package_root
+    return install_root
 
 
 def run(args):
@@ -193,7 +226,7 @@ def run(args):
             log = rec.run(dll + "-exports", ["dumpbin.exe", "/EXPORTS", prefix / "bin" / dll])
             if symbol.encode("ascii") not in log.read_bytes():
                 raise ValueError(f"Rebuilt Qt DLL lacks marker: {dll}")
-        package_root = build_bindings(bindings, prefix, work, rec, args.jobs)
+        binding_install_root = build_bindings(bindings, prefix, work, rec, args.jobs)
         rec.run("rc4-install", [installer, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
                                 "/SP-", f"/DIR={installed}", "/TASKS=", f"/LOG={evidence / 'installer.log'}"],
                 timeout=300)
@@ -209,7 +242,7 @@ def run(args):
         result["baseline_smoke"] = fresh_smoke(staged, smoke_work, "windows")
         shutil.copy2(smoke_work / "smoke-windows.json", evidence / "baseline-windows.json")
         candidates = {**select_cpp_replacements(staged, prefix, inventory),
-                      **select_binding_replacements(staged, package_root, inventory)}
+                      **select_binding_replacements(staged, binding_install_root, inventory)}
         if len(candidates) != 17 or not set(candidates) <= set(manifest):
             raise ValueError("Native replacement set differs from expected manifest")
         rec.phase = "replace 17 external native binaries in disposable copy"

@@ -1,0 +1,69 @@
+name: RC5 controlled native onedir build (Stage D1)
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-controlled-d1.yml'
+      - 'scripts/build_rc5_controlled.py'
+      - 'scripts/validate_qt_bindings_replacement.py'
+      - 'test/test_rc5_controlled.py'
+      - 'packaging/rc5-*-lock.txt'
+      - 'packaging/pynetlab_rc5_controlled.spec'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  controlled-native-onedir:
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Run controlled packaging and replacement preflight tests
+        run: |
+          python -m unittest discover -s test -p "test_rc5_controlled.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s test -p "test_qt_*replacement.py" -v
+      - name: Checkout exactly the frozen RC4 application source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+          path: frozen-source
+          persist-credentials: false
+      - name: Retrieve hash-bound RC4 source archives and locks
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC4-upstream-source-candidates
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/source
+      - name: Independently build Qt and bindings and freeze a new PyNetLab application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $sources = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'SOURCE_CANDIDATES.json')
+          if ($sources.Count -ne 1) { throw 'Frozen source archives missing or ambiguous' }
+          python scripts/build_rc5_controlled.py --source-dir $sources[0].DirectoryName --app-source frozen-source --work C:\pnld --evidence "${{ github.workspace }}\rc5-d1-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain evaluation diagnostics only (no installer or binary payload)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D1-Evidence
+          path: |
+            rc5-d1-evidence/*.json
+            rc5-d1-evidence/*.log
+            rc5-d1-evidence/*CMakeCache.txt
+            rc5-d1-evidence/*config.summary
+            rc5-d1-evidence/*config.opt
+            rc5-d1-evidence/dependency-notice-candidates/
+          if-no-files-found: warn
+          retention-days: 30

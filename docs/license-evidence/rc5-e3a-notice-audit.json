@@ -1,0 +1,696 @@
+{
+  "status": "technical evidence reconciled; final notice and legal review pending",
+  "public_redistribution": "HOLD",
+  "installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+  "source_companion_sha256": "9ca9fe5eb3d61e401c4d63759265a3d39307abf744296c8c051f51d7ad1fffad",
+  "installed_notice_candidate_records": 30,
+  "installed_notice_sha256": {
+    "dependency-notices/Python-LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+    "dependency-notices/altgraph/altgraph-0.17.5.dist-info/LICENSE": "6c194d6db0c64d45535d10c95142b9b0cda7b7dcc7f1ddee302b3d536f3dbe46",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+    "dependency-notices/pefile/pefile-2023.2.7.dist-info/LICENSE": "bfd4b5e4f8a99c961fd6f94d708e38396cc146bfe8fbc5d2a86e63aa29fb4208",
+    "dependency-notices/pyinstaller/pyinstaller-6.16.0.dist-info/licenses/COPYING.txt": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+    "dependency-notices/pyinstaller-hooks-contrib/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE": "91d0baaff00773038e72c0a1fc9d5d2d38706b7a2b9c04f34296608f931b9cd0",
+    "dependency-notices/pywin32-ctypes/pywin32_ctypes-0.2.3.dist-info/LICENSE.txt": "dfa83b3e2709adfcdb838d9ad55823ca674abb780e60563d9dd9544ccbf785e9",
+    "dependency-notices/setuptools/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE": "ade78d04982d69972d444a8e14a94f87a2334dd3855cc80348ea8e240aa0df2d",
+    "dependency-notices/setuptools/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/setuptools/setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE": "458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE": "9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+    "dependency-notices/setuptools/setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE": "09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+    "dependency-notices/setuptools/setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+    "dependency-notices/setuptools/setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+    "dependency-notices/setuptools/setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654",
+    "dependency-notices/setuptools/setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+    "dependency-notices/setuptools/setuptools/config/NOTICE": "2dddf08818297a3b89d43d95ff659d8da85741108c9136dfa3a4d856c0623bd8",
+    "dependency-notices/setuptools/setuptools/config/_validate_pyproject/NOTICE": "09c9bcea95ca086f8bc5bed174e40bc835b297d40fb5f86bbbb570fe0a5581a7",
+    "dependency-notices/setuptools/setuptools-84.2.1.dist-info/licenses/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/GPL-3.0-only.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "dependency-notices/LGPL-3.0-only.txt": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "dependency-notices/UPSTREAM_NOTICE_CANDIDATES.zip": "ff1d7e0768bad60f4c58132919742e0541658cda2be4243c0ef237d650499159",
+    "dependency-notices/Inno-Setup-6.7.1-LICENSE.txt": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c"
+  },
+  "original_qt_notice_members": 168,
+  "descriptor_entries": 65,
+  "unique_explicit_file_references": 55,
+  "omitted_reference_files_recovered": 22,
+  "expanded_qt_notice_members": 190,
+  "expanded_notice_zip_sha256": "37785c991e522f23024d2638a12bbd5259e4d02c6737b9f6dfbe869196dcb171",
+  "recovered_references": {
+    "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/MARKDOWN-LICENSE.txt": "a9a3a17d44f18663160f9ae9ccb630ebdf5c3995db59327601c44a09f48a6ffb",
+    "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/MARKED-LICENSE.txt": "02aee34cd3742895297e26a81928e5af1d952d564c99eb8c04406b074ab584fb",
+    "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/libshiboken/bufferprocs_py37.h": "786fd4cf270ba15c18b49c7a976ecf994c0f18a856394fda0c22e99f87e4b2a8",
+    "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/shibokenmodule/files.dir/shibokensupport/signature/PSF-3.7.0.txt": "e5bdc4b568f0016df16652c4769bafde76641b61409149100ee53b708c8f1219",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/BDF-LICENSE.txt": "e4e792f29e66750f2e410fd7b50a567652c180f6ee15e1a4dfa0bb5cde524537",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/PCF-LICENSE.txt": "6938597bfdeca0db191a8f9ede52eaf2482c2c71a0094c084747a1235f9958fe",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/ZLIB-LICENSE.txt": "2b1f5d615382a151af3eb71462ad17d89e2efee8fa7664058d35d3d9237ebb19",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/ijg-license.txt": "1cb448f5e2e6d3aca60943f4eee1a04675628dc0266a074a42bc1560ebc28d61",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpsl/PSL-LICENSE.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/BRG_ENDIAN_LICENSE": "2fed6f252ca4a7e813811de3cd3cd08183edd4138bdee909410ef6eee394e82c",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/CC0_LICENSE": "1f2786e2c5befeb4dcba6638db6528bf96ef5d2cf24bc85ab5a81ef00abef59d",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/wasm/DEJAVU-LICENSE": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/kernel/QEVENTDISPATCHER_CF_LICENSE.txt": "e9e5b9f66d21c0e88a4179525ab39cd8d7eac9af78a8404f322c32b0874783d5",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/dbus/LIBDBUS-1-LICENSE.txt": "ad90aa08bb1a9b7056aa51e2e215b36630855457cde5dffd36aa0faa7b169f24",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/opengl/KHRONOS_LICENSE.txt": "2e484f3c26ff5008c704a3ca9dd809d43f24a004a1abb6c202660fbff0d19715",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/QIMAGETRANSFORM_LICENSE.txt": "46b3cbfa2f2946b93291506351e9be1dd0a28d2a53260f5aa488abd36fbeca9d",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/XCONSORTIUM_LICENSE.txt": "a216b01291eb38fc1af93cfccf1fc67b48d9923612e517c2a695e95b3f03c22c",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/rhi/MiniEngine_LICENSE.txt": "cf248820bf1178370bb4f1670a59f8748d46bc96d0f64080cd631511c6046409",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/text/AGLFN_LICENSE.txt": "40818155548ff41c67d3a40edf355e9658992b292c227f4c1147425cedc746c6",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/plugins/platforms/cocoa/COCOA_LICENSE.txt": "e9e5b9f66d21c0e88a4179525ab39cd8d7eac9af78a8404f322c32b0874783d5",
+    "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/util/gradientgen/WEBGRADIENTS_LICENSE.txt": "9be732e45b638c74f9c0e5248541dd54dc7e8e9a5545df96b5c4b7c9ac0c68ba",
+    "qtsvg-everywhere-src-6.8.3.tar.xz/qtsvg-everywhere-src-6.8.3/src/svg/XSVG_LICENSE.txt": "3a946598a9f674d44df764279ca0b85b5d6faba08f3bc75d8e0fcf6cd729a9bd"
+  },
+  "pyz_source_origins": {
+    "controlled CMake package site": 2,
+    "CPython 3.11.9 stdlib": 107,
+    "verified PyInstaller fake-modules": 2,
+    "pinned application source": 48
+  },
+  "base_library_source_origins": {
+    "CPython 3.11.9 stdlib": 155
+  },
+  "carchive_source_origins": {
+    "verified PyInstaller runtime hooks": 2,
+    "verified PyInstaller loader": 5,
+    "pinned application source": 1,
+    "CPython 3.11.9 stdlib": 1
+  },
+  "native_records": 26,
+  "native_files": [
+    {
+      "path": "_internal/_bz2.pyd",
+      "sha256": "00b8ca9a338d2b47285c9e56d6d893db2a999b47216756f18439997fb80a56e3",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/_decimal.pyd",
+      "sha256": "980a63f2b39cf16910f44384398e25f24482346a482addb00de42555b17d4278",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/_lzma.pyd",
+      "sha256": "f5e01b516c2c23035f7703e23569dec26c5616c05a929b2580ae474a5c6722c5",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/_socket.pyd",
+      "sha256": "a19e3c7c03ef1b5625790b1c9c42594909311ab6df540fbf43c6aa93300ab166",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "IPHLPAPI.DLL",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "WS2_32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/_uuid.pyd",
+      "sha256": "e6aa7f1637e211251c9d6f467203b2b6d85e5bc2d901699f2a55af637fa89250",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "RPCRT4.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/iconengines/qsvgicon.dll",
+      "sha256": "719cf9fff7b3e0429b14bda8d8b1937baef6be874a3b1161913bf5698f280c52",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "Qt6Svg.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qico.dll",
+      "sha256": "109d5e32075826ce09f61ff70f0be67ff5db426aa440aa6ebc9e369546f96663",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
+      "sha256": "07232335bf500291b57f2f75effe1944351195bdbcb6cc8aebd57f76100dc1a5",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "Qt6Svg.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qminimal.dll",
+      "sha256": "ffa89e3261b6dee00f79194f35807a6c79571cd2e74983020b2297fcd407a483",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qoffscreen.dll",
+      "sha256": "b62fa07319d4a7a523e09dae93340ead03319311db4a8d9d2f4aabdb92024ad4",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/platforms/qwindows.dll",
+      "sha256": "0e4290f74d78724ae6ded2b3b586be3e8d02641816b3ccf943fde1d9e6b594c5",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "ADVAPI32.dll",
+        "COMDLG32.dll",
+        "GDI32.dll",
+        "IMM32.dll",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "OLEAUT32.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "SETUPAPI.dll",
+        "SHELL32.dll",
+        "SHLWAPI.dll",
+        "UIAutomationCore.DLL",
+        "USER32.dll",
+        "VCRUNTIME140.dll",
+        "WINMM.dll",
+        "WTSAPI32.dll",
+        "api-ms-win-core-winrt-error-l1-1-1.dll",
+        "api-ms-win-core-winrt-l1-1-0.dll",
+        "api-ms-win-core-winrt-string-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-shcore-scaling-l1-1-1.dll",
+        "d3d9.dll",
+        "dwmapi.dll",
+        "ole32.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+      "sha256": "be991f6f839bb55d4b748fe28f0d007ec4493c8e2754b452d0c25eeccb31ac47",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "GDI32.dll",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "Qt6Widgets.dll",
+        "USER32.dll",
+        "UxTheme.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/pyside6.abi3.dll",
+      "sha256": "c4ab3bcfd55d75ec3d1322ba1bfd274829a515a90cd42edcf11bd20c6c81fa41",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "Qt6Core.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "python3.dll",
+        "shiboken6.abi3.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/Qt6Core.dll",
+      "sha256": "1cef2907f2b13fd433bcede406579aa203f7916420fcf7288f89763a4a9790b8",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "ADVAPI32.dll",
+        "AUTHZ.dll",
+        "KERNEL32.dll",
+        "MPR.dll",
+        "MSVCP140.dll",
+        "MSVCP140_1.dll",
+        "NETAPI32.dll",
+        "OLEAUT32.dll",
+        "SHELL32.dll",
+        "USER32.dll",
+        "USERENV.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "VERSION.dll",
+        "WINMM.dll",
+        "WS2_32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-core-winrt-error-l1-1-1.dll",
+        "api-ms-win-core-winrt-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "ole32.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/Qt6Gui.dll",
+      "sha256": "f31debae551a67aff630a151fc76f3e8b209709b2c82204bd7366616a9090632",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "DWrite.dll",
+        "GDI32.dll",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "MSVCP140_1.dll",
+        "MSVCP140_2.dll",
+        "Qt6Core.dll",
+        "SHELL32.dll",
+        "USER32.dll",
+        "UxTheme.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "d3d11.dll",
+        "d3d12.dll",
+        "dxgi.dll",
+        "ole32.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/Qt6Svg.dll",
+      "sha256": "fd6536048ade4c93b6ddf4d3f7328df397b826605e6506462d1ce7635bea1182",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/Qt6Widgets.dll",
+      "sha256": "4c685f832130ff7fca3cc68fe121e88d8113dacaaaa6c05cb291386acf81caa8",
+      "pe_file_version": "6.8.3.0",
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "GDI32.dll",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "MSVCP140_1.dll",
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "USER32.dll",
+        "UxTheme.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "dwmapi.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/QtCore.pyd",
+      "sha256": "37db9a758d8e771d3d53d2ded65234b9087aefa4c27f513a9f4e2bee95d41d3b",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "Qt6Core.dll",
+        "pyside6.abi3.dll",
+        "python3.dll",
+        "shiboken6.abi3.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/QtGui.pyd",
+      "sha256": "540a7bc764e372f43b875500a1d2b14fb075016abeaaa77acdca86639980e6a0",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "Qt6Gui.dll",
+        "pyside6.abi3.dll"
+      ]
+    },
+    {
+      "path": "_internal/PySide6/QtWidgets.pyd",
+      "sha256": "c0110711b9bd88c88b7c456edcb3a55fd52688aeffaa3cad7c71599b58d732c8",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "PySide6_Essentials",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "Qt6Widgets.dll",
+        "pyside6.abi3.dll"
+      ]
+    },
+    {
+      "path": "_internal/python3.dll",
+      "sha256": "db84bc052cfb121fe4db36242ba5f1d2c031b600ef5d8d752cf25b7c02b6bac6",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": []
+    },
+    {
+      "path": "_internal/python311.dll",
+      "sha256": "0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "ADVAPI32.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "VERSION.dll",
+        "WS2_32.dll",
+        "api-ms-win-core-path-l1-1-0.dll",
+        "api-ms-win-crt-conio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-process-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "bcrypt.dll"
+      ]
+    },
+    {
+      "path": "_internal/select.pyd",
+      "sha256": "bae0974390945520eb99ab32486c6a964691f8f4a028ac408d98fa8fb0db7d90",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "WS2_32.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "python311.dll"
+      ]
+    },
+    {
+      "path": "_internal/shiboken6/Shiboken.pyd",
+      "sha256": "8c3e9f5491ac25a535483013d3d274721fb5b3d5d7617645da2520106b099aa7",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "shiboken6",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "python3.dll",
+        "shiboken6.abi3.dll"
+      ]
+    },
+    {
+      "path": "_internal/shiboken6/shiboken6.abi3.dll",
+      "sha256": "855229e81a9c270e17129028b005e941cb861cbabf124abeaf3a853ac57a104e",
+      "pe_file_version": null,
+      "matched_installed_origins": [
+        {
+          "package": "shiboken6",
+          "version": "6.8.3"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "python3.dll"
+      ]
+    },
+    {
+      "path": "_internal/unicodedata.pyd",
+      "sha256": "37c68617fa02a2cadced17ef724e2d450ef12a8a37215da789a4679fde1c5c02",
+      "pe_file_version": "3.11.9150.1013",
+      "matched_installed_origins": [
+        {
+          "package": "CPython installation",
+          "version": "3.11.9"
+        }
+      ],
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "python311.dll"
+      ]
+    }
+  ],
+  "msvc_imports": [
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll"
+  ],
+  "limits": [
+    "Original RC5 remains unchanged. Expanded archive is separate evaluation evidence.",
+    "All explicit descriptor references were recovered; this is not complete identification of every required copyright/notice.",
+    "Static libraries compiled for unshipped targets are not evidence of redistribution; no final inclusion/exclusion assigned.",
+    "PyInstaller section match does not establish bootloader source correspondence.",
+    "CPython and Inno build origins, external source notices, durable delivery and relinking remain under review."
+  ]
+}

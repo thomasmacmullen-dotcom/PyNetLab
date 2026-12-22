@@ -1,0 +1,140 @@
+# Stage E3: final Windows license/source preparation, RC5
+
+**Status: engineering review in progress; public binary distribution HOLD.**
+No licensing opinion or release authorization is represented by these records.
+
+Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
+(unchanged RC5 evaluation installer). E1 native replacement passed;
+E2 desktop and both clean VM checks passed as reported by the maintainer,
+but exact per-machine versions, checksum outputs and logs remain unrecorded.
+
+## E3A: notice-reference audit (local technical result)
+
+The [reconciliation](license-evidence/rc5-e3a-notice-audit.json) establishes:
+- 30 installed notice candidate records match the D2 manifest exactly.
+- All 168 original Qt notice ZIP members match the corresponding verified
+  source archive members byte-for-byte.
+- 65 upstream attribution descriptor entries identify 55 unique explicitly
+  referenced files, including plural license references, copyright files,
+  and source/header files bearing notices.
+- 22 files referenced by those descriptors were omitted from the original
+  notice ZIP. All 22 are present in the exact Qt/PySide/Shiboken source
+  archives and were recovered without altering bytes. The expanded archive
+  contains 190 entries. Local expanded ZIP SHA-256:
+  `37785c991e522f23024d2638a12bbd5259e4d02c6737b9f6dfbe869196dcb171`.
+  Its hash may differ when generated using a different compression library;
+  individual member identities are authoritative.
+- Examples of recovered material: FreeType BDF, PCF and zlib notices;
+  separate IJG file referenced by the libjpeg descriptor; Qt SVG XSVG
+  notice; Shiboken PSF 3.7 notice-bearing material; several platform/example
+  notices. Recovery of a file is not proof of its applicability.
+- The original RC5 installer is unchanged; the expanded ZIP is separate
+  evidence. It is not yet a curated, complete recipient notice package.
+
+The [65-entry reference matrix](license-evidence/rc5-e3a-qt-attribution-reference-review.json)
+preserves descriptor hashes, exact license/copyright references, recovered
+member hashes, and selected actual D2 build-log evidence. The D2 QtBase log
+records compilation and static archive creation for bundled zlib, PCRE2,
+FreeType, HarfBuzz, libpng and libjpeg, plus DoubleConversion in Core and
+md4c in Gui. The MIME data generation and Unicode/locale compilation
+log entries are also retained. The actual D2 payload does not include the
+separately built qjpeg or qsqlite plugins or QtSql DLL. A compiled static
+archive or configured feature is not proof of final inclusion in a shipped
+DLL. Absence of a distinct DLL is not proof of absence of statically linked
+code. The historical build lacks final member-level linker maps; do not
+make final inclusions/exclusions from these logs alone.
+
+## E3B: pinned external source acquisition (workflow pending)
+
+The new source-candidate job fetches exact immutable Git commit IDs, archives
+the committed trees, records tree/anchor/blob/archive hashes, compares the
+nine PyInstaller loader/hook/helper source records to D2, and matches the
+license texts against installed notice hashes. It retains the Inno
+PascalScript submodule's exact gitlink tree separately. Candidate sources:
+
+| Component | Exact verified Git ref/commit |
+| --- | --- |
+| CPython 3.11.9 | python/cpython v3.11.9, de54cf5be371a6f5e2e9f208c38def5f81d3ef02 |
+| CPython bzip2 1.0.8 | python/cpython-source-deps bzip2-1.0.8, 05301997b2f9590f49c672cf3dfd3d3dfa7ad521 |
+| CPython XZ 5.2.5 | python/cpython-source-deps xz-5.2.5, c6bc0c612605622aaef101a33a751f9de2ecc193 |
+| CPython zlib 1.3.1 | python/cpython-source-deps zlib-1.3.1, 4dc98e1909830e2bdc2a9cc2236e3c5d5037335b |
+| PyInstaller 6.16.0 | pyinstaller/pyinstaller v6.16.0, 7f2ae63f703ae27955722eac4891678b546d513a |
+| Inno Setup 6.7.1 | jrsoftware/issrc is-6_7_1, cfdf48923178df4b4f040e038b423aa555a61ffc |
+| PyNetLab application source | original exact D2 source baseline eec60b5df6b9e32b2a8880d6cccc90302dec9437 |
+
+These are source candidates, not automatically complete corresponding
+source or a reproducible compiler build. The workflow produces no installer.
+
+## Component-level disposition register (reviewer action required)
+
+| Area | Evidence and issue | Required disposition |
+| --- | --- | --- |
+| PyNetLab app assets, code and labs | 48 PYZ modules plus one CArchive app entry matched pinned source; 76 labs and application MIT license in payload | Review content/assets attribution and retain exact source snapshot and original license |
+| Qt 6.8.3 QtBase/QtSvg | 11 native DLL/plugins; E1 marker/replacement and original source archives; explicit reference recovery | Validate applicable per-file/module license choices and actual linked/generated inputs, then curate attribution/notice and source package |
+| PySide/Shiboken 6.8.3 | Six native files, two frozen Python support modules, E1 hashes matched; notice-bearing Python 3.7 references recovered | Resolve support code licensing and recipient reconstruction/relinking; include source/build instructions and version-specific notices |
+| Third-party Qt static/generated inputs | 65 descriptors; 55 explicit references all accounted for; 15 descriptor IDs have selected actual build-log hits | Review actual final linked inputs or conservatively retain applicable supported notices with justified decisions; do not treat all 65 as included or excluded |
+| CPython 3.11.9 | Nine native binary identities; 107 PYZ plus 155 base plus one CArchive module match Python source | Review PSF and incorporated software; exact CPython source candidate |
+| CPython bzip2 1.0.8 | Actual _bz2 native hash and v3.11.9 PCbuild recipe; bzip2 notice appears in installed Python-LICENSE | Review upstream LICENSE and version-specific build source |
+| CPython zlib 1.3.1 | Matching Python runtime version marker and pythoncore VC project compiles zlib; Qt also builds zlib separately | Obtain and explicitly attribute CPython external source separately from Qt's bundled copy |
+| CPython libmpdec 2.5.1 | Matching _decimal hash and runtime version; v3.11.9 _decimal project and libmpdec header | Capture two-clause license/copyright text from actual source headers and verify notice completeness |
+| CPython XZ/liblzma 5.2.5 | Matching _lzma native hash and v3.11.9 PCbuild dependency pin/linked project | Inspect relevant liblzma source files and XZ licensing; do not infer a single license for every XZ file |
+| CPython Unicode 14.0.0 | Matching unicodedata native hash, runtime marker, and generated header version | Obtain version-specific Unicode data license/attribution and investigate other incorporated data as applicable |
+| PyInstaller 6.16.0 | Five loader modules, two Apache-2.0 runtime hooks, two Apache-2.0 fake-module helpers; bootloader PE-section identity only | Inspect exact source and license/exception; retain Apache notices and applicable upstream copyrights; confirm exact engine and dependency terms |
+| Other freezer packages | 30 notice records include build-time distributions; no corresponding ordinary package PYZ origins in D2 | Account for copied notice texts, build tools and any vendored/embedded code; do not assert redistribution based on installation in build venv |
+| Inno Setup 6.7.1 | Exact compiler file hash/version, retained license; actual setup engine source still not reconstructed | Compare license and source tag/submodule, engine components and notices; verify retained copyright/site addresses, applicable terms and rights |
+| Microsoft compiler/runtime | Five x64 v14 imports, version floor 14.44.35207, no packaged runtime binaries/redist in 227 installed-record set | Review compiler terms and permitted external prerequisite policy; do not distribute Microsoft runtime files without separate rights review |
+
+The CPython installed Python-LICENSE includes the bzip2 section, but a
+text search found no zlib, libmpdec/Krah, Unicode or liblzma/XZ names.
+That is a screening finding, not a determination of unsatisfied license
+terms. Review specific applicable texts before claiming notice completeness.
+
+## E3C: recipient source and replacement/relinking plan (proposed)
+
+Before E4, assemble one version-specific, hash-manifested recipient source
+package, separate from the installer, containing:
+1. Original exact QtBase, QtSvg and PySide source archives; corrected
+   44-member controlled recipe/configuration evidence; reviewed applicable
+   notices.
+2. Exact app source, build scripts/spec/installer recipe, dependency lock
+   files, required generated source inputs/patches and documented toolchain
+   prerequisites. Preserve exact version/hash IDs from the validated build.
+3. Reviewed version-specific CPython, PyInstaller, Inno and incorporated
+   source and license texts to the extent applicable; resolved source gaps
+   and binary/source correspondence limitations.
+4. Recipient instructions to rebuild PyNetLab from its MIT source plus the
+   matching controlled stack, reproduce the 17-file external replacement
+   in a disposable installation, and change/rebuild the embedded binding
+   support modules. Provide an actually demonstrated full compatible
+   refreeze/reconstruction workflow, not only source-byte matching.
+   Do not restrict a recipient's ability to rebuild or debug a modified
+   library. Review which LGPL combined-work route applies to each component.
+
+Use stable version-specific release-hosted source assets with manifests and
+the exact candidate hash, made available alongside any future public binary
+without relying on expiring Actions artifacts. Keep backed-up exact copies,
+verify access from a clean recipient context, and document the maintenance
+policy and contact. The source-delivery mechanism and license terms require
+review; no public source/binary release is made by E3A/B.
+
+## E3D: qualified review and final candidate
+
+The recovered 22 files demonstrate that the original RC5 notice inventory
+needs correction/review. Recommend preparing a revised, hash-bound final
+evaluation installer only after the applicable notice and source package
+are approved, rather than silently editing the frozen RC5. Retest any
+revised artifact and obtain explicit authorization at E4. Record exactly
+which version/file hash was reviewed and which requirements remain pending.
+
+Primary references (specific version texts and legal review control):
+- [Qt open-source obligations](https://www.qt.io/development/open-source-lgpl-obligations)
+- [Qt LGPL v3 text](https://doc.qt.io/qtforpython-6/overviews/qtdoc-lgpl.html)
+- [Python 3.11.9 source release](https://www.python.org/downloads/release/python-3119/)
+- [CPython 3.11.9 external source pins](https://github.com/python/cpython/blob/v3.11.9/PCbuild/get_externals.bat)
+- [PyInstaller 6.16.0 license](https://pyinstaller.org/en/v6.16.0/license.html)
+- [Inno Setup 6.7.1 license](https://github.com/jrsoftware/issrc/blob/is-6_7_1/license.txt)
+- [Microsoft compiler/runtime redistribution guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
+- [Microsoft runtime version guidance](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+
+No action in E3A/B changes main, a release tag, the actual RC5 installer, or
+the public redistribution HOLD.

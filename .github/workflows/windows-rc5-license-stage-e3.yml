@@ -1,0 +1,81 @@
+name: RC5 licensing source and notice review (Stage E3A-B)
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-license-stage-e3.yml'
+      - 'scripts/audit_rc5_final_notices.py'
+      - 'scripts/collect_rc5_external_sources.py'
+      - 'test/test_rc5_notice_review.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  notice-reconciliation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests for notice reference resolution
+        run: python3 -m unittest discover -s test -p test_rc5_notice_review.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC5-Controlled-Evaluation
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/installer
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D2-Evidence
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete
+          run-id: 51140643346
+          github-token: ${{ github.token }}
+          path: evaluation-input/companion
+      - name: Reconcile actual RC5 notice evidence; generate separate expanded candidate archive
+        run: |
+          python3 scripts/audit_rc5_final_notices.py \
+            --installer evaluation-input/installer/rc5-evaluation/PyNetLab-1.0.0-Windows-x64-Installer-RC5-Controlled-Evaluation.exe \
+            --companion evaluation-input/companion/PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete.zip \
+            --d1 evaluation-input/evidence/rc5-d1-evidence --d2 evaluation-input/evidence/rc5-d2-evidence \
+            --output e3a-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3A-Notice-Review
+          path: |
+            e3a-review/*.zip
+            e3a-review/*.json
+          retention-days: 30
+          if-no-files-found: error
+  external-source-candidates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+          path: frozen-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D2-Evidence
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/evidence
+      - name: Acquire pinned source snapshots and compare embedded source identities
+        run: |
+          python3 scripts/collect_rc5_external_sources.py \
+            --d1 evaluation-input/evidence/rc5-d1-evidence --d2 evaluation-input/evidence/rc5-d2-evidence \
+            --app-source frozen-source --output e3b-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3B-External-Source-Candidates
+          path: e3b-review/
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,2019 @@
+[
+  {
+    "id": "colorpaletteclient",
+    "name": "Selected Material Icons",
+    "module": "qtdoc",
+    "version": null,
+    "license_id": "Apache-2.0",
+    "license_label": "Apache License Version 2.0",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/demos/colorpaletteclient/icons/qt_attribution.json",
+    "descriptor_sha256": "0fc8a47af683b437b267e999508080e8cb1ed6fe0ae82c450bc702387694079e",
+    "parse": "strict",
+    "usage": "Used in Color Palette Client example in QtDoc",
+    "parts": [
+      "examples"
+    ],
+    "copyright": "Copyright 2018 Google, Inc. All Rights Reserved.",
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "markdowneditor-marked",
+    "name": "Marked (WebEngine Markdown Editor example)",
+    "module": "qtwebengine",
+    "version": "0.4.0",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/qt_attribution.json",
+    "descriptor_sha256": "be9cc206afd6d7f1a77daa7bb169a8f4734158789ccc5eeaf4fe276bff81cfa4",
+    "parse": "lenient; retain original",
+    "usage": "Marked is used in the WebEngine MarkDown Editor example",
+    "parts": [
+      "examples"
+    ],
+    "copyright": "Copyright (c) 2011-2018, Christopher Jeffrey",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "MARKED-LICENSE.txt",
+        "archive_member": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/MARKED-LICENSE.txt",
+        "sha256": "02aee34cd3742895297e26a81928e5af1d952d564c99eb8c04406b074ab584fb",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "markdowneditor-markdowncss",
+    "name": "Markdown.css (WebEngine Markdown Editor example)",
+    "module": "qtwebengine",
+    "version": "188530e4b5d020d7e237fc6b26be13ebf4a8def3",
+    "license_id": "Apache-2.0",
+    "license_label": "Apache License 2.0",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/qt_attribution.json",
+    "descriptor_sha256": "be9cc206afd6d7f1a77daa7bb169a8f4734158789ccc5eeaf4fe276bff81cfa4",
+    "parse": "lenient; retain original",
+    "usage": "markdown.css is used in the WebEngine MarkDown Editor example",
+    "parts": [
+      "examples"
+    ],
+    "copyright": "Copyright 2011 Kevin Burke\n    Copyright Twitter Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "MARKDOWN-LICENSE.txt",
+        "archive_member": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/markdowneditor/resources/3rdparty/MARKDOWN-LICENSE.txt",
+        "sha256": "a9a3a17d44f18663160f9ae9ccb630ebdf5c3995db59327601c44a09f48a6ffb",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "simplebrowser-tango",
+    "name": "Tango Icon Library",
+    "module": "qtwebengine",
+    "version": "0.8.90",
+    "license_id": "urn:dje:license:public-domain",
+    "license_label": "Public Domain",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/simplebrowser/data/3rdparty/qt_attribution.json",
+    "descriptor_sha256": "e99ffa34182e6e1f4deb0dbcd261201acc1dfb507b5bbb649a8c5f1580523e65",
+    "parse": "lenient; retain original",
+    "usage": "Used in WebEngine SimpleBrowser example.",
+    "parts": [
+      "examples"
+    ],
+    "copyright": "Ulisse Perusin <uli.peru@gmail.com>\nSteven Garrity <sgarrity@silverorange.com>\nLapo Calamandrei <calamandrei@gmail.com>\nRyan Collier <rcollier@novell.com>\nRodney Dawes <dobey@novell.com>\nAndreas Nilsson <nisses.mail@home.se>\nTuomas Kuosmanen <tigert@tigert.com>\nGarrett LeSage <garrett@novell.com>\nJakub Steiner <jimmac@novell.com>",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COPYING",
+        "archive_member": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/examples/webenginewidgets/simplebrowser/data/3rdparty/COPYING",
+        "sha256": "4f740497cf8ad0e564de90d3416a06c3d6b1d69d6883fe539925e3353d68a466",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "module": "QtForPython",
+    "version": "3.7.0",
+    "license_id": null,
+    "license_label": "PSF LICENSE AGREEMENT FOR PYTHON 3.7.0",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/libshiboken/qt_attribution.json",
+    "descriptor_sha256": "056d368770a9ff66d85dd5209afabee964e3095659ea715396409328bc27ba6b",
+    "parse": "strict",
+    "usage": "Used for Qt for Python in the signature extension.",
+    "parts": null,
+    "copyright": "\u00a9 Copyright 2001-2018, Python Software Foundation.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "bufferprocs_py37.h",
+        "archive_member": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/libshiboken/bufferprocs_py37.h",
+        "sha256": "786fd4cf270ba15c18b49c7a976ecf994c0f18a856394fda0c22e99f87e4b2a8",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "module": "QtForPython",
+    "version": "3.7.0",
+    "license_id": "Python-2.0",
+    "license_label": "Python License 2.0",
+    "descriptor": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/shibokenmodule/files.dir/shibokensupport/signature/qt_attribution.json",
+    "descriptor_sha256": "093d38e8ec6d682433d286bdba94777f2f55797937e725bc40e1526c41e2dda1",
+    "parse": "strict",
+    "usage": "Used for Qt for Python in the signature extension.",
+    "parts": null,
+    "copyright": "\u00a9 Copyright 2001-2018, Python Software Foundation.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "PSF-3.7.0.txt",
+        "archive_member": "pyside-setup-everywhere-src-6.8.3.tar.xz/pyside-setup-everywhere-src-6.8.3/sources/shiboken6/shibokenmodule/files.dir/shibokensupport/signature/PSF-3.7.0.txt",
+        "sha256": "e5bdc4b568f0016df16652c4769bafde76641b61409149100ee53b708c8f1219",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "extra-cmake-modules",
+    "name": "extra-cmake-modules",
+    "module": "qtcore",
+    "version": "5.84.0",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD-3-Clause",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/cmake/3rdparty/extra-cmake-modules/qt_attribution.json",
+    "descriptor_sha256": "1723ec7150c2181f373795feb78e2c1bcd1ec1d748471e4e02048c2b32489157",
+    "parse": "strict",
+    "usage": "Used as part of the build system.",
+    "parts": null,
+    "copyright": "Copyright \u00a9 2011-2018 The KDE community",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COPYING-CMAKE-SCRIPTS",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/cmake/3rdparty/extra-cmake-modules/COPYING-CMAKE-SCRIPTS",
+        "sha256": "46cde7dc11e64c78d650b4851b88f6704b4665ff60f22a1caf68ceb15e217e5b",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "kwin",
+    "name": "KWin",
+    "module": "qtcore",
+    "version": "5.13.4",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD-3-Clause",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/cmake/3rdparty/kwin/qt_attribution.json",
+    "descriptor_sha256": "598cb7392971e68ca71039ce3a8063e4fc4504a170d7ad4b80b73857511376a3",
+    "parse": "lenient; retain original",
+    "usage": "Used as part of the build system.",
+    "parts": null,
+    "copyright": "Copyright 2014 Alex Merry <alex.merry@kde.org>\nCopyright 2014 Martin Gr\u00e4\u00dflin <mgraesslin@kde.org>,\nCopyright (c) 2006,2007 Laurent Montel, <montel@kde.org>",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COPYING-CMAKE-SCRIPTS",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/cmake/3rdparty/kwin/COPYING-CMAKE-SCRIPTS",
+        "sha256": "46cde7dc11e64c78d650b4851b88f6704b4665ff60f22a1caf68ceb15e217e5b",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "d3d12memoryallocator",
+    "name": "D3D12 Memory Allocator",
+    "module": "qtgui",
+    "version": "f128d39b7a95b4235bd228d231646278dc6c24b2",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/D3D12MemoryAllocator/qt_attribution.json",
+    "descriptor_sha256": "182d7e5ed90dc592b01a50635c85f4039ca6f25f88ec4700b08faf6f07fda09e",
+    "parse": "strict",
+    "usage": "Memory management for the D3D12 backend of QRhi.",
+    "parts": null,
+    "copyright": "Copyright (c) 2019-2022 Advanced Micro Devices, Inc. All rights reserved.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/D3D12MemoryAllocator/LICENSE.txt",
+        "sha256": "1b3941c52b26d42c510afbdf205a8b96a6d64f5a7b8ebff0287979fd91dfd52f",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "vulkanmemoryallocator",
+    "name": "Vulkan Memory Allocator",
+    "module": "qtgui",
+    "version": "3.0.1",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/VulkanMemoryAllocator/qt_attribution.json",
+    "descriptor_sha256": "d00a867e3df29e108bd60194dcad6da8d9ea89d185c8afd93a00429628156346",
+    "parse": "strict",
+    "usage": "Memory management for the Vulkan backend of QRhi.",
+    "parts": null,
+    "copyright": "Copyright (c) 2017-2024 Advanced Micro Devices, Inc. All rights reserved.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/VulkanMemoryAllocator/LICENSE.txt",
+        "sha256": "846d97c8b74ccaa92b9ad031140a04363b3b3985f318094552f297b8bda1c68e",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "android-native-style",
+    "name": "Native Style for Android",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "Apache-2.0",
+    "license_label": "Apache License 2.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/android/qt_attribution.json",
+    "descriptor_sha256": "120710d661892ceb44a94556c56998795372334674c79710947282e8279ef415",
+    "parse": "strict",
+    "usage": "Used in Android platform plugin.",
+    "parts": null,
+    "copyright": "Copyright (C) 2005 The Android Open Source Project",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/android/LICENSE",
+        "sha256": "4a51cf7f724f51bedb5fa4f9583a2762f1db8d05e43a577e2487c7aab2fdce18",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "blake2",
+    "name": "BLAKE2 (reference implementation)",
+    "module": "qtcore",
+    "version": "ed1974ea83433eba7b2d95c5dcd9ac33cb847913",
+    "license_id": "CC0-1.0 OR Apache-2.0",
+    "license_label": "Creative Commons Zero v1.0 Universal or Apache License 2.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/blake2/qt_attribution.json",
+    "descriptor_sha256": "bab552307bdd03ed9a4cf7f8f1397c3d18d4dbee19ee576033284104785245be",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": "Copyright 2012, Samuel Neves <sneves@dei.uc.pt>",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COPYING",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/blake2/COPYING",
+        "sha256": "4103f471877ed0bae500752c5fcd7ecca409d4a4a8dc2ad40437daba60f1a2bc",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "doubleconversion",
+    "name": "Efficient Binary-Decimal and Decimal-Binary Conversion Routines for IEEE Doubles",
+    "module": "qtcore",
+    "version": "3.3.0",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/double-conversion/qt_attribution.json",
+    "descriptor_sha256": "b68e633437cce59dec970776f5c4d3b9fc39c5d9edaec03e8894591a6721d1ed",
+    "parse": "strict",
+    "usage": "Used in Qt Core. Configure with -system-doubleconversion or -no-doubleconversion to avoid.",
+    "parts": null,
+    "copyright": "Copyright 2006-2012, the V8 project authors",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/double-conversion/LICENSE",
+        "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Core.dir/__/3rdparty/double-conversion/": {
+        "count": 8,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 418,
+            "text": "[418/1893] Building CXX object src/corelib/CMakeFiles/Core.dir/__/3rdparty/double-conversion/double-conversion/bignum.cc.obj"
+          },
+          {
+            "log": "qtbase-build.log",
+            "line": 419,
+            "text": "[419/1893] Building CXX object src/corelib/CMakeFiles/Core.dir/__/3rdparty/double-conversion/double-conversion/cached-powers.cc.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "easing",
+    "name": "Easing Equations by Robert Penner",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/easing/qt_attribution.json",
+    "descriptor_sha256": "77d67a1db5882bb0b9a1278b014885bee45a4c059d1da9f835b6da5bc4b9c93d",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QEasingCurve).",
+    "parts": null,
+    "copyright": "Copyright (c) 2001 Robert Penner",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/easing/LICENSE",
+        "sha256": "92fac99458f1754b73edf50f9c9983e0efaa06ad96e2afd5e538c79f45b4b191",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "forkfd",
+    "name": "forkfd",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/forkfd/qt_attribution.json",
+    "descriptor_sha256": "525fd890017a3966f542da42a9ff0ca2a0d71bc45f80a4871de3e0bd0f612612",
+    "parse": "lenient; retain original",
+    "usage": "Used on most Unix platforms in Qt Core.",
+    "parts": null,
+    "copyright": "Copyright (C) 2016 Intel Corporation\nCopyright (C) 2015 Klar\u00e4lvdalens Datakonsult AB, a KDAB Group company, info@kdab.com",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/forkfd/LICENSE",
+        "sha256": "d0d683ae18e78fbef90eb41168fb781920da2d12bf80704490f0882915c18ae0",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "freetype",
+    "name": "Freetype 2",
+    "module": "qtgui",
+    "version": "2.13.3",
+    "license_id": "FTL OR GPL-2.0-only",
+    "license_label": "Freetype Project License or GNU General Public License v2.0 only",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/qt_attribution.json",
+    "descriptor_sha256": "3bb2eabc9379310a420ec2461e85a3224396cf8ba15fd53591d770ca16715553",
+    "parse": "strict",
+    "usage": "Optionally used in Qt GUI and platform plugins. Configure with -no-freetype, or -system-freetype to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2007-2014 Adobe Systems Incorporated",
+      "Copyright (c) 2004-2024 Albert Chin-A-Young",
+      "Copyright (c) 2018-2024 Armin Hasitzka, David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2000 Computing Research Labs, New Mexico State University",
+      "Copyright (c) 1996-2024 David Turner, Robert Wilhelm, Dominik R\u00f6ttsches, and Werner Lemberg",
+      "Copyright (c) 2004-2024 David Turner, Robert Wilhelm, Werner Lemberg and George Williams",
+      "Copyright (c) 2022-2024 David Turner, Robert Wilhelm, Werner Lemberg, and Moazin Khatti",
+      "Copyright (c) 2008-2024 David Turner, Robert Wilhelm, Werner Lemberg, and suzuki toshiya",
+      "Copyright (c) 2003-2024 David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2005-2024 David Turner",
+      "Copyright (c) 2007-2024 Derek Clegg and Michael Toftdal",
+      "Copyright (c) 2007 Dmitry Timoshkov for Codeweavers",
+      "Copyright (c) 2001-2015 Francesco Zappa Nardelli",
+      "Copyright (c) 2005, 2007, 2008, 2013 George Williams",
+      "Copyright (c) 2013-2024 Google, Inc. Google Author(s) Behdad Esfahbod and Stuart Gill",
+      "Copyright (c) 2013-2022 Google, Inc.",
+      "Copyright (c) 2003 Huw D M Davies for Codeweavers",
+      "Copyright (c) 2010-2024 Joel Klinghed",
+      "Copyright (c) 1996-2024 Just van Rossum, David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2003-2024 Masatake YAMATO and Redhat K.K.",
+      "Copyright (c) 2004-2024 Masatake YAMATO, Redhat K.K, David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2019-2024 Nikhil Ramakrishnan, David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2009-2024 Oran Agra and Mickey Gabel",
+      "Copyright (c) 2007-2024 Rahul Bhalerao <rahul.bhalerao@redhat.com>",
+      "Copyright (c) 2002-2024 Roberto Alameda",
+      "Copyright (c) 2015-2024 Werner Lemberg",
+      "Copyright (c) 2004-2024 suzuki toshiya, Masatake YAMATO, Red Hat K.K., David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2019 nyorain",
+      "Copyright (c) 2022-2024 David Turner, Robert Wilhelm, Werner Lemberg, George Williams, and Dominik R\u00f6ttsches",
+      "Copyright (C) 2009, 2023  Red Hat, Inc."
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/LICENSE.txt",
+        "sha256": "bf543cdda11864477b8d2ca2aa9afc2aaa8f9133461b4d962ed6ec73646256a1",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledFreetype.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 567,
+            "text": "[567/1893] Linking C static library lib/Qt6BundledFreetype.lib"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "freetype-zlib",
+    "name": "Freetype 2 - zlib",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "Zlib",
+    "license_label": "zlib License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/qt_attribution.json",
+    "descriptor_sha256": "3bb2eabc9379310a420ec2461e85a3224396cf8ba15fd53591d770ca16715553",
+    "parse": "strict",
+    "usage": "Optionally used in Qt GUI and platform plugins. Configure with -no-freetype, or -system-freetype to avoid.",
+    "parts": null,
+    "copyright": "Copyright (C) 1995-2023 Jean-loup Gailly and Mark Adler",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "ZLIB-LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/ZLIB-LICENSE.txt",
+        "sha256": "2b1f5d615382a151af3eb71462ad17d89e2efee8fa7664058d35d3d9237ebb19",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "freetype-bdf",
+    "name": "Freetype 2 - Bitmap Distribution Format (BDF) support",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/qt_attribution.json",
+    "descriptor_sha256": "3bb2eabc9379310a420ec2461e85a3224396cf8ba15fd53591d770ca16715553",
+    "parse": "strict",
+    "usage": "Optionally used in Qt GUI and platform plugins. Configure with -no-freetype, or -system-freetype to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2000 Computing Research Labs, New Mexico State University",
+      "Copyright (c) 2001-2014 Francesco Zappa Nardelli"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "BDF-LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/BDF-LICENSE.txt",
+        "sha256": "e4e792f29e66750f2e410fd7b50a567652c180f6ee15e1a4dfa0bb5cde524537",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "freetype-pcf",
+    "name": "Freetype 2 - Portable Compiled Format (PCF) support",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "MIT AND MIT-open-group",
+    "license_label": "MIT License and MIT Open Group variant",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/qt_attribution.json",
+    "descriptor_sha256": "3bb2eabc9379310a420ec2461e85a3224396cf8ba15fd53591d770ca16715553",
+    "parse": "strict",
+    "usage": "Optionally used in Qt GUI and platform plugins. Configure with -no-freetype, or -system-freetype to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2001, 2012 David Turner, Robert Wilhelm, and Werner Lemberg",
+      "Copyright (c) 2000-2014 Francesco Zappa Nardelli",
+      "Copyright (c) 1990, 1994, 1998 The Open Group"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "PCF-LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/PCF-LICENSE.txt",
+        "sha256": "6938597bfdeca0db191a8f9ede52eaf2482c2c71a0094c084747a1235f9958fe",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "android-gradle-wrapper",
+    "name": "Gradle wrapper",
+    "module": "qtcore",
+    "version": "8.10",
+    "license_id": "Apache-2.0",
+    "license_label": "Apache License 2.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/gradle/qt_attribution.json",
+    "descriptor_sha256": "d8950522e452e35c44d3660ddefff2f28f2dd342b500a4acb8fe1b9997627849",
+    "parse": "strict",
+    "usage": "Needed to create Android packages",
+    "parts": [
+      "tools"
+    ],
+    "copyright": "Copyright (C) 2024 Gradle Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/gradle/LICENSE",
+        "sha256": "9536d88ea948603d18e232a13f5958d67807cd80828036b082bff171d2cf0703",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "harfbuzz-ng",
+    "name": "HarfBuzz-NG",
+    "module": "qtgui",
+    "version": "10.4.0",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/harfbuzz-ng/qt_attribution.json",
+    "descriptor_sha256": "c998c9784a4a0021c2f68632a9e8cd5589dbc7f7336feeb156a4240b6b32d718",
+    "parse": "strict",
+    "usage": "Optionally used in Qt GUI. Configure with -system-harfbuzz to force the use of the system library, or -qt-harfbuzz to link statically to the library that is bundled with your Qt version.",
+    "parts": null,
+    "copyright": [
+      "Copyright \u00a9 2010-2022  Google, Inc.",
+      "Copyright \u00a9 2015-2020  Ebrahim Byagowi",
+      "Copyright \u00a9 2019,2020  Facebook, Inc.",
+      "Copyright \u00a9 2012,2015  Mozilla Foundation",
+      "Copyright \u00a9 2011  Codethink Limited",
+      "Copyright \u00a9 2008,2010  Nokia Corporation and/or its subsidiary(-ies)",
+      "Copyright \u00a9 2009  Keith Stribley",
+      "Copyright \u00a9 2011  Martin Hosken and SIL International",
+      "Copyright \u00a9 2007  Chris Wilson",
+      "Copyright \u00a9 2005,2006,2020,2021,2022,2023  Behdad Esfahbod",
+      "Copyright \u00a9 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.",
+      "Copyright \u00a9 1998-2005  David Turner and Werner Lemberg",
+      "Copyright \u00a9 2016  Igalia S.L.",
+      "Copyright \u00a9 2022  Matthias Clasen",
+      "Copyright \u00a9 2018,2021  Khaled Hosny",
+      "Copyright \u00a9 2018,2019,2020  Adobe, Inc",
+      "Copyright \u00a9 2013-2015  Alexei Podtelezhnikov"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COPYING",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/harfbuzz-ng/COPYING",
+        "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledHarfbuzz.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 576,
+            "text": "[576/1893] Linking CXX static library lib/Qt6BundledHarfbuzz.lib"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "iaccessible2",
+    "name": "IAccessible2 IDL Specification",
+    "module": "qtgui",
+    "version": "1.3.0",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/iaccessible2/qt_attribution.json",
+    "descriptor_sha256": "fc3b6c3aceeb15b92302e1375aa8f48a692b39ce5250458e88ae137cef2922c6",
+    "parse": "strict",
+    "usage": "Optionally used in the Windows platform plugin. Configure with -no-accessibility to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2000, 2006 Sun Microsystems, Inc.",
+      "Copyright (c) 2006 IBM Corporation",
+      "Copyright (c) 2007, 2010, 2012, 2013 Linux Foundation\nIAccessible2 is a trademark of the Linux Foundation. The IAccessible2 mark may be used in accordance with the Linux Foundation Trademark Policy to indicate compliance with the IAccessible2 specification."
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/iaccessible2/LICENSE",
+        "sha256": "603fb8e9a443c95cb56c0e458a0ad17fdcadfc5bbb7e580d2199ee0145882746",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "icc-srgb-color-profile",
+    "name": "sRGB color profile icc file",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "LicenseRef-ICC-License",
+    "license_label": "International Color Consortium License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/icc/qt_attribution.json",
+    "descriptor_sha256": "509da9bd2b3f769c730aa4627b1080d65f39b0ecd4130111c9e1122e13cd35b5",
+    "parse": "strict",
+    "usage": "Used in Qt Gui (Embedded into PDF/A-1b files generated by QPrinter/QPdfWriter).",
+    "parts": null,
+    "copyright": "Copyright International Color Consortium, 2015",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/icc/LICENSE.txt",
+        "sha256": "9e34ff47b3a44814e183342e7e198d127a6740e29d20e8381fba7688dafc79dd",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "libjpeg",
+    "name": "LibJPEG-turbo",
+    "module": "qtgui",
+    "version": "3.1.0",
+    "license_id": "IJG AND BSD-3-Clause",
+    "license_label": "Independent JPEG Group License and BSD 3-Clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/qt_attribution.json",
+    "descriptor_sha256": "874587f89655d70e9926048b2c9f4f2c15f8795dc64e4a492f753cee06ed6432",
+    "parse": "strict",
+    "usage": "Used in the qjpeg image plugin. Configure with -system-libjpeg or -no-libjpeg to avoid.",
+    "parts": null,
+    "copyright": null,
+    "file_references": [
+      {
+        "field": "LicenseFiles",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/LICENSE",
+        "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+        "original_notice_zip": true,
+        "supplement_required": false
+      },
+      {
+        "field": "LicenseFiles",
+        "reference": "ijg-license.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/ijg-license.txt",
+        "sha256": "1cb448f5e2e6d3aca60943f4eee1a04675628dc0266a074a42bc1560ebc28d61",
+        "original_notice_zip": false,
+        "supplement_required": true
+      },
+      {
+        "field": "CopyrightFile",
+        "reference": "COPYRIGHT.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/COPYRIGHT.txt",
+        "sha256": "f26a2c0b6c1ab7e40444de31cc5b112a534cc589d6fd9b93620054e9692b81c6",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledLibjpeg.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 1394,
+            "text": "[1394/1893] Linking C static library lib/Qt6BundledLibjpeg.lib"
+          }
+        ]
+      },
+      "plugins/imageformats/qjpeg.dll": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 1884,
+            "text": "[1884/1893] Linking CXX shared module plugins/imageformats/qjpeg.dll"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "libpng",
+    "name": "LibPNG",
+    "module": "qtgui",
+    "version": "1.6.47",
+    "license_id": "Libpng AND libpng-2.0",
+    "license_label": "libpng License and PNG Reference Library version 2",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpng/qt_attribution.json",
+    "descriptor_sha256": "2970938574023e02b60b5b7c75d21e11b7e4476cdc2c1a5386b01ac5bc678943",
+    "parse": "strict",
+    "usage": "Used in the qpng image plugin. Configure with -system-libpng or -no-libpng to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 1995-2025 The PNG Reference Library Authors",
+      "Copyright (c) 2000-2025 Cosmin Truta",
+      "Copyright (c) 1998-2018 Glenn Randers-Pehrson",
+      "Copyright (c) 1996-1997 Andreas Dilger",
+      "Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.",
+      "Copyright (c) 2000-2017 Simon-Pierre Cadieux",
+      "Copyright (c) 2000-2017 Eric S. Raymond",
+      "Copyright (c) 2000-2017 Mans Rullgard",
+      "Copyright (c) 2000-2017 Gilles Vollant",
+      "Copyright (c) 2000-2017 James Yu",
+      "Copyright (c) 2000-2017 Mandar Sahastrabuddhe",
+      "Copyright (c) 1998-2000 Tom Lane",
+      "Copyright (c) 1998-2000 Willem van Schaik",
+      "Copyright (c) 1996-1997 John Bowler",
+      "Copyright (c) 1996-1997 Kevin Bracey",
+      "Copyright (c) 1996-1997 Sam Bushell",
+      "Copyright (c) 1996-1997 Magnus Holmgren",
+      "Copyright (c) 1996-1997 Greg Roelofs",
+      "Copyright (c) 1996-1997 Tom Tanner",
+      "Copyright (c) 1995-1996 Dave Martindale",
+      "Copyright (c) 1995-1996 Paul Schmidt",
+      "Copyright (c) 1995-1996 Tim Wegner"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpng/LICENSE",
+        "sha256": "16d9daaafbf63a31a5bdc91d4600972548fef5aaa1244202393288dbd079c49a",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledLibpng.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 489,
+            "text": "[489/1893] Linking C static library lib/Qt6BundledLibpng.lib"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "psl-data",
+    "name": "The Public Suffix List",
+    "module": "qtnetwork",
+    "version": "47264b57765919188b9f4144de8d95cf77e1b6dc, fetched on 2025-01-22",
+    "license_id": "MPL-2.0",
+    "license_label": "Mozilla Public License 2.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpsl/qt_attribution.json",
+    "descriptor_sha256": "52d2286e673cdc88dd0b02db46352f994dac2c359e4632644dc4d595cf144ce7",
+    "parse": "lenient; retain original",
+    "usage": "Used in Qt Network to avoid setting \"supercookies\" in the cookie jar\nsupported by Qt (by the QNetworkCookieJar class).",
+    "parts": null,
+    "copyright": "The list was originally provided by Jo Hermans <jo.hermans@gmail.com>.\nIt is now maintained on github (https://github.com/publicsuffix/list).",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "PSL-LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpsl/PSL-LICENSE.txt",
+        "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "libpsl",
+    "name": "libpsl - C library to handle the Public Suffix List",
+    "module": "qtnetwork",
+    "version": "664f3dc85259ec65e30248a61fa1c45b7b0e4c3f",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpsl/qt_attribution.json",
+    "descriptor_sha256": "52d2286e673cdc88dd0b02db46352f994dac2c359e4632644dc4d595cf144ce7",
+    "parse": "lenient; retain original",
+    "usage": "Used to compress the embedded copy of publicsuffix list and\nto lookup entries in it.",
+    "parts": null,
+    "copyright": "Copyright 2014-2016 The Chromium Authors. All rights reserved.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "src/LICENSE.chromium",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpsl/src/LICENSE.chromium",
+        "sha256": "1d7f52747a9169751cdf2641a8299c0098e9ecdf9429296ffd55bdb14c9ed5b3",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "md4",
+    "name": "MD4",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "CC0-1.0",
+    "license_label": "Public Domain",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/md4/qt_attribution.json",
+    "descriptor_sha256": "34bda63a2fcc23c83f2e5364ccd394553b4baa505b1f79ded9cc2161c56a9b4c",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": "Written by Alexander Peslyak - better known as Solar Designer <solar@openwall.com> - in 2001, and placed in the public domain. There's absolutely no warranty.",
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "md4c",
+    "name": "MD4C",
+    "module": "qtgui",
+    "version": "0.5.2",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/md4c/qt_attribution.json",
+    "descriptor_sha256": "59098b9262ac268e73495cb1b1603b5c899d5c532db6ca96e69ffac7062445f5",
+    "parse": "strict",
+    "usage": "Optionally used in QTextDocument if configured with textmarkdownreader.",
+    "parts": null,
+    "copyright": "Copyright \u00a9 2016-2024 Martin Mit\u00e1\u0161",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.md",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/md4c/LICENSE.md",
+        "sha256": "d30937367d5413e7eaa218b1640b8946ff76fd34d97152f6979fd96169d5d0fc",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Gui.dir/__/3rdparty/md4c/md4c.c.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 828,
+            "text": "[828/1893] Building C object src/gui/CMakeFiles/Gui.dir/__/3rdparty/md4c/md4c.c.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "md5",
+    "name": "MD5",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "CC0-1.0",
+    "license_label": "Public Domain",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/md5/qt_attribution.json",
+    "descriptor_sha256": "20b0f1b17ccd1bd5e8d763b1cdca4b095b8f0c037644b5ee18154536b7d8425e",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": "Written by Colin Plumb in 1993, no copyright is claimed. Ian Jackson <ian@chiark.greenend.org.uk>.",
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "pcre2",
+    "name": "PCRE2",
+    "module": "qtcore",
+    "version": "10.45",
+    "license_id": "LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License with PCRE2 binary-like Packages Exception",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/qt_attribution.json",
+    "descriptor_sha256": "cb7ae8b37a3e8e1d2a20fbe44fc5306ed5cda404035a667fed56f7139636048e",
+    "parse": "strict",
+    "usage": "Optionally used in Qt Core (QRegularExpression). Configure with -system-pcre or -no-pcre to avoid.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 1997-2024 University of Cambridge",
+      "Copyright (c) 2010-2024 Zoltan Herczeg"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENCE.md",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/LICENCE.md",
+        "sha256": "9cf7ac6976099a1d856826d3ef1b093bd6b84489dc6100628ac79e740cf9885a",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledPcre2.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 176,
+            "text": "[176/1893] Linking C static library lib/Qt6BundledPcre2.lib"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "pcre2-sljit",
+    "name": "PCRE2 - Stack-less Just-In-Time Compiler",
+    "module": "qtcore",
+    "version": "10.45",
+    "license_id": "BSD-2-Clause",
+    "license_label": "BSD 2-clause \"Simplified\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/qt_attribution.json",
+    "descriptor_sha256": "cb7ae8b37a3e8e1d2a20fbe44fc5306ed5cda404035a667fed56f7139636048e",
+    "parse": "strict",
+    "usage": "Optionally used in Qt Core (QRegularExpression). Configure with -system-pcre or -no-pcre to avoid.",
+    "parts": null,
+    "copyright": "Copyright (c) 2009-2024 Zoltan Herczeg",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENCE-SLJIT",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/LICENCE-SLJIT",
+        "sha256": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "pcre2_jit_compile.c.obj": {
+        "count": 2,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 20,
+            "text": "[20/1893] Building C object src/3rdparty/pcre2/CMakeFiles/BundledPcre2.dir/src/pcre2_jit_compile.c.obj"
+          },
+          {
+            "log": "qtbase-build.log",
+            "line": 145,
+            "text": "[145/1893] Building C object src/tools/bootstrap/CMakeFiles/Bootstrap.dir/__/__/3rdparty/pcre2/src/pcre2_jit_compile.c.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "pixman",
+    "name": "Pixman",
+    "module": "qtgui",
+    "version": "0.17.12",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pixman/qt_attribution.json",
+    "descriptor_sha256": "f1dc159b63bf84a4c9c367e8ff79aa748b63f5fc622d5080c0a7ddd98ddc7ac7",
+    "parse": "strict",
+    "usage": "Used in Qt GUI on ARM NEON.",
+    "parts": null,
+    "copyright": "Copyright \u00a9 2009 Nokia Corporation",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pixman/LICENSE",
+        "sha256": "942c4f2a80394d3f53599b8382e9f27349b95c45d92b69b84f26d404f4dd74a5",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "rfc6234",
+    "name": "Secure Hash Algorithms SHA-384 and SHA-512",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/rfc6234/qt_attribution.json",
+    "descriptor_sha256": "fa24413bdc5015fc7fc84297fa17d4c8a598f8f7c76b9495a6e6b26a77b4a324",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QCryptographicHash and QMessageAuthenticationCode)",
+    "parts": null,
+    "copyright": "Copyright (c) 2011 IETF Trust and the persons identified as authors of the code.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/rfc6234/LICENSE",
+        "sha256": "7ccebd514aaabc86192f957d773cebf06577c12fe9f25ecd419c6cac5da7a14c",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "sha1",
+    "name": "Secure Hash Algorithm SHA-1",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "LicenseRef-SHA1-Public-Domain",
+    "license_label": "Public Domain",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha1/qt_attribution.json",
+    "descriptor_sha256": "53cab2c771f7f7ffbf6a58ff759e5846b746e91d98dfe467d5145edf8cd7d306",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) Dominik Reichl <dominik.reichl@t-online.de>",
+      "Copyright (C) 2016 The Qt Company Ltd"
+    ],
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "sha3_endian",
+    "name": "Secure Hash Algorithm SHA-3 - brg_endian",
+    "module": "qtcore",
+    "version": "4b9e13ead2c5b5e41ca27c65de4dd69ae0bac228",
+    "license_id": "BSD-2-Clause",
+    "license_label": "BSD 2-clause \"Simplified\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/qt_attribution.json",
+    "descriptor_sha256": "c14f8c923bdde00e14d52ac826475f29c690b0615337e641d818d3243eb26a87",
+    "parse": "lenient; retain original",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": "Copyright (c) 1998-2013, Brian Gladman, Worcester, UK. All rights reserved.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "BRG_ENDIAN_LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/BRG_ENDIAN_LICENSE",
+        "sha256": "2fed6f252ca4a7e813811de3cd3cd08183edd4138bdee909410ef6eee394e82c",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "sha3_keccak",
+    "name": "Secure Hash Algorithm SHA-3 - Keccak",
+    "module": "qtcore",
+    "version": "3.2",
+    "license_id": "CC0-1.0",
+    "license_label": "Creative Commons Zero v1.0 Universal",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/qt_attribution.json",
+    "descriptor_sha256": "c14f8c923bdde00e14d52ac826475f29c690b0615337e641d818d3243eb26a87",
+    "parse": "lenient; retain original",
+    "usage": "Used in Qt Core (QCryptographicHash).",
+    "parts": null,
+    "copyright": "Guido Bertoni, Joan Daemen, Micha\u00ebl Peeters and Gilles Van Assche.\nTo the extent possible under law, the implementers have waived all copyright\nand related or neighboring rights to the source code in this file.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "CC0_LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sha3/CC0_LICENSE",
+        "sha256": "1f2786e2c5befeb4dcba6638db6528bf96ef5d2cf24bc85ab5a81ef00abef59d",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "siphash",
+    "name": "SipHash Algorithm",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "CC0-1.0",
+    "license_label": "Creative Commons Zero v1.0 Universal",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/siphash/qt_attribution.json",
+    "descriptor_sha256": "8614947dfc0ca1d21aad2f88b4400598262ab8c08aa87c4f7acc0c2de6e5619e",
+    "parse": "strict",
+    "usage": "Used in Qt Core (QHash)",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2012-2014 Jean-Philippe Aumasson",
+      "Copyright (C) 2012-2014 Daniel J. Bernstein <djb@cr.yp.to>",
+      "Copyright (C) 2016 Intel Corporation"
+    ],
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "sqlite",
+    "name": "SQLite",
+    "module": "qtsql",
+    "version": "3.49.1",
+    "license_id": "blessing",
+    "license_label": "SQLite Blessing",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sqlite/qt_attribution.json",
+    "descriptor_sha256": "0bb4312dfe1e3896713954accedb0ed50453268f0983a7c10fa5df038d2b7e89",
+    "parse": "strict",
+    "usage": "Used in Qt SQL Lite plugin. Configure Qt with -system-sqlite or -no-sqlite to avoid.",
+    "parts": null,
+    "copyright": "The authors disclaim copyright to the source code. However, a license can be obtained if needed.",
+    "file_references": [],
+    "build_log_evidence": {
+      "Qt6Sql.dll": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 1358,
+            "text": "[1358/1893] Linking CXX shared library bin/Qt6Sql.dll"
+          }
+        ]
+      },
+      "plugins/sqldrivers/qsqlite.dll": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 1882,
+            "text": "[1882/1893] Linking CXX shared module plugins/sqldrivers/qsqlite.dll"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "tinycbor",
+    "name": "TinyCBOR",
+    "module": "qtcore",
+    "version": "0.6.1",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/tinycbor/qt_attribution.json",
+    "descriptor_sha256": "3cd7042c743868aa67d792b85cd1e113b02cfa5273ea727a5a40915c9163b377",
+    "parse": "strict",
+    "usage": "Used for QCborStreamReader and QCborStreamWriter.",
+    "parts": null,
+    "copyright": "Copyright (C) 2015-2021 Intel Corporation",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/tinycbor/LICENSE",
+        "sha256": "3c6ba0b5bfa7830505301ffb336a17b0748e0d61c4d34216e9dc98f10e40395e",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "dejayvu",
+    "name": "DejaVu Fonts",
+    "module": "qtgui",
+    "version": "2.37",
+    "license_id": "Bitstream-Vera",
+    "license_label": "Bitstream Vera Font License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/wasm/qt_attribution.json",
+    "descriptor_sha256": "2019d37665bfb2ce7d4931d0bdf7427ea178919399cf37c0fef14a229144936b",
+    "parse": "strict",
+    "usage": "Used for WebAssembly platform.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2003 by Bitstream, Inc",
+      "Copyright (c) 2006 by Tavmjong Bah",
+      "(c) American Mathematical Society"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "DEJAVU-LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/wasm/DEJAVU-LICENSE",
+        "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "wintab",
+    "name": "Wintab API",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "LicenseRef-Lcs-Telegraphics",
+    "license_label": "LCS-Telegraphics License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/wintab/qt_attribution.json",
+    "descriptor_sha256": "b879ea91b719531d45e1cfe33d2241d060a9260200bd91a09ada074b16063f9c",
+    "parse": "strict",
+    "usage": "Used in the Qt platform plugin for Windows. Configure with -no-feature-tabletevent to avoid.",
+    "parts": null,
+    "copyright": "Copyright 1991-1998 by LCS/Telegraphics.",
+    "file_references": [],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "xcb-xinput",
+    "name": "XCB-XInput",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/xcb/qt_attribution.json",
+    "descriptor_sha256": "8bae8861957bc0168d586d24da6e8e93edceb11796811c5f614d211f4674d437",
+    "parse": "lenient; retain original",
+    "usage": "Used in XCB platform plugin if xcb-xinput was not present on the system\n during Qt configuration or -bundled-xcb-xinput switch was used. To force using xcb-xinput from\n the system, pass -no-bundled-xcb-xinput.",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2001-2006 Bart Massey, Jamey Sharp, and Josh Triplett.",
+      "Copyright (C) 2006 Peter Hutterer",
+      "Copyright (C) 2013 Daniel Martin"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/xcb/LICENSE",
+        "sha256": "82775191bc05f85b40404d77bb69b1edeaeb4033f48387e9e5eab4dd67f5d6f1",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "zlib",
+    "name": "Data Compression Library (zlib)",
+    "module": "qtcore",
+    "version": "1.3.1",
+    "license_id": "Zlib",
+    "license_label": "zlib License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/zlib/qt_attribution.json",
+    "descriptor_sha256": "6a37eaf51d8ebb7bd19e01a9a2334da8557409acb520ef6d1813c6d742771030",
+    "parse": "strict",
+    "usage": "Optionally used in Qt Core and development tools. Configure with -system-zlib to avoid.",
+    "parts": null,
+    "copyright": "(C) 1995-2024 Jean-loup Gailly and Mark Adler",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/zlib/LICENSE",
+        "sha256": "d7e3139972874dc8abdbbfce27ec1e6f942b28279dd7d27453630a8b4610e080",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {
+      "Qt6BundledZLIB.lib": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 178,
+            "text": "[178/1893] Linking C static library lib/Qt6BundledZLIB.lib"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "qeventdispatcher_cf",
+    "name": "QEventDispatcher on macOS",
+    "module": "qtcore",
+    "version": null,
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/kernel/qt_attribution.json",
+    "descriptor_sha256": "35639d420fb5aac3e5a702269e3cb8e9e18f5145dd36003ea6dee45ed4af4e2d",
+    "parse": "strict",
+    "usage": "Used in Qt Core on macOS.",
+    "parts": null,
+    "copyright": "Copyright (c) 2007-2008, Apple, Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "QEVENTDISPATCHER_CF_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/kernel/QEVENTDISPATCHER_CF_LICENSE.txt",
+        "sha256": "e9e5b9f66d21c0e88a4179525ab39cd8d7eac9af78a8404f322c32b0874783d5",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "tika-mimetypes",
+    "name": "Apache Tika MimeType Definitions",
+    "module": "qtcore",
+    "version": "5101bc7fb090ed7deffe56837d7633c9485a1e5d",
+    "license_id": "Apache-2.0",
+    "license_label": "Apache License 2.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/mimetypes/3rdparty/qt_attribution.json",
+    "descriptor_sha256": "45b454443cc0d5450fde18b76b555700dbff0937b925b8482290950330c9b370",
+    "parse": "strict",
+    "usage": "Qt Core uses a copy of the Apache Tika MimeType Definitions if shared-mime-info isn't installed on the system.",
+    "parts": null,
+    "copyright": "Copyright 2024 The Apache Software Foundation",
+    "file_references": [],
+    "build_log_evidence": {
+      "Generating .rcc/qmimeprovider_database.cpp": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 200,
+            "text": "[200/1893] Generating .rcc/qmimeprovider_database.cpp"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "unicode-character-database",
+    "name": "Unicode Character Database (UCD)",
+    "module": "qtcore",
+    "version": "34",
+    "license_id": "Unicode-3.0",
+    "license_label": "Unicode License Agreement - Data Files and Software (2016)",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/text/qt_attribution.json",
+    "descriptor_sha256": "6a2ac10d23f98e987a7176281cc1af6da01f5289a7b41a473e20f023a952c0e4",
+    "parse": "lenient; retain original",
+    "usage": "Qt Core uses data obtained from UCD files for working with characters and strings.",
+    "parts": null,
+    "copyright": "Copyright (C) 1991-2022 Unicode, Inc.",
+    "file_references": [],
+    "build_log_evidence": {
+      "Core.dir/text/qunicodetools.cpp.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 349,
+            "text": "[349/1893] Building CXX object src/corelib/CMakeFiles/Core.dir/text/qunicodetools.cpp.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "unicode-cldr",
+    "name": "Unicode Common Locale Data Repository (CLDR)",
+    "module": "qtcore",
+    "version": "v46.1",
+    "license_id": "Unicode-3.0",
+    "license_label": "Unicode License v3",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/text/qt_attribution.json",
+    "descriptor_sha256": "6a2ac10d23f98e987a7176281cc1af6da01f5289a7b41a473e20f023a952c0e4",
+    "parse": "lenient; retain original",
+    "usage": "Used in Qt Core (QTimeZone, QLocale).",
+    "parts": null,
+    "copyright": "Copyright (C) 2004-2023 Unicode, Inc.",
+    "file_references": [],
+    "build_log_evidence": {
+      "Core.dir/text/qlocale.cpp.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 346,
+            "text": "[346/1893] Building CXX object src/corelib/CMakeFiles/Core.dir/text/qlocale.cpp.obj"
+          }
+        ]
+      },
+      "Core.dir/time/qtimezone.cpp.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 366,
+            "text": "[366/1893] Building CXX object src/corelib/CMakeFiles/Core.dir/time/qtimezone.cpp.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "libdbus-1-headers",
+    "name": "libdus-1 headers",
+    "module": "qtdbus",
+    "version": "dbus-1.13.12",
+    "license_id": "AFL-2.1 OR GPL-2.0-or-later",
+    "license_label": "Academic Free License v2.1, or GNU General Public License v2.0 or later",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/dbus/qt_attribution.json",
+    "descriptor_sha256": "c03e804fb402ad8ce4c2268cf2f820493a1c5c06d624fb61a24eaa0bc2fcb66d",
+    "parse": "strict",
+    "usage": "Qt D-Bus uses constants and typedefs from libdbus-1 headers.",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2002, 2003 CodeFactory AB",
+      "Copyright (C) 2004, 2005 Red Hat, Inc."
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LIBDBUS-1-LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/dbus/LIBDBUS-1-LICENSE.txt",
+        "sha256": "ad90aa08bb1a9b7056aa51e2e215b36630855457cde5dffd36aa0faa7b169f24",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "opengl-headers",
+    "name": "OpenGL Headers",
+    "module": "qtgui",
+    "version": "Revision 27684",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/opengl/qt_attribution.json",
+    "descriptor_sha256": "50fcb16f440df6e7ea2778dbc81cc8caeb0dbd770daa4efddd125adacaa6cf36",
+    "parse": "strict",
+    "usage": "Used on Windows and Linux in the OpenGL related headers of Qt GUI.",
+    "parts": null,
+    "copyright": "Copyright (c) 2013-2014 The Khronos Group Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "KHRONOS_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/opengl/KHRONOS_LICENSE.txt",
+        "sha256": "2e484f3c26ff5008c704a3ca9dd809d43f24a004a1abb6c202660fbff0d19715",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "opengl-es2-headers",
+    "name": "OpenGL ES 2 Headers",
+    "module": "qtgui",
+    "version": "Revision 27673",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/opengl/qt_attribution.json",
+    "descriptor_sha256": "50fcb16f440df6e7ea2778dbc81cc8caeb0dbd770daa4efddd125adacaa6cf36",
+    "parse": "strict",
+    "usage": "Used on Windows and Linux in the OpenGL related headers of Qt GUI.",
+    "parts": null,
+    "copyright": "Copyright (c) 2013-2014 The Khronos Group Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "KHRONOS_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/opengl/KHRONOS_LICENSE.txt",
+        "sha256": "2e484f3c26ff5008c704a3ca9dd809d43f24a004a1abb6c202660fbff0d19715",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "grayraster",
+    "name": "Anti-aliasing rasterizer from FreeType 2",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "FTL OR GPL-2.0-only",
+    "license_label": "Freetype Project License or GNU General Public License v2.0 only",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/qt_attribution.json",
+    "descriptor_sha256": "6827f1fec09e4a3c89381f0724c998243e412a56a47735ab5b899d470fb47ddf",
+    "parse": "strict",
+    "usage": "Used in Qt GUI.",
+    "parts": null,
+    "copyright": "Copyright 2000-2016 by David Turner, Robert Wilhelm, and Werner Lemberg.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "../../3rdparty/freetype/LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/LICENSE.txt",
+        "sha256": "bf543cdda11864477b8d2ca2aa9afc2aaa8f9133461b4d962ed6ec73646256a1",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "smooth-scaling-algorithm",
+    "name": "Smooth Scaling Algorithm",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "BSD-2-Clause AND Imlib2",
+    "license_label": "BSD 2-clause \"Simplified\" License and Imlib2 License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/qt_attribution.json",
+    "descriptor_sha256": "6827f1fec09e4a3c89381f0724c998243e412a56a47735ab5b899d470fb47ddf",
+    "parse": "strict",
+    "usage": "Used in Qt Gui (QImage::transformed() functions).",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2004, 2005 Daniel M. Duley.",
+      "(C) Carsten Haitzler and various contributors.",
+      "(C) Willem Monsuwe <willem@stack.nl>"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "QIMAGETRANSFORM_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/QIMAGETRANSFORM_LICENSE.txt",
+        "sha256": "46b3cbfa2f2946b93291506351e9be1dd0a28d2a53260f5aa488abd36fbeca9d",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {
+      "Gui.dir/painting/qimagescale.cpp.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtbase-build.log",
+            "line": 713,
+            "text": "[713/1893] Building CXX object src/gui/CMakeFiles/Gui.dir/painting/qimagescale.cpp.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "xserverhelper",
+    "name": "X Server helper",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "X11 AND HPND",
+    "license_label": "X11 License and Historical Permission Notice and Disclaimer",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/qt_attribution.json",
+    "descriptor_sha256": "6827f1fec09e4a3c89381f0724c998243e412a56a47735ab5b899d470fb47ddf",
+    "parse": "strict",
+    "usage": "Used in Qt GUI (QRegion).",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 1987, 1988 X Consortium",
+      "Copyright 1987, 1988 by Digital Equipment Corporation, Maynard, Massachusetts."
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "XCONSORTIUM_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/XCONSORTIUM_LICENSE.txt",
+        "sha256": "a216b01291eb38fc1af93cfccf1fc67b48d9923612e517c2a695e95b3f03c22c",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "rhi-miniengine-d3d12-mipmap",
+    "name": "Mipmap generator for D3D12",
+    "module": "qtgui",
+    "version": "0aa79bad78992da0b6a8279ddb9002c1753cb849",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/rhi/qt_attribution.json",
+    "descriptor_sha256": "2f362dfbfb7d8f4b3998d3adde8d2f2124df588e6a48f177e335679fded585ed",
+    "parse": "strict",
+    "usage": "Compute shader for mipmap generation with Direct 3D 12",
+    "parts": null,
+    "copyright": "Copyright (c) 2015 Microsoft",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "MiniEngine_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/rhi/MiniEngine_LICENSE.txt",
+        "sha256": "cf248820bf1178370bb4f1670a59f8748d46bc96d0f64080cd631511c6046409",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "aglfn",
+    "name": "Adobe Glyph List For New Fonts",
+    "module": "qtgui",
+    "version": "1.7",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-Clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/text/qt_attribution.json",
+    "descriptor_sha256": "cc5c2eedae7d50df84088f1f73a7e3b4720eb3de07019e0ddcc97af74e631671",
+    "parse": "strict",
+    "usage": "Used by PDF generator to make it easier for reader applications to resolve  the original contents of rendered text.",
+    "parts": null,
+    "copyright": "Copyright 2002, 2003, 2005, 2006, 2008, 2010, 2015 Adobe Systems",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "AGLFN_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/text/AGLFN_LICENSE.txt",
+        "sha256": "40818155548ff41c67d3a40edf355e9658992b292c227f4c1147425cedc746c6",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "vulkan-xml-spec",
+    "name": "Vulkan API Registry",
+    "module": "qtgui",
+    "version": "1.3.223",
+    "license_id": "Apache-2.0 OR MIT",
+    "license_label": "Apache License 2.0 or MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/vulkan/qt_attribution.json",
+    "descriptor_sha256": "4dcb0c227ce6d6079c413e226d67f19a477338af1945de4d7c841ba992cf0505",
+    "parse": "strict",
+    "usage": "Used to dynamically generate the sources for the QVulkan(Device)Functions classes.",
+    "parts": null,
+    "copyright": "Copyright (c) 2015-2022 The Khronos Group Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/vulkan/LICENSE.txt",
+        "sha256": "5f618873b0cdd1e84c611c5529212c2524bfc887bdfd7d1f3b568bad3c649612",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "cocoa-platform-plugin",
+    "name": "Cocoa Platform Plugin",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/plugins/platforms/cocoa/qt_attribution.json",
+    "descriptor_sha256": "15d905306337542288d20aac31c3cffbcf28a488dba6236eab17cc8b86f51975",
+    "parse": "strict",
+    "usage": "Code used in the Qt Platform Abstraction (QPA) for macOS.",
+    "parts": null,
+    "copyright": "Copyright (c) 2007-2008, Apple, Inc.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "COCOA_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/plugins/platforms/cocoa/COCOA_LICENSE.txt",
+        "sha256": "e9e5b9f66d21c0e88a4179525ab39cd8d7eac9af78a8404f322c32b0874783d5",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "cmake-runcmake-test-modules",
+    "name": "cmake-runcmake-test-modules",
+    "module": "qttestinternals_private",
+    "version": "3.31.5",
+    "license_id": "BSD-3-Clause",
+    "license_label": "BSD 3-Clause \"New\" or \"Revised\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testinternal/3rdparty/cmake/qt_attribution.json",
+    "descriptor_sha256": "f194ea33cf9b0d44615a6fa9eb4d45e7796b50cb0a88cdadf5d9b15745bf52f0",
+    "parse": "strict",
+    "usage": "Used as part of the build system.",
+    "parts": null,
+    "copyright": "Copyright \u00a9 2000-2024 Kitware, Inc. and Contributors",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "Copyright.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testinternal/3rdparty/cmake/Copyright.txt",
+        "sha256": "0676e30827684487aa0ea8f72f01e9460a6320fa34a2888df0ad1dd3e8a06eb8",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "catch2",
+    "name": "Catch2",
+    "module": "qttestlib",
+    "version": "2.13.10",
+    "license_id": "BSL-1.0",
+    "license_label": "Boost Software License 1.0",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/catch2/qt_attribution.json",
+    "descriptor_sha256": "9d48fa7b86e9b0412b699e0411815766914478592da5bbb614a45443c14504b0",
+    "parse": "strict",
+    "usage": "Used for testing of the Qt Test module.",
+    "parts": null,
+    "copyright": "Copyright (c) 2022 Two Blue Cubes Ltd. All rights reserved.",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/catch2/LICENSE.txt",
+        "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "cycle",
+    "name": "Cycle",
+    "module": "qttestlib",
+    "version": "3.3.10",
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/cycle/qt_attribution.json",
+    "descriptor_sha256": "a3ff23399b7ece1a0c6a9696e4f8c671a495f92a74c9c53ea5b66f27bd56b056",
+    "parse": "strict",
+    "usage": "Used in the Qt Test module.",
+    "parts": null,
+    "copyright": [
+      "Copyright (c) 2003, 2007-14 Matteo Frigo",
+      "Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/cycle/LICENSE.txt",
+        "sha256": "cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "linuxperf",
+    "name": "Linux Performance Events",
+    "module": "qttestlib",
+    "version": "6.13",
+    "license_id": "GPL-2.0-only WITH Linux-syscall-note",
+    "license_label": "GNU General Public License v2.0 only with Linux Syscall Note",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/linux/qt_attribution.json",
+    "descriptor_sha256": "44299f5c08474790c164e73894b81b650463f9e40121041cefdeebd9b5eb734c",
+    "parse": "strict",
+    "usage": "Used on Linux and Android in the Qt Test module.",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2008-2009, Thomas Gleixner <tglx@linutronix.de>",
+      "Copyright (C) 2008-2011, Red Hat, Inc., Ingo Molnar",
+      "Copyright (C) 2008-2011, Red Hat, Inc., Peter Zijlstra"
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/linux/LICENSE.txt",
+        "sha256": "ed71cfca021790f74094e9810f42e31288e7f43cf00c8d9ac8d6f904124bd815",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "valgrind",
+    "name": "Valgrind",
+    "module": "qttestlib",
+    "version": "3.24.0",
+    "license_id": "BSD-4-Clause",
+    "license_label": "BSD 4-clause \"Original\" or \"Old\" License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/valgrind/qt_attribution.json",
+    "descriptor_sha256": "9fab633484b2c78f3fdc789f0e9dfda493b425978d2164c06bf86f733bd878bf",
+    "parse": "strict",
+    "usage": "Used on Linux ond MacOS in the Qt Test module.",
+    "parts": null,
+    "copyright": [
+      "Copyright (C) 2000-2017 Julian Seward",
+      "Copyright (C) 2003-2017 Josef Weidendorfer."
+    ],
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/testlib/3rdparty/valgrind/LICENSE.txt",
+        "sha256": "ec72eebd6326165156787da828caaa18386489387aefaa073c9bd40b8b2a400e",
+        "original_notice_zip": true,
+        "supplement_required": false
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "webgradients",
+    "name": "WebGradients",
+    "module": "qtgui",
+    "version": null,
+    "license_id": "MIT",
+    "license_label": "MIT License",
+    "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/util/gradientgen/qt_attribution.json",
+    "descriptor_sha256": "a25f10e47d2b7d9369486d94602ad01b60382b9f032cbbd6f465d87328d8b0e0",
+    "parse": "strict",
+    "usage": "Used in Qt GUI to provide presets for QGradient.",
+    "parts": null,
+    "copyright": "Copyright (c) 2017 itmeo",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "WEBGRADIENTS_LICENSE.txt",
+        "archive_member": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/util/gradientgen/WEBGRADIENTS_LICENSE.txt",
+        "sha256": "9be732e45b638c74f9c0e5248541dd54dc7e8e9a5545df96b5c4b7c9ac0c68ba",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {},
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  },
+  {
+    "id": "xsvg",
+    "name": "XSVG",
+    "module": "qtsvg",
+    "version": null,
+    "license_id": "HPND-sell-variant",
+    "license_label": "Historical Permission Notice and Disclaimer - sell variant",
+    "descriptor": "qtsvg-everywhere-src-6.8.3.tar.xz/qtsvg-everywhere-src-6.8.3/src/svg/qt_attribution.json",
+    "descriptor_sha256": "89c0b12b30ce72d2cda2938875aec15bd47c6c7d8d05f41db9840f94832ccfdd",
+    "parse": "strict",
+    "usage": "Used in the Qt SVG library.",
+    "parts": null,
+    "copyright": "Copyright 2002 USC/Information Sciences Institute",
+    "file_references": [
+      {
+        "field": "LicenseFile",
+        "reference": "XSVG_LICENSE.txt",
+        "archive_member": "qtsvg-everywhere-src-6.8.3.tar.xz/qtsvg-everywhere-src-6.8.3/src/svg/XSVG_LICENSE.txt",
+        "sha256": "3a946598a9f674d44df764279ca0b85b5d6faba08f3bc75d8e0fcf6cd729a9bd",
+        "original_notice_zip": false,
+        "supplement_required": true
+      }
+    ],
+    "build_log_evidence": {
+      "Svg.dir/qsvghandler.cpp.obj": {
+        "count": 1,
+        "examples": [
+          {
+            "log": "qtsvg-build.log",
+            "line": 17,
+            "text": "[17/53] Building CXX object src/svg/CMakeFiles/Svg.dir/qsvghandler.cpp.obj"
+          }
+        ]
+      }
+    },
+    "final_inclusion": "REVIEW REQUIRED",
+    "limitation": "Compile/link activity does not prove final static member inclusion; no absence-based exclusion."
+  }
+]

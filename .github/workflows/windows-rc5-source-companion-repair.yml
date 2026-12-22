@@ -11,13 +11,12 @@ permissions:
   actions: read
 jobs:
   source-companion-repair:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11.9'
+      - name: Verify system Python (archive verification only)
+        run: python3 --version
       - name: Retrieve the exact D2 build source checkout
         uses: actions/checkout@v4
         with:
@@ -32,7 +31,7 @@ jobs:
           github-token: ${{ github.token }}
           path: original-companion
       - name: Reconstruct and hash verify all 44 originally recorded source files
-        run: python scripts/repair_rc5_source_companion.py --source original-companion --workflow original-d2/.github/workflows/windows-rc5-controlled-d2.yml --output complete-companion
+        run: python3 scripts/repair_rc5_source_companion.py --source original-companion --workflow original-d2/.github/workflows/windows-rc5-controlled-d2.yml --output complete-companion
       - name: Retain complete source ZIP and checksum (no installer rebuild)
         uses: actions/upload-artifact@v4
         with:

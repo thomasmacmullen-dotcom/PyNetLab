@@ -12,8 +12,11 @@ evaluation artifact; proposed name: **RC5-Controlled-Evaluation**.
 
 - Reconcile Stage A, B and C results. Stage B and C reconciliation is recorded
   in [the combined audit](license-evidence/rc4-stage-b-c-evidence-audit.json).
-- Complete the Stage C helper-source retry. Inspect exact pinned PyInstaller
-  6.16.0 helper files, source headers and exception applicability separately.
+- Stage C helper-source retry completed and evidence reconciled:
+  [159/159 PYZ source matches](license-evidence/rc4-stage-c-follow-up-audit.json).
+  Both previously unmatched PyInstaller 6.16.0 helper files declare Apache-2.0.
+  Review their applicable terms, notice inclusion and any exception scope
+  separately.
 - Review source delivery and notice scope by component, not by inference from
   the fact that a wheel installs. Decide how to resolve any unresolved
   license terms before producing a publicly distributable binary.
@@ -80,10 +83,10 @@ expiring Actions artifacts do not provide durable public source access.
   this exact candidate hash before publishing. Until then all binaries remain
   evaluation-only and all public releases remain source-only.
 
-**Current status:** plan only. This document neither executes Stage D nor
-creates an RC5 installer. The controlled Python package assembly and
-candidate validation workflow are the next implementation tasks after the
-Stage C retry and review of its result.
+**Current status:** Stage C source lookup and evidence review completed.
+Stage D remains a plan only. This document neither executes Stage D nor
+creates an RC5 installer. Controlled Python package assembly and candidate
+validation are the next implementation tasks.
 
 References: [Qt LGPL obligations](https://www.qt.io/development/open-source-lgpl-obligations),
 [PyInstaller 6.16.0 license](https://pyinstaller.org/en/v6.16.0/license.html),

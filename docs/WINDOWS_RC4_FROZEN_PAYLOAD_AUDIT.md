@@ -140,6 +140,20 @@ for the detailed results and individual member hashes.
   bootloader exception. Retain the actual 6.16.0 COPYING text and review
   those two embedded helpers specifically before distribution.
 
+**Follow-up verified:** [run 51085172808](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51085172808)
+completed successfully, as did the separate regression test run 51085172868.
+The retained artifact ZIP digest was verified and all frozen PYZ raw code
+hashes, CArchive member hashes, base-library member hashes, CPython records,
+notice records and bootloader section records reconciled with the prior audit.
+Both formerly unmatched modules now match source inside the exact pinned
+PyInstaller wheel's `fake-modules/_pyi_rth_utils` package; both source headers
+declare Apache-2.0. The compiled-source screen now covers all 159 PYZ
+modules, all 155 base-library members and nine CArchive scripts/modules.
+See [follow-up audit evidence](license-evidence/rc4-stage-c-follow-up-audit.json)
+for exact source paths, declared headers and hashes. This closes the
+embedded module source lookup task, not the legal review of applicable
+license terms or source delivery.
+
 Neither functional replacement nor this inventory proves complete license
 applicability, equivalent access or legal compliance. Do not publish RC4 or
 a new native installer. The [controlled candidate plan](WINDOWS_CONTROLLED_CANDIDATE_PLAN.md)

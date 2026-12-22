@@ -1,0 +1,103 @@
+{
+  "run": 51085172808,
+  "commit": "13e66a67978577c96b2ee57aa6d6886e739a8a8d",
+  "artifact": 17558126699,
+  "artifact_sha256": "e365aa525a3afa5154c2e3880e29a07816eac63b9efdfc42cd6295f8af0697e0",
+  "artifact_hash_verified": true,
+  "scope": "retained Windows workflow record reconciliation, not fresh execution or legal approval",
+  "frozen_payload_hash_identity_reconciled": true,
+  "pyz_matches": 159,
+  "pyz_unresolved": [],
+  "base_library_matches": 155,
+  "carchive_script_module_matches": 9,
+  "previously_unresolved_helpers": [
+    {
+      "archive_code_sha256": "1f2eda2de34423e841df570719f799da2072ae3e64ddfb42b76e66ab18f2105d",
+      "candidates": [
+        {
+          "declared_spdx": [
+            "Apache-2.0"
+          ],
+          "matching_optimize_levels": [
+            0,
+            1
+          ],
+          "origin": "verified PyInstaller fake-modules",
+          "source_path_within_origin": "_pyi_rth_utils/__init__.py",
+          "source_sha256": "781e43c2ef65a9232a6cbb485e991851a53b7448b29869228fe30e2033bd65d2"
+        }
+      ],
+      "module": "_pyi_rth_utils",
+      "raw_code_sha256": "b4ac0cc7d8753ac7eb0ce2d296483141e939275061d1760504c8531f2c657b5d",
+      "status": "compiled source match"
+    },
+    {
+      "archive_code_sha256": "153cdeb720667040d14c5c41442cae9de71b5af3318de014d59e3fff6d3594e6",
+      "candidates": [
+        {
+          "declared_spdx": [
+            "Apache-2.0"
+          ],
+          "matching_optimize_levels": [
+            0,
+            1,
+            2
+          ],
+          "origin": "verified PyInstaller fake-modules",
+          "source_path_within_origin": "_pyi_rth_utils/qt.py",
+          "source_sha256": "db86fb7718fb1904225de16e626ef84d00435021a711d444b90872bc42807a93"
+        }
+      ],
+      "module": "_pyi_rth_utils.qt",
+      "raw_code_sha256": "ebc2afaba3ea6384cf460eef1907f95a3cd8d71472b92f7f2e13351c2bf3658f",
+      "status": "compiled source match"
+    }
+  ],
+  "unchanged_evidence": [
+    "all PYZ raw code hashes",
+    "all CArchive member hashes",
+    "all base-library member hashes",
+    "CPython-native record",
+    "installed notice record",
+    "bootloader section record"
+  ],
+  "audit_report": {
+    "application_removed": true,
+    "base_library_files": 155,
+    "copyright_notice_candidates": 40,
+    "cpython_native_count": 9,
+    "cpython_native_matched": 9,
+    "explicit_limit": "no source completeness, replacement, or legal approval asserted",
+    "installer_sha256": "60e729d18258545de8b605a8ed25c05bcd3aa88dde336ce8f40ce09e34f0245b",
+    "manifest_sha256": "c61d511815536c714f7cda5652294e8445c43a690c8b2d8b1c8e24b470ef63a9",
+    "matched_notice_files": 40,
+    "public_redistribution": "HOLD",
+    "pyz_module_count": 159,
+    "pyz_unresolved": [],
+    "status": "audit completed; unresolved candidates require review",
+    "verified_app_files": 141,
+    "wheel_hashes": {
+      "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07",
+      "altgraph-0.17.5-py2.py3-none-any.whl": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+      "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "pefile-2023.2.7-py3-none-any.whl": "da185cd2af68c08a6cd4481f7325ed600a88f6a813bad9dea07ab3ef73d8d8d6",
+      "pyinstaller-6.16.0-py3-none-win_amd64.whl": "bc10eb1a787f99fea613509f55b902fbd2d8b73ff5f51ff245ea29a481d97d41",
+      "pyinstaller_hooks_contrib-2026.11-py3-none-any.whl": "20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b",
+      "pywin32_ctypes-0.2.3-py3-none-any.whl": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8",
+      "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+      "shiboken6-6.8.3-cp39-abi3-win_amd64.whl": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f"
+    }
+  },
+  "member_hashes": {
+    "audit-report.json": "b7ace6cc343ea79b3d16d1a7c4c01446cc2ad614f0fd56ca90d1294223304ec6",
+    "base-library.json": "714e4e46400b994f87b519a1c46bd84582a912f6a35209366e62dbebe1d58baf",
+    "bootloader.json": "3e14ea34dd23ea9f8d21917e9a684788c09615888141d71cdd9c09be37d9f31b",
+    "cpython-native.json": "c6296322151c13a4827595dbde36df1d46d5347c6687a3a6ab297ca3219b7415",
+    "embedded-modules.json": "fc39d3ddcd827e0ab2be2de700e34b3b1c989ab46a6c13db44f3055101dbe817",
+    "install.log": "b15794c364a65a5783e14abb6a6debddb6bbb7cdc96146dca0429f1f5d089302",
+    "installed-notices.json": "5ca457942138473e079ee43e7d39ba016f7804139bff3c8c7838d5e45d03be68",
+    "uninstall.log": "18bbfcb41d0b918e6fc73d03679c68fb097f73371e568e9530459f3432448df4"
+  },
+  "public_redistribution": "HOLD",
+  "limits": "Declared SPDX headers are source evidence only. Review applicable Apache-2.0 notice/terms and PyInstaller version-specific license scope; complete controlled candidate and all release gates."
+}

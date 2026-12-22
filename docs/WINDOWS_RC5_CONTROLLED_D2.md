@@ -46,6 +46,29 @@ Additional source and notice/rights dispositions are still outstanding.
 
 ## Manual acceptance pending
 
+**Verified 2026-12-22:** [D2 run 51110131959](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51110131959)
+and its regression workflow passed. The installer and three artifact ZIP
+digests were independently checked; the actual downloaded installer SHA-256
+is `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`.
+The [reconciliation](license-evidence/rc5-d2-evidence-audit.json) verifies
+227 installed-payload records, 141 application entries, 26 native binaries,
+159 PYZ, 155 base-library and nine CArchive code source matches, 19 loaded
+module records, both 76-lab smoke tests, and reported uninstall/sentinel
+checks. Actual new native/embedded byte hashes were reconciled with
+the retained records. This is not a new independent Windows execution.
+
+The original source companion upload omitted one hidden recipe member
+(`recipe/.github/workflows/windows-rc5-controlled-d2.yml`). All 43 downloaded
+members match the original 44-member manifest, and the omitted workflow
+bytes were recovered exactly from build commit
+`8165f2e9124d650289ad37343e4909680b708154` using its original Windows
+line endings. The repair workflow packages all 44 files plus the original
+manifest in a separate checksum-verified ZIP, with no installer rebuild
+or changed source archive. Future companion packaging should include the
+hidden workflow explicitly or archive it before artifact upload.
+
+Use the [hash-specific manual acceptance checklist](WINDOWS_RC5_MANUAL_ACCEPTANCE.md).
+
 After evidence review, the maintainer must verify the exact hash-identified
 evaluation installer on clean Windows 10/11 x64 systems. Test an appropriate
 installed runtime, missing/old/x86 runtime rejection (without changing the

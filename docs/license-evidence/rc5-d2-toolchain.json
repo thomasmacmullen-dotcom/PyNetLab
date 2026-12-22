@@ -1,0 +1,32 @@
+{
+  "application_source_commit": "eec60b5df6b9e32b2a8880d6cccc90302dec9437",
+  "build_commit": "8165f2e9124d650289ad37343e4909680b708154",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "msvc": "14.44.35207",
+  "sdk": "10.0.26100.0\\",
+  "flags": [
+    "-opensource",
+    "-confirm-license",
+    "-release",
+    "-shared",
+    "-nomake",
+    "tests",
+    "-nomake",
+    "examples",
+    "-no-openssl",
+    "-qt-zlib",
+    "-qt-pcre",
+    "-qt-libpng",
+    "-qt-libjpeg",
+    "-qt-freetype",
+    "-qt-harfbuzz"
+  ],
+  "sources": {
+    "qtbase-everywhere-src-6.8.3.tar.xz": "56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80",
+    "qtsvg-everywhere-src-6.8.3.tar.xz": "35eb516460f00f264eb504baa253432384351cf23fb9980a5857190e8deef438",
+    "pyside-setup-everywhere-src-6.8.3.tar.xz": "d2c896f7f1a6a7ea4c9f98cfe317272fd139703ddf612b86999f09e48aeef0e6"
+  },
+  "clang_sha256": "d525ae2410d0aefc9233a0ebdca42b9ba1309eda5501cfc5a7d6beefdc74bbe9",
+  "markers_applied": false,
+  "channel": "evaluation only"
+}

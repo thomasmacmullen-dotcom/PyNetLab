@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "public_redistribution": "HOLD",
+  "installer_created": true,
+  "installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+  "application_manifest_sha256": "4baf41d1cefb72a8dfa7575017e02c08830ec30f8971846bcaef75f307ec5a16",
+  "application_sha256": "0a4f8a46142f63edb72ae64de8e2d0cb7cb203bd754697bc5eb66666e4f9710a",
+  "native_files": 26,
+  "controlled_qt_files": 17,
+  "installed_payload_files": 227,
+  "labs_each": 76,
+  "archive_screen": {
+    "pyz": 159,
+    "base_library": 155,
+    "carchive_script_modules": 9,
+    "pyz_unresolved": 0,
+    "base_library_unresolved": 0,
+    "bootloader_scope": "PE section matching only"
+  },
+  "runtime_minimum": "14.44.35207",
+  "inno_version": "6.7.1",
+  "app_removed": true,
+  "shortcut_removed": true,
+  "outside_project_preserved": true,
+  "channel": "unsigned evaluation only",
+  "notice_review": "pending",
+  "source_delivery": "evaluation companion only",
+  "source_companion_manifest_sha256": "9ff5a394d9296198f7ae714dfaa95ed3c2c2f4c51eadc08cbb519f49d4584027",
+  "manual_clean_windows_acceptance": "pending"
+}

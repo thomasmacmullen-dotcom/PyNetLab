@@ -1,0 +1,42 @@
+name: RC5 source companion completeness correction
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-source-companion-repair.yml'
+      - 'scripts/repair_rc5_source_companion.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-companion-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Retrieve the exact D2 build source checkout
+        uses: actions/checkout@v4
+        with:
+          ref: 8165f2e9124d650289ad37343e4909680b708154
+          path: original-d2
+          persist-credentials: false
+      - name: Retrieve original D2 source companion
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: original-companion
+      - name: Reconstruct and hash verify all 44 originally recorded source files
+        run: python scripts/repair_rc5_source_companion.py --source original-companion --workflow original-d2/.github/workflows/windows-rc5-controlled-d2.yml --output complete-companion
+      - name: Retain complete source ZIP and checksum (no installer rebuild)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete
+          path: complete-companion/
+          retention-days: 30
+          if-no-files-found: error

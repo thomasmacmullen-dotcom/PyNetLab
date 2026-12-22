@@ -1,0 +1,99 @@
+{
+  "status": "native startup module paths verified",
+  "required": [
+    "pyside6.abi3.dll",
+    "qt6core.dll",
+    "qt6gui.dll",
+    "qt6widgets.dll",
+    "qtcore.pyd",
+    "qwindows.dll",
+    "shiboken6.abi3.dll"
+  ],
+  "observed": {
+    "python311.dll": {
+      "path": "_internal/python311.dll",
+      "sha256": "0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364"
+    },
+    "python3.dll": {
+      "path": "_internal/python3.dll",
+      "sha256": "db84bc052cfb121fe4db36242ba5f1d2c031b600ef5d8d752cf25b7c02b6bac6"
+    },
+    "_bz2.pyd": {
+      "path": "_internal/_bz2.pyd",
+      "sha256": "00b8ca9a338d2b47285c9e56d6d893db2a999b47216756f18439997fb80a56e3"
+    },
+    "_lzma.pyd": {
+      "path": "_internal/_lzma.pyd",
+      "sha256": "f5e01b516c2c23035f7703e23569dec26c5616c05a929b2580ae474a5c6722c5"
+    },
+    "shiboken.pyd": {
+      "path": "_internal/shiboken6/Shiboken.pyd",
+      "sha256": "49e8ed8b32337711fa11119d46ef0cac6ec53842c1a6d6674a63bf4077400f72"
+    },
+    "shiboken6.abi3.dll": {
+      "path": "_internal/shiboken6/shiboken6.abi3.dll",
+      "sha256": "edfb703512079c5b0c702836502ee343a0fb794262527f21b3bc93ec15684359"
+    },
+    "qtcore.pyd": {
+      "path": "_internal/PySide6/QtCore.pyd",
+      "sha256": "8082fe19d9fac4d0008403fb9f5691ab6aed0338f85bb4cdc3c5d79edda192dd"
+    },
+    "pyside6.abi3.dll": {
+      "path": "_internal/PySide6/pyside6.abi3.dll",
+      "sha256": "b28e6366e0868f5caf1a5b84ce7b365e4942fb459edb8fd6ef43b496bc7567fa"
+    },
+    "qt6core.dll": {
+      "path": "_internal/PySide6/Qt6Core.dll",
+      "sha256": "0f5a38af3782b94c1b8470a017090db3fca981c1a08234e5c2d19893f84eeef5"
+    },
+    "qtgui.pyd": {
+      "path": "_internal/PySide6/QtGui.pyd",
+      "sha256": "4e4a2ce25dc9924448fb6e9a7400d4589c538ed4225aca5e2cd950c840565df0"
+    },
+    "qt6gui.dll": {
+      "path": "_internal/PySide6/Qt6Gui.dll",
+      "sha256": "15cf73a1d0c4a9032b543fa0316c7842f3891440f142cfcdbf5c7d2827386ea4"
+    },
+    "qtwidgets.pyd": {
+      "path": "_internal/PySide6/QtWidgets.pyd",
+      "sha256": "ac6211bcc3c7a070d445cd6b9239a243ea50ea8cd85d850a036fce8101f125c3"
+    },
+    "qt6widgets.dll": {
+      "path": "_internal/PySide6/Qt6Widgets.dll",
+      "sha256": "4c2e2f61fddc8e88955a2c2f369adba2929ced6d6bde4278732ac2a0ba0776a9"
+    },
+    "_uuid.pyd": {
+      "path": "_internal/_uuid.pyd",
+      "sha256": "e6aa7f1637e211251c9d6f467203b2b6d85e5bc2d901699f2a55af637fa89250"
+    },
+    "qwindows.dll": {
+      "path": "_internal/PySide6/plugins/platforms/qwindows.dll",
+      "sha256": "408b07b97b9b736239557002f9d178040a1bf35519bb50533dc8dca90b43538e"
+    },
+    "qmodernwindowsstyle.dll": {
+      "path": "_internal/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+      "sha256": "861631487a720e2e3d2d6e07f68f54af49903a7a75327ee8350b4b0e07d8afb7"
+    },
+    "qico.dll": {
+      "path": "_internal/PySide6/plugins/imageformats/qico.dll",
+      "sha256": "c75e6ccd6f07572a769c70b4425e9fad14488b417d7191a1b510901faeaae450"
+    },
+    "qsvg.dll": {
+      "path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
+      "sha256": "cfc7751ff28dd72446d40675918e14d8c0d4e08079715e4fb73d421f0d8cf0b7"
+    },
+    "qt6svg.dll": {
+      "path": "_internal/PySide6/Qt6Svg.dll",
+      "sha256": "42ff0bb96d4a58bab5063520731a1a745e9834c530dbdf457cd537e88e38d89e"
+    }
+  },
+  "not_observed": [
+    "_decimal.pyd",
+    "_socket.pyd",
+    "qminimal.dll",
+    "qoffscreen.dll",
+    "qsvgicon.dll",
+    "select.pyd",
+    "unicodedata.pyd"
+  ]
+}

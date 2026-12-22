@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "version": "1.0.0",
+  "display_version": "1.0.0",
+  "labs": 76,
+  "frozen": true,
+  "checks": [
+    "SHA-256",
+    "GUI startup",
+    "branding",
+    "lab browser",
+    "all project loads",
+    "bundled guides",
+    "original project license",
+    "workbook viewer",
+    "protected working copy",
+    "classroom activity",
+    "save / reopen",
+    "IPv4 ping",
+    "IPv6 ping",
+    "subnet calculator"
+  ]
+}

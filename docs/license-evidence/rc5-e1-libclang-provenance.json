@@ -1,0 +1,6 @@
+{
+  "url": "https://download.qt.io/development_releases/prebuilt/libclang/libclang-release_18.1.5-based-windows-vs2019_64.7z",
+  "sha256": "d525ae2410d0aefc9233a0ebdca42b9ba1309eda5501cfc5a7d6beefdc74bbe9",
+  "sdk_root": "C:\\pnle\\clang\\libclang",
+  "libclang_dll_sha256": "36fc409fcdcc10533f3aa76f5069678f29d523e4926b84496164ee5ae65142a8"
+}

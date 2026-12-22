@@ -24,7 +24,7 @@ was downloaded and independently verified:
 The Actions artifact is temporary, with an expiry of 2027-01-21. It is
 not a durable recipient distribution mechanism.
 
-## E1: actual RC5 native replacement (automated, pending)
+## E1: actual RC5 native replacement (passed, evidence reviewed)
 
 The new workflow retrieves the exact D2 installer, both D2 manifests,
 and the corrected source companion, and checks immutable hashes before
@@ -51,9 +51,32 @@ The original installed payload is rechecked; uninstall must remove its
 files and shortcut but preserve a project sentinel outside the installation.
 Only logs, hashes, configurations, marker patches and results are uploaded.
 No altered application, installer, release, tag or main branch is published.
-A successful run will establish a compatible native functional replacement
-on the runner, not legal compliance, complete source correspondence or
-real desktop acceptance.
+The [E1 workflow run 51141490869](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51141490869)
+completed successfully on 2026-12-22. The separate [regression run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51141490415)
+passed all 428 tests. The retained [E1 evidence artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51141490869/artifacts/17584912417)
+was downloaded and verified against its SHA-256:
+
+`d54d37db6ecd7b83dc368e2b92fccdb79dc748b2d25f68342f7803ef9e64515a`.
+
+The [independent reconciliation](license-evidence/rc5-e1-evidence-audit.json)
+matched all 17 before-replacement hashes to the exact D2 app manifest; all
+17 replacement hashes differ, and the runner reported all 124 remaining
+files unchanged. Every observed startup module hash matched the expected
+replacement/original bytes (19 observed, including 14 replacements and
+all six binding modules). The three remaining replacement plugins were
+not observed at native startup; this is not proof of loading them all.
+All four baseline/replacement Windows/offscreen smoke reports passed with
+76 labs each. The two generated binding support sources and all 14 build
+wheel hashes match D2; the four marker patches were independently reproduced
+from the original source archives and their exported symbols were confirmed
+in the retained logs. Uninstall and the outside-project preservation
+checks passed on the runner.
+
+This establishes compatible native functional replacement on the runner.
+The independent review verified the downloaded records and original inputs,
+not the replacement DLL bytes separately (the workflow retained evidence
+only); the embedded executable was not relinked. Legal compliance, complete
+corresponding source, and real desktop acceptance remain unapproved.
 
 ## E2: manual Windows acceptance (pending)
 
@@ -73,7 +96,7 @@ notice delivery or rights disposition. In particular:
 
 | Review area | Existing evidence | Outstanding disposition |
 | --- | --- | --- |
-| Qt 6.8.3 and PySide/Shiboken | Controlled source archives, locks, local CMake outputs and configurations; E1 workflow pending | Confirm applicable terms, all generated/build inputs, full replacement/relinking materials including embedded support, recipient instructions and durable source delivery |
+| Qt 6.8.3 and PySide/Shiboken | Controlled source archives, locks, local CMake outputs and configurations; passed E1 native functional replacement | Confirm applicable terms, all generated/build inputs, full replacement/relinking materials including embedded support, recipient instructions and durable source delivery |
 | Qt third-party inputs | 65 descriptor candidates and actual configure summaries | Determine which static, linked and generated inputs are present; verify their version-specific notices and source coverage individually |
 | CPython 3.11.9 | Nine native identities, standard library source screen, Python license candidate | Review incorporated zlib, bzip2, libmpdec, XZ/liblzma and Unicode/data licenses against actual bundled files |
 | PyInstaller 6.16.0 | Pinned wheel identity, embedded helper audit and PE-section screen | Review bootloader/runtime hook terms, Apache-2.0 helper notices and exact bootloader source correspondence |

@@ -1,0 +1,19 @@
+{
+  "frozen_exe_sha256": "0a4f8a46142f63edb72ae64de8e2d0cb7cb203bd754697bc5eb66666e4f9710a",
+  "embedded_binding_support_sources_compared": [
+    {
+      "module": "PySide6",
+      "source": "PySide6/__init__.py",
+      "rebuilt_support_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+      "original_source_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c"
+    },
+    {
+      "module": "shiboken6",
+      "source": "shiboken6/__init__.py",
+      "rebuilt_support_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+      "original_source_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d"
+    }
+  ],
+  "embedded_executable_not_relinked": true,
+  "all_nonreplacement_app_files_preserved": 124
+}

@@ -51,8 +51,9 @@ Document the actual observed results separately.
 
 ## Still required before a public installer
 
-Demonstrate recipient-compatible replacement of the actual RC5 native
-stack with corresponding source/build instructions, review all applicable
+[Stage E1](WINDOWS_RC5_STAGE_E.md) passed the actual RC5 native replacement
+experiment. Finalize corresponding source/replacement/relinking instructions,
+review all applicable
 third-party notices and source delivery, confirm distribution rights and
 prerequisite policy, obtain qualified licensing review tied to the exact
 release hash, and secure maintainer approval. The Windows installer remains

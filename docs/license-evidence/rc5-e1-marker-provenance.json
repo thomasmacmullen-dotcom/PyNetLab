@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/corelib/global/qglobal.cpp",
+    "symbol": "pynetlab_rc4_qtbase_marker",
+    "before": "7ed0ba3441ddd368f22482113fe16e3498d0034e5192df0136cd941d78cc89a6",
+    "after": "d83d3c2dd5071d02bb75b709ef8f908de552388d64d38f015ce863276a40b13d"
+  },
+  {
+    "path": "src/svg/qsvghandler.cpp",
+    "symbol": "pynetlab_rc4_qtsvg_marker",
+    "before": "b7c48eed5cb6d0aa349a0b502c66b394fe91909bb180bd046879641e18d85306",
+    "after": "95b7d8020e478d1f32fa3d9c799fa7515d0453adc71bcae8fe0ecce98e940ac2"
+  },
+  {
+    "path": "sources/pyside6/libpyside/pyside.cpp",
+    "symbol": "pynetlab_rc4_pyside_marker",
+    "before": "c569472799514d197dab08cebd794edf3ed33841a83949c0b06973a610cf03f6",
+    "after": "ae2f2cc726e68bc6d79077b1a140fb106c02111ed738f8df71acfd9bf38e01c3"
+  },
+  {
+    "path": "sources/shiboken6/libshiboken/basewrapper.cpp",
+    "symbol": "pynetlab_rc4_shiboken_marker",
+    "before": "9380a87af74f9f0f385556fa60cbca0b6c8fa38d57fe59187b179999e544ef59",
+    "after": "c66f6ea902e8bb0d293cfec251b3dff02e933232b7c5c88fb022935797f91aab"
+  }
+]

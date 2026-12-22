@@ -1,0 +1,19 @@
+{
+  "PySide6/plugins/iconengines/qsvgicon.dll": "b2208b501eecb1055519f34141db42e76a8fa1d4043cfd21600be3c406930f5b",
+  "PySide6/plugins/imageformats/qico.dll": "3d9f8801583f3de5de90e689fb27d849a9bc23bbfa1652d0062d197ee2cc5af2",
+  "PySide6/plugins/imageformats/qsvg.dll": "81013a79a1f6f67ae54a1b707cfe87b9e1d2e5d1054fb7d729f30ac28aae8806",
+  "PySide6/plugins/platforms/qminimal.dll": "ad49ccbc6e7e45d38b026b9ca1ce26039f7fc4cfe80ef9d05caf086d402d1ad6",
+  "PySide6/plugins/platforms/qoffscreen.dll": "9694a470c54ffb23973f73ca5a821ba923aabb08efe61487cc3a00538b066569",
+  "PySide6/plugins/platforms/qwindows.dll": "860661b5d81d724df47a398e6d1da01bbe29a96b7c8f26c5d6ea60da0bdb0180",
+  "PySide6/plugins/styles/qmodernwindowsstyle.dll": "df7b9c50d347723efbb47a1efaf558667ec7ae83b107ac90481c30c52f84c0cb",
+  "PySide6/pyside6.abi3.dll": "16369f69cc6c675b15dc8526e0e865fc9d19982a148abb3e0cf5aae5e19adf02",
+  "PySide6/Qt6Core.dll": "c79dae034de782ef215332da7ccd8d76448f7b91b8f7e6ee30be93d5a80c0da8",
+  "PySide6/Qt6Gui.dll": "42a0bd1804388dd7629afa8aa3fc9f5af80dd614ddacb4b6a197a1e9c2e1b4ba",
+  "PySide6/Qt6Svg.dll": "df3333f0846930a1b37161188b4d7724ecb1a4f04037c462c1e8183bb8de3947",
+  "PySide6/Qt6Widgets.dll": "96d145dffc5055c4e7336912d1d6f15e1491b288b4f02f0242562f67b205979d",
+  "PySide6/QtCore.pyd": "a5d8e3e45e6cee0d30944c57e12f32b95b7f18e50489af777d94d1ce80831abd",
+  "PySide6/QtGui.pyd": "57fcf3f8669be32c292076eef7babb96a499b6c3d643ba2a327eace9f089dfc6",
+  "PySide6/QtWidgets.pyd": "1d7f750bad70bfb903112d883c03b9bed623164981842de07f6aaf33a17d53b6",
+  "shiboken6/Shiboken.pyd": "42943e7cc520270b4fdb5524edb28006f56ea3fd687b17d213be543f04887987",
+  "shiboken6/shiboken6.abi3.dll": "26944fbc8c4341e8a18904d7c6c3d3857dd4927732f12af7706452126e3ad40c"
+}

@@ -1,0 +1,16 @@
+{
+  "status": "controlled onedir validation passed",
+  "application_source_commit": "eec60b5df6b9e32b2a8880d6cccc90302dec9437",
+  "native_qt_files": 17,
+  "native_total": 26,
+  "binding_support_modules": 2,
+  "app_files": 141,
+  "exe_sha256": "0530eed12f9379c3cdaaaa50f65b4a3543479c9f701da0aba401a214954bd64b",
+  "manifest_sha256": "0f067d16e2ccc4dae932ec34f09fc1ad15db699395620ead35bac3cfb70b64f3",
+  "source_code_checks": "controlled binding embedded matches; full PYZ screen retained for review",
+  "pyz_modules": 159,
+  "pyz_unresolved": [],
+  "labs_per_smoke": 76,
+  "public_redistribution": "HOLD",
+  "installer_created": false
+}

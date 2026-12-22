@@ -1,0 +1,38 @@
+[
+  {
+    "module": "PySide6",
+    "status": "compiled source match",
+    "candidates": [
+      {
+        "origin": "controlled CMake package site",
+        "source_path_within_origin": "PySide6/__init__.py",
+        "source_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+        "declared_spdx": [],
+        "matching_optimize_levels": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "archive_code_sha256": "af991b926cd7fc1426601e7aa1797877e106a40baf572cb857d7410b2c7f37c4"
+  },
+  {
+    "module": "shiboken6",
+    "status": "compiled source match",
+    "candidates": [
+      {
+        "origin": "controlled CMake package site",
+        "source_path_within_origin": "shiboken6/__init__.py",
+        "source_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+        "declared_spdx": [],
+        "matching_optimize_levels": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "archive_code_sha256": "84e832085a20e3e72784b036af3d1a97ea86fa65e7f231f6b444d17fda17a8e5"
+  }
+]

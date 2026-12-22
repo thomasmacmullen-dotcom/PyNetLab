@@ -48,9 +48,24 @@ additional native payload files. A passing local test is not a Windows pass.
 
 ## Subsequent gate
 
+**Verified 2026-12-22:** [Stage D1 run 51094128902](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51094128902)
+and the separate regression workflow passed. Artifact 17565026808 matched
+its recorded SHA-256. The [durable reconciliation](license-evidence/rc5-d1-evidence-audit.json)
+records all 17 controlled native hashes, nine unchanged CPython hashes,
+19 observed startup module paths/hashes (all six bindings), 159/159 PYZ
+source matches (including both CMake-built binding package initializers),
+14 binding-build and seven freezer wheel hash matches, and both 76-lab
+smoke reports. The controlled source regression log reports 380 passing
+tests. The 141 new app-manifest paths match RC4's path set; 19 byte hashes
+differ, comprising the new executable, 17 Qt/binding native files, and
+base_library.zip. The latter and the new CArchive still need a complete
+version-specific source screen for the actual evaluation candidate.
+
 A successful D1 run is a recipe validation milestone, not an installer
-release. Verify the resulting records; prepare component notices, precise
-source-delivery evidence and installer prerequisites; then rebuild and
-validate the RC5 Controlled Evaluation installer in a gated workflow.
+release. The retained evidence was reviewed, but the actual binary bytes
+were not exported. Prepare component notices, precise source-delivery
+evidence and installer prerequisites; then rebuild and validate the
+RC5 Controlled Evaluation installer in a gated workflow. Verify the
+exact new manifest and full embedded contents rather than reusing D1 hashes.
 Public release remains source-only until the exact candidate passes
 installer acceptance and qualified licensing review.

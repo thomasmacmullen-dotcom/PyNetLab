@@ -1,0 +1,26 @@
+{
+  "candidates": [
+    {
+      "matching_sections": [
+        ".data",
+        ".fptable",
+        ".pdata",
+        ".reloc",
+        ".text"
+      ],
+      "sha256": "a01970f0da2a7130097dabf370144e9c3e131e694e0da62cb554f61bad8856f0",
+      "text_matches": true,
+      "wheel_bootloader": "Windows-64bit-intel/runw.exe"
+    }
+  ],
+  "frozen_pe_section_hashes": {
+    ".data": "8148ddc2a533e179fc88c07354adf34ed86333daaebd0891e86993c082233de5",
+    ".fptable": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+    ".pdata": "76d215d188c2739fa2991be73942f6552065d66409fd48a98c8ed6c84bbd12fd",
+    ".rdata": "22499f82910cc153c91b37d065aeb1ffa95d4dc45092c388cd0e142349f4e53d",
+    ".reloc": "977618f629e78ac49a41fc8407054bc51db7413ba82183c901835b7731d2a79e",
+    ".rsrc": "df09f6fc3b5c5a96ffb9d81bcb9e048f6ab7ba6fb6322940b1cf187e84b3f8ec",
+    ".text": "1180a0bbf2679ba2720454c832cc6b01ea5bbeaee37609b47ddc1bf806e7d9da"
+  },
+  "limits": "section matching is partial evidence, not exact compiler or complete installer-engine provenance"
+}

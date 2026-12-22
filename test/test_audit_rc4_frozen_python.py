@@ -27,6 +27,24 @@ class AuditTests(unittest.TestCase):
                              [("known", self.root)])
         self.assertEqual(row["status"], "unresolved source correspondence")
 
+    def test_fake_module_root_and_declared_header(self):
+        site = self.root / "site"
+        fake = site / "PyInstaller" / "fake-modules"
+        package = fake / "_pyi_rth_utils"
+        package.mkdir(parents=True)
+        source = b"# SPDX-License-Identifier: Apache-2.0\nx = 1\n"
+        (package / "__init__.py").write_bytes(source)
+        (package / "qt.py").write_bytes(source)
+        for module, relative in [("_pyi_rth_utils", "_pyi_rth_utils/__init__.py"),
+                                 ("_pyi_rth_utils.qt", "_pyi_rth_utils/qt.py")]:
+            code = compile(source, "frozen", "exec")
+            self.assertEqual(a.compare_code(module, code, [("site", site)])["status"],
+                             "unresolved source correspondence")
+            row = a.compare_code(module, code, [("site", site), ("fake", fake)])
+            self.assertEqual(row["status"], "compiled source match")
+            self.assertEqual(row["candidates"][0]["source_path_within_origin"], relative)
+            self.assertEqual(row["candidates"][0]["declared_spdx"], ["Apache-2.0"])
+
     def test_namespace_and_unknown(self):
         self.assertEqual(a.compare_code("foo", None, [])["status"], "namespace/no embedded code")
         self.assertEqual(a.compare_code("foo", b"code", [])["status"], "unexpected embedded object")

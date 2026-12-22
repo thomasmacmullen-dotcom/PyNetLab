@@ -109,19 +109,42 @@ runtime hooks transform code, and unmatched entries require follow-up.
 
 ## Status and decision
 
-At preparation time all seven audit preflight unit tests and five notice collector regression tests passed locally.
-Windows Stage C has not yet completed, and Stage B remains a separate
-running or subsequent validation. Neither functional replacement nor this
-inventory proves complete license applicability, equivalent access or legal
-compliance. Do not publish RC4 or a new native installer.
+**2026-12-22 evidence reconciliation:** [Stage B run 51076279818](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51076279818)
+and [Stage C run 51071325538](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51071325538)
+both completed successfully. Both artifact ZIP SHA-256 digests, the frozen
+installer and manifest, the three source archive identities and the nine
+wheel identities were checked against the retained records. See the
+[combined evidence audit](license-evidence/rc4-stage-b-c-evidence-audit.json)
+for the detailed results and individual member hashes.
 
-Next: review both actual Windows result artifacts; resolve the unmatched
-embedded modules and static inputs; refine notice collection, retain exact
-corresponding-source packages and scripts from a controlled packaging build
-if upstream wheel provenance cannot be established; validate the new
-candidate on clean Windows 10/11 systems. A qualified licensing reviewer
-must resolve the Windows-specific Microsoft terms in the actual Python
-notice and the Qt/PySide LGPL/GPL obligations before approving the exact
-hash-identified release. See [Qt LGPL guidance](https://www.qt.io/development/open-source-lgpl-obligations),
+- Stage B: all 17 replacement hashes differ from the originals. All six
+  native binding files and eight Qt C++ files were observed at native
+  startup. Three rebuilt plugins were not individually observed in that
+  startup trace. All 19 observed native module hashes agree with the expected
+  staged payload, all four source marker hashes and exported symbols were
+  checked, and native/offscreen smoke results report 76 labs each. The
+  original manifest and 124 other paths were reported unchanged; the frozen
+  executable's embedded Python support was not rebuilt.
+- Stage C: all nine CPython native identities matched; 157 of 159 PYZ modules,
+  all 155 base-library modules, and all nine non-PYZ CArchive script/module
+  entries matched candidate source code. The bootloader's text and four other
+  PE sections matched the pinned-wheel candidate, not its entire PE file.
+  All 40 notice candidate hashes reconciled with the retained RC4 notice
+  tree; eight are code/non-notice files.
+- Remaining two unresolved PYZ modules: `_pyi_rth_utils` and
+  `_pyi_rth_utils.qt`. Earlier lookup omitted PyInstaller's
+  `fake-modules` directory. The audit now searches that exact wheel-owned
+  location and records each candidate's relative source path and any
+  declared SPDX header. A fresh Windows run must verify the code matches;
+  a source header alone does not settle the scope of the PyInstaller
+  bootloader exception. Retain the actual 6.16.0 COPYING text and review
+  those two embedded helpers specifically before distribution.
+
+Neither functional replacement nor this inventory proves complete license
+applicability, equivalent access or legal compliance. Do not publish RC4 or
+a new native installer. The [controlled candidate plan](WINDOWS_CONTROLLED_CANDIDATE_PLAN.md)
+describes the next engineering phase and release gates.
+
+See [Qt LGPL guidance](https://www.qt.io/development/open-source-lgpl-obligations),
 [Python license](https://docs.python.org/3.11/license.html) and
 [PyInstaller licensing](https://pyinstaller.org/en/v6.16.0/license.html).

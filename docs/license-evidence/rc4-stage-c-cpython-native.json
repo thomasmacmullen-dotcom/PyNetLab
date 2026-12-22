@@ -1,0 +1,72 @@
+{
+  "audit_python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "files": [
+    {
+      "matching_audit_python_paths": [
+        "DLLs/_bz2.pyd"
+      ],
+      "path": "_internal/_bz2.pyd",
+      "sha256": "00b8ca9a338d2b47285c9e56d6d893db2a999b47216756f18439997fb80a56e3"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/_decimal.pyd"
+      ],
+      "path": "_internal/_decimal.pyd",
+      "sha256": "980a63f2b39cf16910f44384398e25f24482346a482addb00de42555b17d4278"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/_lzma.pyd"
+      ],
+      "path": "_internal/_lzma.pyd",
+      "sha256": "f5e01b516c2c23035f7703e23569dec26c5616c05a929b2580ae474a5c6722c5"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/_socket.pyd"
+      ],
+      "path": "_internal/_socket.pyd",
+      "sha256": "a19e3c7c03ef1b5625790b1c9c42594909311ab6df540fbf43c6aa93300ab166"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/_uuid.pyd"
+      ],
+      "path": "_internal/_uuid.pyd",
+      "sha256": "e6aa7f1637e211251c9d6f467203b2b6d85e5bc2d901699f2a55af637fa89250"
+    },
+    {
+      "matching_audit_python_paths": [
+        "python3.dll"
+      ],
+      "path": "_internal/python3.dll",
+      "sha256": "db84bc052cfb121fe4db36242ba5f1d2c031b600ef5d8d752cf25b7c02b6bac6"
+    },
+    {
+      "matching_audit_python_paths": [
+        "python311.dll"
+      ],
+      "path": "_internal/python311.dll",
+      "sha256": "0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/select.pyd"
+      ],
+      "path": "_internal/select.pyd",
+      "sha256": "bae0974390945520eb99ab32486c6a964691f8f4a028ac408d98fa8fb0db7d90"
+    },
+    {
+      "matching_audit_python_paths": [
+        "DLLs/unicodedata.pyd"
+      ],
+      "path": "_internal/unicodedata.pyd",
+      "sha256": "37c68617fa02a2cadced17ef724e2d450ef12a8a37215da789a4679fde1c5c02"
+    }
+  ],
+  "libmpdec_version": "2.5.1",
+  "note": "Runtime version markers belong to audit Python. Interpret for RC4 only when relevant native hash matches.",
+  "unicode_version": "14.0.0",
+  "zlib_runtime": "1.3.1"
+}

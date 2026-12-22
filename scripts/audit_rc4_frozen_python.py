@@ -98,7 +98,16 @@ def compare_code(name, code, roots):
                     matched.append(level)
             except (SyntaxError, ValueError):
                 continue
-        candidates.append({"origin": origin, "source_sha256": digest_bytes(src),
+        # Preserve the declared source header separately from the bytecode
+        # comparison. A declaration is evidence, not an interpretation of
+        # which license/exception applies to the frozen executable.
+        spdx = [line.split("SPDX-License-Identifier:", 1)[1].strip()
+                for line in src.decode("utf-8", errors="replace").splitlines()[:40]
+                if "SPDX-License-Identifier:" in line]
+        relpath = next(path.relative_to(root).as_posix() for label, root in roots
+                       if label == origin and path.is_relative_to(root))
+        candidates.append({"origin": origin, "source_path_within_origin": relpath,
+                           "source_sha256": digest_bytes(src), "declared_spdx": spdx,
                            "matching_optimize_levels": matched})
     return {"module": name, "status": ("compiled source match" if any(
         c["matching_optimize_levels"] for c in candidates) else "unresolved source correspondence"),
@@ -187,8 +196,16 @@ def audit(args):
         report["matched_notice_files"] = len(notices)
         stdlib = Path(sysconfig.get_path("stdlib"))
         site = Path(sysconfig.get_path("purelib"))
+        # PyInstaller exposes these runtime helpers through its fake-modules
+        # analysis path, not the ordinary site-packages import root. They are
+        # embedded in the PYZ under _pyi_rth_utils, without the PyInstaller
+        # package prefix. Search this exact wheel-owned directory too.
+        fake_modules = Path(PyInstaller.__file__).parent / "fake-modules"
+        if not fake_modules.is_dir():
+            raise ValueError("Verified PyInstaller wheel missing fake-modules directory")
         roots = [("CPython 3.11.9 stdlib", stdlib), ("verified wheel installation", site),
-                 ("pinned frozen PyNetLab source checkout", args.app_source.resolve())]
+                 ("pinned frozen PyNetLab source checkout", args.app_source.resolve()),
+                 ("verified PyInstaller fake-modules", fake_modules)]
         archive = CArchiveReader(str(app / "PyNetLab.exe"))
         carchive = []
         pyz_rows = []

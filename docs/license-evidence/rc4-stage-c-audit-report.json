@@ -1,0 +1,30 @@
+{
+  "application_removed": true,
+  "base_library_files": 155,
+  "copyright_notice_candidates": 40,
+  "cpython_native_count": 9,
+  "cpython_native_matched": 9,
+  "explicit_limit": "no source completeness, replacement, or legal approval asserted",
+  "installer_sha256": "60e729d18258545de8b605a8ed25c05bcd3aa88dde336ce8f40ce09e34f0245b",
+  "manifest_sha256": "c61d511815536c714f7cda5652294e8445c43a690c8b2d8b1c8e24b470ef63a9",
+  "matched_notice_files": 40,
+  "public_redistribution": "HOLD",
+  "pyz_module_count": 159,
+  "pyz_unresolved": [
+    "_pyi_rth_utils",
+    "_pyi_rth_utils.qt"
+  ],
+  "status": "audit completed; unresolved candidates require review",
+  "verified_app_files": 141,
+  "wheel_hashes": {
+    "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07",
+    "altgraph-0.17.5-py2.py3-none-any.whl": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+    "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "pefile-2023.2.7-py3-none-any.whl": "da185cd2af68c08a6cd4481f7325ed600a88f6a813bad9dea07ab3ef73d8d8d6",
+    "pyinstaller-6.16.0-py3-none-win_amd64.whl": "bc10eb1a787f99fea613509f55b902fbd2d8b73ff5f51ff245ea29a481d97d41",
+    "pyinstaller_hooks_contrib-2026.11-py3-none-any.whl": "20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b",
+    "pywin32_ctypes-0.2.3-py3-none-any.whl": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8",
+    "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "shiboken6-6.8.3-cp39-abi3-win_amd64.whl": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f"
+  }
+}

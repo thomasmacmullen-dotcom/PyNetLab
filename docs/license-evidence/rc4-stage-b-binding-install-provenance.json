@@ -1,0 +1,36 @@
+{
+  "method": "upstream build --skip-packaging; native CMake installed outputs only",
+  "install_root": "C:\\pnlb\\src\\pyside-setup-everywhere-src-6.8.3\\build\\venva\\install",
+  "files": [
+    {
+      "target": "_internal/PySide6/QtCore.pyd",
+      "source": "Lib/site-packages/PySide6/QtCore.pyd",
+      "sha256": "19f92fd8dfb086081df61f292799757469c4ebcccd548c59984b15f24454978f"
+    },
+    {
+      "target": "_internal/PySide6/QtGui.pyd",
+      "source": "Lib/site-packages/PySide6/QtGui.pyd",
+      "sha256": "4f7ea57f29ce62291daee1fd3b4be56d9d7056d2e01a6b3b576921f1f49dfa3f"
+    },
+    {
+      "target": "_internal/PySide6/QtWidgets.pyd",
+      "source": "Lib/site-packages/PySide6/QtWidgets.pyd",
+      "sha256": "fb00dd78aa46123ff69ded2e3024085ed241f8d232bfebc704d708135ab136dc"
+    },
+    {
+      "target": "_internal/PySide6/pyside6.abi3.dll",
+      "source": "bin/pyside6.abi3.dll",
+      "sha256": "0f122c7759aba6f719d3837a3859105cf1b55a9fe8a936674d91faabdf82d666"
+    },
+    {
+      "target": "_internal/shiboken6/Shiboken.pyd",
+      "source": "Lib/site-packages/shiboken6/Shiboken.pyd",
+      "sha256": "c8ae514d21ca6783d51219a4f86cca1ee81da4a7cd08ef8b0c8569229908e691"
+    },
+    {
+      "target": "_internal/shiboken6/shiboken6.abi3.dll",
+      "source": "bin/shiboken6.abi3.dll",
+      "sha256": "ea605b857887887aea5f48ebcedf774cf260d03109748288d6aab2f6a8ff7ceb"
+    }
+  ]
+}

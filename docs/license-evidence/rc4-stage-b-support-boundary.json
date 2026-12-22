@@ -1,0 +1,6 @@
+{
+  "frozen_executable_sha256": "878b4cd3fe2bdc7eb77c8833bf0a6078daf563d8bbdb778e472a77813c9ff1df",
+  "external_binding_non_native_paths": [],
+  "embedded_python_support": "unchanged; not validated as independently rebuilt",
+  "next": "inspect PYZ and package against controlled build before release"
+}

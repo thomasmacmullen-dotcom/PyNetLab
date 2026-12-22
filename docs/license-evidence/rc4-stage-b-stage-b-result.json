@@ -1,0 +1,81 @@
+{
+  "status": "stage B native functional replacement passed; not license clearance",
+  "scope": "all 17 external Qt/PySide/Shiboken native files; frozen Python code unchanged",
+  "public_redistribution": "HOLD",
+  "installer_sha256": "60e729d18258545de8b605a8ed25c05bcd3aa88dde336ce8f40ce09e34f0245b",
+  "manifest_sha256": "c61d511815536c714f7cda5652294e8445c43a690c8b2d8b1c8e24b470ef63a9",
+  "baseline_smoke": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replacement_offscreen": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replacement_windows": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replaced_cpp_binaries": 11,
+  "replaced_binding_binaries": 6,
+  "original_payload_unchanged": true,
+  "unchanged_manifest_entries": 124,
+  "embedded_python_support": "unchanged; controlled packaging pending"
+}

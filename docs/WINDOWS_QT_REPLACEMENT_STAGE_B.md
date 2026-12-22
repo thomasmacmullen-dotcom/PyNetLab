@@ -46,6 +46,31 @@ actual resolved dependencies, commands, flags, CMake caches and logs
 are retained. The build focuses on Core, Gui and Widgets with limited API.
 This is a candidate compatible recipe, not an exact vendor recipe.
 
+### Stage B retry: native-only build correction (2026-12-22)
+
+[Initial Stage B run 51067635206](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51067635206)
+failed at the PySide6 wheel-package preparation step after the six required
+native binding files had linked. The verified retained diagnostics
+(artifact 17554205426, SHA-256
+`212ada82626c65e5fbfefced60fac0bda9982bee2c6a745adb44ccfcbcf78dce`)
+identify WinError 3 for the missing optional `install/plugins/designer`
+directory. The two binding CMake caches confirm the same install prefix.
+No replacement runtime test had started, so this is neither an observed
+ABI failure nor a functional PASS.
+
+The retry uses the upstream PySide 6.8.3 `setup.py build --skip-packaging`
+option to keep the actual CMake build and installation while omitting
+wheel assembly. The script reads only the unique controlled
+`build/<environment>/install` prefix: the two shared DLLs from `bin`
+and the four PYD extensions from `Lib/site-packages/PySide6` and
+`Lib/site-packages/shiboken6`. It rejects missing, ambiguous, escaping,
+duplicate, or stock-file substitutions, checks both DLL export markers,
+and records the exact installed source paths and SHA-256 digests in
+`binding-install-provenance.json`. No fake Designer directory, wheel
+fallback, or application code modification is involved. The existing
+17-file replacement and unchanged-payload tests remain required.
+The Windows retry must pass before Stage B can be accepted.
+
 The test:
 
 1. Verifies the frozen installer SHA-256, the 141-entry application payload

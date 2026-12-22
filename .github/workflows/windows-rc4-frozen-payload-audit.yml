@@ -1,0 +1,72 @@
+name: RC4 frozen Python payload and notices audit (Stage C)
+on:
+  push:
+    branches: [windows-rc4-payload-license-audit]
+    paths:
+      - '.github/workflows/windows-rc4-frozen-payload-audit.yml'
+      - 'scripts/audit_rc4_frozen_python.py'
+      - 'test/test_audit_rc4_frozen_python.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  frozen-payload-audit:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Run audit preflight tests
+        run: python -m unittest discover -s test -p test_audit_rc4_frozen_python.py -v
+      - name: Retrieve exact RC4 source checkout
+        uses: actions/checkout@v4
+        with:
+          ref: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+          path: frozen-source
+          persist-credentials: false
+      - name: Retrieve frozen RC4 installer and notice evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC4-Evaluation
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/installer
+      - name: Retrieve retained RC4 wheel lock
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC4-upstream-source-candidates
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/source
+      - name: Audit frozen RC4 using hash-pinned wheels
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'WHEEL_LOCK.txt')
+          $installer = @(Get-ChildItem 'evaluation-input/installer' -Recurse -File -Filter 'PyNetLab-1.0.0-Windows-x64-Installer-RC4-Evaluation.exe')
+          $manifest = @(Get-ChildItem 'evaluation-input/installer' -Recurse -File -Filter 'PyNetLab-1.0.0-windows-x86_64-bundle-manifest.json')
+          $notices = @(Get-ChildItem 'evaluation-input/installer' -Recurse -Directory -Filter 'RC4-notice-evidence')
+          if ($lock.Count -ne 1 -or $installer.Count -ne 1 -or $manifest.Count -ne 1 -or $notices.Count -ne 1) { throw 'Frozen audit inputs missing or ambiguous' }
+          python -m venv audit-venv
+          $py = Join-Path $pwd 'audit-venv\Scripts\python.exe'
+          & $py -m pip download --require-hashes --no-deps --only-binary=:all: -r $lock[0].FullName -d audit-wheels
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip install --no-index --find-links audit-wheels --require-hashes --no-deps --force-reinstall -r $lock[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py scripts/audit_rc4_frozen_python.py --installer $installer[0].FullName --manifest $manifest[0].FullName --retained-notices $notices[0].FullName --wheels audit-wheels --install C:\pnlc-audit --evidence payload-audit-evidence --app-source frozen-source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain audit evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC4-Frozen-Payload-Audit-Evidence
+          path: |
+            payload-audit-evidence/*.json
+            payload-audit-evidence/*.log
+          retention-days: 30
+          if-no-files-found: warn

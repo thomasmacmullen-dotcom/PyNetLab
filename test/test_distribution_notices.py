@@ -34,6 +34,15 @@ class DistributionNoticesTests(unittest.TestCase):
             self.assertTrue(build.is_notice_path(Path(path)), path)
         self.assertFalse(build.is_notice_path(Path("pkg/QtCore.pyd")))
 
+    def test_excludes_source_and_cache_inside_license_named_package(self):
+        for path in ("packaging/licenses/__init__.py", "packaging/licenses/_spdx.py",
+                     "packaging/licenses/__pycache__/_spdx.cpython-311.pyc",
+                     "pkg.dist-info/licenses/__pycache__/LICENSE.txt", "pkg/LICENSE.py"):
+            self.assertFalse(build.is_notice_path(Path(path)), path)
+        for path in ("pkg.dist-info/licenses/LICENSE", "pkg/licenses/NOTICE.txt",
+                     "pkg/sbom/qtbase.json", "pkg/LICENSE.md"):
+            self.assertTrue(build.is_notice_path(Path(path)), path)
+
     def test_copies_underscore_named_distribution_notices(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -57,3 +66,4 @@ class DistributionNoticesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

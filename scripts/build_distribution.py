@@ -46,6 +46,12 @@ def normalized_distribution_name(name):
 
 def is_notice_path(relative):
     parts = [part.lower() for part in relative.parts]
+    # A package called "licenses" can contain executable Python modules and
+    # caches rather than license texts (e.g. packaging.licenses._spdx).
+    # Keep actual notice/SBOM candidates, not unrelated implementation code.
+    # Embedded copyright headers require separate component/source review.
+    if not parts or "__pycache__" in parts or Path(parts[-1]).suffix in {".py", ".pyc", ".pyo"}:
+        return False
     return (parts[-1].startswith(("license", "licence", "copying", "notice",
                                    "copyright", "lgpl", "gpl", "authors"))
             or any(part in {"licenses", "licences", "sbom", "copyrights"}
@@ -184,3 +190,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

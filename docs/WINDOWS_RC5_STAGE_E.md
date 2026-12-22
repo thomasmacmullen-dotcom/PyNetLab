@@ -78,9 +78,13 @@ not the replacement DLL bytes separately (the workflow retained evidence
 only); the embedded executable was not relinked. Legal compliance, complete
 corresponding source, and real desktop acceptance remain unapproved.
 
-## E2: manual Windows acceptance (pending)
+## E2: manual Windows acceptance (ready for maintainer testing)
 
-Use the [hash-specific checklist](WINDOWS_RC5_MANUAL_ACCEPTANCE.md).
+Use the [hash-specific checklist](WINDOWS_RC5_MANUAL_ACCEPTANCE.md) and
+[Stage E2 acceptance test record](WINDOWS_RC5_STAGE_E2_TEST_RECORD.md).
+The record contains read-only Windows preflight commands, 11 desktop checks,
+a clean Windows 10/11 runtime matrix and a maintainer report. No results have
+been recorded as passed; testing requires actual Windows systems.
 Record the actual Windows version, runtime and installation permissions,
 installer SHA-256, individual outcome and observations for each test.
 Perform clean Windows 10 and 11 x64 prerequisite/repeat-installer tests

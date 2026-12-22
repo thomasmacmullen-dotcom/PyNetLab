@@ -20,6 +20,13 @@ Microsoft Visual C++ v14 x64 runtime 14.44.35207 or newer is required;
 the installer does not bundle or install it. Use Microsoft's official
 runtime distribution if needed.
 
+## Acceptance record
+
+Use the [Stage E2 test record](WINDOWS_RC5_STAGE_E2_TEST_RECORD.md) for read-only
+PowerShell preflight, test-by-test observations, a clean-VM matrix and a
+maintainer report. Record actual results only. The test record starts with
+NOT RUN entries and does not itself complete E2.
+
 ## Maintainer desktop acceptance
 
 | Check | Expected result | Result |

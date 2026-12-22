@@ -67,6 +67,10 @@ manifest in a separate checksum-verified ZIP, with no installer rebuild
 or changed source archive. Future companion packaging should include the
 hidden workflow explicitly or archive it before artifact upload.
 
+The corrected repair job succeeded; all 44 original source files and the
+complete downloaded companion archive were verified. See [Stage E](WINDOWS_RC5_STAGE_E.md)
+for exact artifact identities, replacement validation and remaining gates.
+
 Use the [hash-specific manual acceptance checklist](WINDOWS_RC5_MANUAL_ACCEPTANCE.md).
 
 After evidence review, the maintainer must verify the exact hash-identified

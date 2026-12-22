@@ -1,0 +1,97 @@
+# Stage E: RC5 acceptance and release disposition
+
+**Public Windows binary distribution HOLD.** This stage is bound to the
+unchanged unsigned RC5 evaluation installer SHA-256
+`083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
+from [D2](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51110131959).
+
+## Source companion correction (verified)
+
+The initial completeness-correction job failed at setup-python because
+Ubuntu 26.04 did not offer Python 3.11.9. The correction only handles ZIP
+archives and hashes, not Python runtime code; it now uses the system Python
+on ubuntu-24.04. The [corrected run 51140643346](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51140643346)
+passed. Its [complete companion artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51140643346/artifacts/17580513590)
+was downloaded and independently verified:
+
+- Actions outer ZIP SHA-256: `41228e129ca7e7df2432d957b8c04d449d54434160d8984611e636abf7cc1fae`.
+- Complete inner ZIP SHA-256: `9ca9fe5eb3d61e401c4d63759265a3d39307abf744296c8c051f51d7ad1fffad`.
+- Original manifest SHA-256: `9ff5a394d9296198f7ae714dfaa95ed3c2c2f4c51eadc08cbb519f49d4584027`.
+- Every one of the 44 original member hashes, including the hidden workflow
+  recovered from the original build checkout, matched the manifest.
+- No RC5 installer file was regenerated or modified.
+
+The Actions artifact is temporary, with an expiry of 2027-01-21. It is
+not a durable recipient distribution mechanism.
+
+## E1: actual RC5 native replacement (automated, pending)
+
+The new workflow retrieves the exact D2 installer, both D2 manifests,
+and the corrected source companion, and checks immutable hashes before
+building. The source inputs are those retained for D2; the binding build
+uses the exact companion's hash-pinned lock. It rebuilds Qt and PySide/Shiboken
+on Windows independently using the recorded compiler version and Qt
+configuration, reusing four previously validated source marker patches.
+The patches retain their historic RC4 marker symbol names; their presence
+in the new libraries proves they are not the unmodified D2 outputs.
+
+The workflow installs the original RC5 only in a disposable runner,
+checks all 227 installed files and all 141 application files, and makes
+a separate application copy. The baseline and replacement copies must
+pass both native Windows and offscreen smoke tests (76 labs in each).
+All 17 external native Qt/PySide/Shiboken files must change, while all
+124 other application files, including the executable and nine CPython
+native files, remain unchanged. It validates the paths/hashes of the
+observed loaded modules, requiring all six bindings. The independent
+CMake install's two embedded binding support-package source files
+must also match the D2 source-screen hashes. This is a source-byte
+comparison, not a demonstration of replacing or relinking embedded code.
+
+The original installed payload is rechecked; uninstall must remove its
+files and shortcut but preserve a project sentinel outside the installation.
+Only logs, hashes, configurations, marker patches and results are uploaded.
+No altered application, installer, release, tag or main branch is published.
+A successful run will establish a compatible native functional replacement
+on the runner, not legal compliance, complete source correspondence or
+real desktop acceptance.
+
+## E2: manual Windows acceptance (pending)
+
+Use the [hash-specific checklist](WINDOWS_RC5_MANUAL_ACCEPTANCE.md).
+Record the actual Windows version, runtime and installation permissions,
+installer SHA-256, individual outcome and observations for each test.
+Perform clean Windows 10 and 11 x64 prerequisite/repeat-installer tests
+in disposable VMs. Do not mark unperformed items as passed.
+
+## E3: final source, notices and distribution review (pending)
+
+The [installed source and notice review](../packaging/RC5_SOURCE_AND_NOTICE_REVIEW.md)
+is a starting inventory and not a final conclusion. For every applicable
+component, record the binary or embedded path, version, source/archive
+hash, actual linked/static/generated input evidence, license text and
+notice delivery or rights disposition. In particular:
+
+| Review area | Existing evidence | Outstanding disposition |
+| --- | --- | --- |
+| Qt 6.8.3 and PySide/Shiboken | Controlled source archives, locks, local CMake outputs and configurations; E1 workflow pending | Confirm applicable terms, all generated/build inputs, full replacement/relinking materials including embedded support, recipient instructions and durable source delivery |
+| Qt third-party inputs | 65 descriptor candidates and actual configure summaries | Determine which static, linked and generated inputs are present; verify their version-specific notices and source coverage individually |
+| CPython 3.11.9 | Nine native identities, standard library source screen, Python license candidate | Review incorporated zlib, bzip2, libmpdec, XZ/liblzma and Unicode/data licenses against actual bundled files |
+| PyInstaller 6.16.0 | Pinned wheel identity, embedded helper audit and PE-section screen | Review bootloader/runtime hook terms, Apache-2.0 helper notices and exact bootloader source correspondence |
+| Inno Setup 6.7.1 | Exact compiler hash/version and notice candidate | Review bundled installer-engine rights and notice/source requirements, not merely the compiler identity |
+| Microsoft compiler/runtime | Actual v14.44.35207 toolchain and external x64 runtime floor | Review compiler/redistribution terms and prerequisite policy; verify supported deployment on actual systems |
+
+Reference official [Qt LGPL guidance](https://www.qt.io/development/open-source-lgpl-obligations),
+[Python license](https://docs.python.org/3.11/license.html),
+[PyInstaller licensing](https://pyinstaller.org/en/v6.16.0/license.html), and
+[Microsoft runtime guidance](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+The exact version-specific license texts and source archives, not this
+summary, must support each disposition. No pending item implies approval.
+
+## E4: release gate (HOLD)
+
+Require independently reviewed E1 evidence, a documented manual acceptance
+record, resolved E3 notices/source/relinking/rights dispositions, a durable
+recipient delivery mechanism, qualified license review of the exact final
+candidate, and explicit maintainer approval. A revised candidate must be
+hash-bound and revalidated as appropriate. Do not publish a public Windows
+binary until all gates are satisfied.

@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "original_manifest_sha256": "9ff5a394d9296198f7ae714dfaa95ed3c2c2f4c51eadc08cbb519f49d4584027",
+  "original_source_artifact": 17572281700,
+  "original_installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+  "installer_changed": false,
+  "restored_path": "recipe/.github/workflows/windows-rc5-controlled-d2.yml",
+  "restored_path_sha256": "6d517c02063f40d3d3ab1a87b9fcfcd6a77c357489ae2d51640607a8aa2f2289",
+  "verified_files": 44,
+  "zip_sha256": "9ca9fe5eb3d61e401c4d63759265a3d39307abf744296c8c051f51d7ad1fffad",
+  "public_redistribution": "HOLD"
+}

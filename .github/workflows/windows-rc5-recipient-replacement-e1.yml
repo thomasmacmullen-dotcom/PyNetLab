@@ -1,0 +1,71 @@
+name: RC5 actual installer native replacement (Stage E1)
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-recipient-replacement-e1.yml'
+      - 'scripts/validate_rc5_replacement.py'
+      - 'test/test_rc5_replacement.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rc5-recipient-replacement:
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Run replacement preflight tests
+        run: |
+          python -m unittest discover -s test -p "test_rc5*.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s test -p "test_qt_*replacement.py" -v
+      - name: Retrieve exact RC5 installer (successful D2)
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC5-Controlled-Evaluation
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/installer
+      - name: Retrieve exact D2 application and installation manifests
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D2-Evidence
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/evidence
+      - name: Retrieve repaired 44-file native source and recipe companion
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete
+          run-id: 51140643346
+          github-token: ${{ github.token }}
+          path: evaluation-input/source
+      - name: Independently rebuild, replace and verify the immutable RC5 installer payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $installer = @(Get-ChildItem 'evaluation-input/installer' -Recurse -File -Filter 'PyNetLab-1.0.0-Windows-x64-Installer-RC5-Controlled-Evaluation.exe')
+          $companion = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete.zip')
+          $d1 = @(Get-ChildItem 'evaluation-input/evidence' -Recurse -File -Filter 'controlled-manifest.json')
+          $d2 = @(Get-ChildItem 'evaluation-input/evidence' -Recurse -File -Filter 'installed-payload-manifest.json')
+          if ($installer.Count -ne 1 -or $companion.Count -ne 1 -or $d1.Count -ne 1 -or $d2.Count -ne 1) { throw 'RC5 artifacts missing or ambiguous' }
+          python scripts/validate_rc5_replacement.py --installer $installer[0].FullName --companion $companion[0].FullName --d1 $d1[0].DirectoryName --d2 $d2[0].DirectoryName --work C:\pnle --evidence "${{ github.workspace }}\rc5-e1-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain diagnostic records only (no new binaries or release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E1-Recipient-Replacement-Evidence
+          path: rc5-e1-evidence/
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,26 @@
+PyNetLab 1.0.0 | Windows x64 Installer RC5 Controlled Evaluation
+
+This unsigned installer is an evaluation build for the maintainer's testing.
+Do not distribute it as a public release. The source-only v1.0 release remains
+the approved public release channel. Third-party licensing, notices, source
+delivery and final acceptance are still under review.
+
+RC5 uses a freshly compiled Qt, PySide6 and Shiboken stack. It requires
+64-bit Windows 10 or 11 and an independently installed Microsoft Visual C++
+v14 Redistributable (x64), at least the version required by this particular
+build. Setup will check the x64 registry and runtime files; it will not
+install the Microsoft runtime for you or require elevation for PyNetLab.
+
+Official Microsoft runtime guidance:
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+
+Keep PyNetLab.exe and its _internal directory together. Use writable working
+copies of labs and keep your personal projects outside the installer folder.
+Installation and Start Menu shortcuts are separate from RC4 and earlier
+evaluation versions.
+
+See dependency-notices, SOURCE_CANDIDATES.json, CONTROLLED_BUILD_INFO.json
+and the source-delivery and evaluation instructions. These are evidence
+candidates, not a statement of license compliance or public distribution
+approval. The evaluation artifact and source companion are temporary; they
+are not a durable public corresponding-source delivery mechanism.

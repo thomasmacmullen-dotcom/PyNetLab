@@ -1,0 +1,95 @@
+name: RC5 controlled evaluation installer (Stage D2)
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-controlled-d2.yml'
+      - 'scripts/build_rc5_installer.py'
+      - 'scripts/build_rc5_controlled.py'
+      - 'test/test_rc5_installer.py'
+      - 'packaging/windows_installer_rc5.iss'
+      - 'packaging/INSTALLER_RC5_EVALUATION.txt'
+      - 'packaging/RC5_SOURCE_AND_NOTICE_REVIEW.md'
+      - 'packaging/rc5-*-lock.txt'
+      - 'packaging/pynetlab_rc5_controlled.spec'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  controlled-rc5-installer:
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Run RC5 packaging, installer and replacement preflight tests
+        run: |
+          python -m unittest discover -s test -p "test_rc5*.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s test -p "test_qt_*replacement.py" -v
+      - name: Checkout exactly the frozen RC4 application source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+          path: frozen-source
+          persist-credentials: false
+      - name: Retrieve hash-bound source archives and locks
+        uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC4-upstream-source-candidates
+          run-id: 50914034309
+          github-token: ${{ github.token }}
+          path: evaluation-input/source
+      - name: Rebuild and validate the new application in this run
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $sources = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'SOURCE_CANDIDATES.json')
+          if ($sources.Count -ne 1) { throw 'Frozen source archives missing or ambiguous' }
+          python scripts/build_rc5_controlled.py --source-dir $sources[0].DirectoryName --app-source frozen-source --work C:\pnld --evidence "${{ github.workspace }}\rc5-d1-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Full embedded audit, compile RC5, install and uninstall with smoke tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sources = @(Get-ChildItem 'evaluation-input/source' -Recurse -File -Filter 'SOURCE_CANDIDATES.json')
+          if ($sources.Count -ne 1) { throw 'Frozen source archives missing or ambiguous' }
+          & C:\pnld\freeze\Scripts\python.exe scripts/build_rc5_installer.py --source-dir $sources[0].DirectoryName --app-source frozen-source --work C:\pnld --d1-evidence rc5-d1-evidence --evidence rc5-d2-evidence --output rc5-evaluation --companion rc5-source-companion
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain build and installer diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D2-Evidence
+          path: |
+            rc5-d1-evidence/
+            rc5-d2-evidence/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Retain exact native source and recipe evaluation companion
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion
+          path: rc5-source-companion/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Retain validated controlled evaluation installer (not a GitHub release)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC5-Controlled-Evaluation
+          path: |
+            rc5-evaluation/*Controlled-Evaluation.exe
+            rc5-evaluation/*Controlled-Evaluation.exe.sha256
+            rc5-d2-evidence/stage-d2-result.json
+          retention-days: 30
+          if-no-files-found: error

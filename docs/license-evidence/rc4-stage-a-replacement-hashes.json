@@ -1,0 +1,57 @@
+[
+  {
+    "path": "_internal/PySide6/Qt6Core.dll",
+    "before": "6965720757c87788c1701b236b8157270f3ea9b7d5eaf2d1297b21803fc3b000",
+    "after": "97e5774d89acd68b6133ed1e09b2ed771297cf516ecb02b33d47516a73cf9356"
+  },
+  {
+    "path": "_internal/PySide6/Qt6Gui.dll",
+    "before": "428e11074a3764184f06bd437779f483f5c754c8c8de5a6cda94d9ed108a4789",
+    "after": "a38ad737ab45cc9ecc08bcaff8347f661fe3a9d289e14058ce5e0601708260d6"
+  },
+  {
+    "path": "_internal/PySide6/Qt6Svg.dll",
+    "before": "92f4e42c483922ebe77fd620a8935a7cf4894c947809b5729e6c49f3be1f9fe5",
+    "after": "0102aa0b1d0e562cb58ec9326add27d9cd331624efab790b5cb6c8bddccf0587"
+  },
+  {
+    "path": "_internal/PySide6/Qt6Widgets.dll",
+    "before": "85023696a1f024a8af06736b50afa44395d7b9ecb6462284fc4bd6363f27510f",
+    "after": "2d2e53817040bc84893b4b40b48a2e9fe19a8a1f206fe483e2a7187bb14d5e18"
+  },
+  {
+    "path": "_internal/PySide6/plugins/iconengines/qsvgicon.dll",
+    "before": "baa0248836e27d91ad66397607b5280d2187fc75770f7876a68ec356956c5620",
+    "after": "046cdff65235d6905fd4fbce12a51e701058607cc8dfe427121750dd5f775db6"
+  },
+  {
+    "path": "_internal/PySide6/plugins/imageformats/qico.dll",
+    "before": "9b542b13094a4b4eb35845d0e0166b7c8e8146b4fddab855831d614dc2c18d85",
+    "after": "d9d0335127b3f37fbecb4aea3c9911c4db5c34892a8c8f9a9d13cfb8dd9bc122"
+  },
+  {
+    "path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
+    "before": "c3dcee56ec4df373c9f0261ac1e7fe76e9a7460b0658d0bdb02c5c42ab0171d1",
+    "after": "5c4a4f1ce9e1cfa0c0c6cbc01e82d2153720e4237529e79b03044fc8b4c09272"
+  },
+  {
+    "path": "_internal/PySide6/plugins/platforms/qminimal.dll",
+    "before": "63ce9866d9d02224695732c4f9778548e7037505ec0674b85b451a3d493f1abd",
+    "after": "1251e804494dfc0b6c10e049571d13abbdecdd646f9fb0300f439746f64ff16e"
+  },
+  {
+    "path": "_internal/PySide6/plugins/platforms/qoffscreen.dll",
+    "before": "9d797246a110199856ecb046f171959c3428313716a524a17f7d8aac865daf79",
+    "after": "96dd7467e0b97371b69c209ba0c8cc6ee9c9f467f716a00c9da8c307deb19240"
+  },
+  {
+    "path": "_internal/PySide6/plugins/platforms/qwindows.dll",
+    "before": "3fc5e6acb36a916aff3029c05d07fed89234394268f1467e3b6f7284b820def4",
+    "after": "4aa763f670212e08865a628e54e9ac37ead271c407eefa7d90cef8200df9a1ed"
+  },
+  {
+    "path": "_internal/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+    "before": "f3aab945da37da86df3cbd418b172889993be49e2a3789a07645d40ccde23bec",
+    "after": "4a1a0759420bc180907d4451c0340178d3e629543f00feebf42b17269d89d19e"
+  }
+]

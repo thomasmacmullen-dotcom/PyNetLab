@@ -1,0 +1,83 @@
+{
+  "status": "matched wheel metadata and lock; not upstream build correspondence",
+  "archives": [
+    {
+      "file": "qtbase-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtbase-everywhere-src-6.8.3.tar.xz",
+      "sha256": "56001b905601bb9023d399f3ba780d7fa940f3e4861e496a7c490331f49e0b80",
+      "bytes": 48426536,
+      "notice_candidates": 130
+    },
+    {
+      "file": "qtsvg-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/archive/qt/6.8/6.8.3/submodules/qtsvg-everywhere-src-6.8.3.tar.xz",
+      "sha256": "35eb516460f00f264eb504baa253432384351cf23fb9980a5857190e8deef438",
+      "bytes": 2009072,
+      "notice_candidates": 10
+    },
+    {
+      "file": "pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.8.3-src/pyside-setup-everywhere-src-6.8.3.tar.xz",
+      "sha256": "d2c896f7f1a6a7ea4c9f98cfe317272fd139703ddf612b86999f09e48aeef0e6",
+      "bytes": 16611768,
+      "notice_candidates": 28
+    }
+  ],
+  "notice_archive_sha256": "ff1d7e0768bad60f4c58132919742e0541658cda2be4243c0ef237d650499159",
+  "wheels": [
+    {
+      "package": "altgraph",
+      "version": "0.17.5",
+      "filename": "altgraph-0.17.5-py2.py3-none-any.whl",
+      "sha256": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597"
+    },
+    {
+      "package": "packaging",
+      "version": "26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "package": "pefile",
+      "version": "2023.2.7",
+      "filename": "pefile-2023.2.7-py3-none-any.whl",
+      "sha256": "da185cd2af68c08a6cd4481f7325ed600a88f6a813bad9dea07ab3ef73d8d8d6"
+    },
+    {
+      "package": "pyinstaller",
+      "version": "6.16.0",
+      "filename": "pyinstaller-6.16.0-py3-none-win_amd64.whl",
+      "sha256": "bc10eb1a787f99fea613509f55b902fbd2d8b73ff5f51ff245ea29a481d97d41"
+    },
+    {
+      "package": "pyinstaller-hooks-contrib",
+      "version": "2026.11",
+      "filename": "pyinstaller_hooks_contrib-2026.11-py3-none-any.whl",
+      "sha256": "20709535dc4e30d19b1767097ce622f40e12c3112b88d084a1289d01f1183f1b"
+    },
+    {
+      "package": "pyside6-essentials",
+      "version": "6.8.3",
+      "filename": "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+      "sha256": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07"
+    },
+    {
+      "package": "pywin32-ctypes",
+      "version": "0.2.3",
+      "filename": "pywin32_ctypes-0.2.3-py3-none-any.whl",
+      "sha256": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8"
+    },
+    {
+      "package": "setuptools",
+      "version": "84.2.1",
+      "filename": "setuptools-84.2.1-py3-none-any.whl",
+      "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+    },
+    {
+      "package": "shiboken6",
+      "version": "6.8.3",
+      "filename": "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+      "sha256": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f"
+    }
+  ]
+}

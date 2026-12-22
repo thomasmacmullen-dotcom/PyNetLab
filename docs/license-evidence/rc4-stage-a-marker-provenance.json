@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/corelib/global/qglobal.cpp",
+    "symbol": "pynetlab_rc4_qtbase_marker",
+    "before": "7ed0ba3441ddd368f22482113fe16e3498d0034e5192df0136cd941d78cc89a6",
+    "after": "d83d3c2dd5071d02bb75b709ef8f908de552388d64d38f015ce863276a40b13d"
+  },
+  {
+    "path": "src/svg/qsvghandler.cpp",
+    "symbol": "pynetlab_rc4_qtsvg_marker",
+    "before": "b7c48eed5cb6d0aa349a0b502c66b394fe91909bb180bd046879641e18d85306",
+    "after": "95b7d8020e478d1f32fa3d9c799fa7515d0453adc71bcae8fe0ecce98e940ac2"
+  }
+]

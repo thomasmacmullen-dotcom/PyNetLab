@@ -1,0 +1,79 @@
+{
+  "status": "stage A functional replacement passed; not license clearance",
+  "scope": "Qt C++ replacement only; evaluation evidence",
+  "public_redistribution": "HOLD",
+  "installer_sha256": "60e729d18258545de8b605a8ed25c05bcd3aa88dde336ce8f40ce09e34f0245b",
+  "baseline_smoke": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replacement_offscreen": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replacement_windows": {
+    "status": "passed",
+    "version": "1.0.0",
+    "display_version": "1.0.0",
+    "labs": 76,
+    "frozen": true,
+    "checks": [
+      "SHA-256",
+      "GUI startup",
+      "branding",
+      "lab browser",
+      "all project loads",
+      "bundled guides",
+      "original project license",
+      "workbook viewer",
+      "protected working copy",
+      "classroom activity",
+      "save / reopen",
+      "IPv4 ping",
+      "IPv6 ping",
+      "subnet calculator"
+    ]
+  },
+  "replaced_cpp_binaries": 11,
+  "original_native_files_unchanged": true,
+  "original_pyside_shiboken_unchanged": true,
+  "stage_b": "independent bindings and support-file replacement still pending"
+}

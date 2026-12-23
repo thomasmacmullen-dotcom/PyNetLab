@@ -102,8 +102,9 @@ verified the two downloaded artifact hashes, all 190 notice members, 65
 descriptor entries, eight pinned source archives and the embedded
 source-screen comparisons. The separate regression workflow passed
 431 tests. Line-ending variants are explicitly recorded. E3C recipient
-source/reconstruction and durable delivery preparation and E3D qualified
-review/candidate disposition remain pending. No final notices, source
+source/reconstruction is implemented and submitted for Windows validation.
+See the [recipient candidate and rebuild instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md).
+Durable delivery and E3D qualified review/candidate disposition remain pending. No final notices, source
 delivery or rights disposition has yet been approved.
 
 The [installed source and notice review](../packaging/RC5_SOURCE_AND_NOTICE_REVIEW.md)

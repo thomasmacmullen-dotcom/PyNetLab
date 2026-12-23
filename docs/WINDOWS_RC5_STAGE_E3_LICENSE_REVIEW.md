@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C/D pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C workflow submitted; E3D pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -117,7 +117,15 @@ text search found no zlib, libmpdec/Krah, Unicode or liblzma/XZ names.
 That is a screening finding, not a determination of unsatisfied license
 terms. Review specific applicable texts before claiming notice completeness.
 
-## E3C: recipient source and replacement/relinking plan (proposed)
+## E3C: recipient source and replacement/relinking validation (submitted)
+
+The [recipient reconstruction instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md)
+and new source-only assembly/reconstruction workflow implement the plan below.
+A local preflight verified ZIP generation, hash-checked extraction and
+preparation of the exact native and application source. Three new tests
+passed for unsafe paths, tamper/case-collision rejection and both opt-in
+modified-support markers. The Windows reconstruction must still pass;
+no modified EXE or installer is uploaded by this workflow.
 
 Before E4, assemble one version-specific, hash-manifested recipient source
 package, separate from the installer, containing:

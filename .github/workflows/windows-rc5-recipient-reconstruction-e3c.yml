@@ -1,0 +1,99 @@
+name: RC5 recipient source and reconstruction (Stage E3C)
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths:
+      - '.github/workflows/windows-rc5-recipient-reconstruction-e3c.yml'
+      - 'scripts/assemble_rc5_recipient.py'
+      - 'scripts/reconstruct_rc5_recipient.py'
+      - 'test/test_rc5_recipient.py'
+      - 'docs/WINDOWS_RC5_STAGE_E3C_RECIPIENT.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble-source-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests for source package verification and embedded modification
+        run: python3 -m unittest discover -s test -p test_rc5_recipient.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-D2-Evidence
+          run-id: 51110131959
+          github-token: ${{ github.token }}
+          path: evaluation-input/evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete
+          run-id: 51140643346
+          github-token: ${{ github.token }}
+          path: evaluation-input/companion
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3A-Notice-Review
+          run-id: 51200568743
+          github-token: ${{ github.token }}
+          path: evaluation-input/notices
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3B-External-Source-Candidates
+          run-id: 51200568743
+          github-token: ${{ github.token }}
+          path: evaluation-input/external
+      - name: Assemble and verify immutable source-only review package
+        run: |
+          python3 scripts/assemble_rc5_recipient.py assemble --repo . \
+            --companion evaluation-input/companion/PyNetLab-RC5-Controlled-Evaluation-Source-Companion-Complete.zip \
+            --notices evaluation-input/notices/RC5-Qt-Notice-Candidates-Expanded.zip \
+            --external evaluation-input/external \
+            --d1 evaluation-input/evidence/rc5-d1-evidence --d2 evaluation-input/evidence/rc5-d2-evidence \
+            --output recipient-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3C-Recipient-Source-Candidate
+          path: recipient-source/
+          if-no-files-found: error
+          retention-days: 30
+
+  recipient-reconstruction:
+    needs: assemble-source-candidate
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3C-Recipient-Source-Candidate
+          path: recipient-source
+      - name: Verify ZIP, prepare recipient sources and reconstruct modified application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          $zip = (Get-Item 'recipient-source/PyNetLab-RC5-E3C-Recipient-Source-Candidate.zip').FullName
+          $sha = ((Get-Content ($zip + '.sha256') -Raw).Trim() -split '\s+')[0]
+          python scripts/assemble_rc5_recipient.py unpack --archive $zip --sha256 $sha --destination C:\pnlr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python C:\pnlr\tools\assemble_rc5_recipient.py prepare --bundle C:\pnlr --work C:\pnlc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python C:\pnlc\source\recipe\scripts\reconstruct_rc5_recipient.py --bundle C:\pnlr --work C:\pnlc --evidence "${{ github.workspace }}\rc5-e3c-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain verification logs, hashes and patches only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC5-Stage-E3C-Reconstruction-Evidence
+          path: rc5-e3c-evidence/
+          if-no-files-found: warn
+          retention-days: 30

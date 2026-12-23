@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C verification retry submitted; E3D pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C final marker verification retry submitted; E3D pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -117,7 +117,7 @@ text search found no zlib, libmpdec/Krah, Unicode or liblzma/XZ names.
 That is a screening finding, not a determination of unsatisfied license
 terms. Review specific applicable texts before claiming notice completeness.
 
-## E3C: recipient source and replacement/relinking validation (retry submitted)
+## E3C: recipient source and replacement/relinking validation (marker verification retry)
 
 The [recipient reconstruction instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md)
 and new source-only assembly/reconstruction workflow implement the plan below.
@@ -141,8 +141,26 @@ the two extracted source paths, validates the imported PyNetLab module
 location, and checks the actual recipe imports before the expensive native
 build. It does not relax any native, source, smoke, or marker checks.
 All four local E3C unit tests and the exact extracted package import
-preflight passed. The retry must still pass the full Windows verification;
-no modified EXE or installer is uploaded by this workflow.
+preflight passed. The [second workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51221416368)
+passed the extracted recipe preflight, native rebuild, source tests,
+refreeze, and full original D1-style onedir verification. The [downloaded
+and independently reconciled evidence](license-evidence/rc5-e3c-second-attempt-audit.json)
+matches the expected 141 application paths (17 changed Qt/binding files,
+nine unchanged CPython files, changed EXE), 19 observed startup modules,
+159 screened embedded PYZ entries without unresolved sources and both
+native and offscreen smoke tests with 76 labs each. The original D1 code
+comparison matched the two modified support source hashes exactly.
+The subsequent redundant E3C compiled-code comparator failed on PySide6
+because it inherited the verifier's `__future__.annotations` flag instead
+of using `dont_inherit=True`, as the successful D1 comparator does.
+The actual marker execution tests were not reached. The third attempt
+uses the exact source comparison with the same compiler flag isolation,
+adds positive and negative regression tests and a small real frozen
+two-module probe before the expensive native build. Six local unit tests
+passed, and the two actual marker patch additions were checked unchanged
+against the second-attempt evidence. The full Windows retry still must
+pass, including both real modified binding markers in both smoke runs.
+No modified EXE or installer is uploaded by this workflow.
 
 Before E4, assemble one version-specific, hash-manifested recipient source
 package, separate from the installer, containing:

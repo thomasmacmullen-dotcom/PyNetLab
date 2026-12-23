@@ -1,4 +1,5 @@
 """Fail-closed recipient package and source marker tests (platform independent)."""
+import __future__
 import hashlib
 import os
 from pathlib import Path
@@ -11,7 +12,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from assemble_rc5_recipient import safe_parts, checked_extract, safe_members
-from reconstruct_rc5_recipient import MARKERS, MARKER_ENV, modify_support, verification_command
+from reconstruct_rc5_recipient import MARKERS, MARKER_ENV, modify_support, verification_command, matching_modified_code, require_markers, marker_addition
 
 
 class RecipientVerificationTests(unittest.TestCase):
@@ -60,6 +61,30 @@ class RecipientVerificationTests(unittest.TestCase):
                                     "--verify-only", "some value"), cwd=checkout, env=env,
                                     capture_output=True, text=True, check=True)
             self.assertEqual(result.stdout.strip(), "verified")
+
+    def test_modified_bytecode_comparison_does_not_inherit_future_flags(self):
+        source = b"def sample(n: int) -> str:\n    return str(n)\n" + marker_addition("probe", "changed")
+        exact = compile(source, "frozen-path", "exec", dont_inherit=True, optimize=0)
+        result = matching_modified_code("probe", source, exact)
+        self.assertIn(0, result["matching_optimize_levels"])
+        self.assertEqual(result["source_sha256"], hashlib.sha256(source).hexdigest())
+        inherited = compile(source, "frozen-path", "exec", dont_inherit=True,
+                            flags=__future__.annotations.compiler_flag, optimize=0)
+        with self.assertRaises(ValueError):
+            matching_modified_code("probe", source, inherited)
+        with self.assertRaises(ValueError):
+            matching_modified_code("probe", source.replace(b"changed", b"wrong"), exact)
+
+    def test_marker_evidence_fails_if_missing_or_wrong(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            with self.assertRaises(ValueError):
+                require_markers(root, {"probe":"changed"})
+            (root/"probe.marker").write_text("wrong", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                require_markers(root, {"probe":"changed"})
+            (root/"probe.marker").write_text("changed", encoding="utf-8")
+            self.assertEqual(require_markers(root, {"probe":"changed"}), {"probe.marker":"changed"})
 
     def test_modified_support_proof_and_opt_in(self):
         with tempfile.TemporaryDirectory() as root:

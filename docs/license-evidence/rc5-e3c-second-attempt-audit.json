@@ -1,0 +1,80 @@
+{
+  "run": 51221416368,
+  "artifact": 17616168703,
+  "verified_outer_artifact_sha256": "5071590706b8f259893aa4aab6d9b3ec94bb4bc88a99036e77d2a65334f42ec2",
+  "status": "D1-style reconstructed application checks passed; E3C marker execution not reached",
+  "original_exe_sha256": "0a4f8a46142f63edb72ae64de8e2d0cb7cb203bd754697bc5eb66666e4f9710a",
+  "reconstructed_exe_sha256": "7aafdafb24df991057ef19eb0030a5674b575536147920af83cc0d02786fd78d",
+  "original_and_reconstructed_path_count": 141,
+  "all_17_native_qt_files_changed": true,
+  "nine_cpython_files_match": true,
+  "observed_native_modules": 19,
+  "modified_embedded_source_matches": [
+    {
+      "module": "PySide6",
+      "status": "compiled source match",
+      "candidates": [
+        {
+          "origin": "controlled CMake package site",
+          "source_path_within_origin": "PySide6/__init__.py",
+          "source_sha256": "90bdee1521a1c71487bd21c2d2b93bf7e2a6427b71ac93c8d86a60ac6c249978",
+          "declared_spdx": [],
+          "matching_optimize_levels": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "archive_code_sha256": "1c10db4bf2dc0e66d5234e6b4255aa79adeacd3bc99d37113cb6b0a8861a46db"
+    },
+    {
+      "module": "shiboken6",
+      "status": "compiled source match",
+      "candidates": [
+        {
+          "origin": "controlled CMake package site",
+          "source_path_within_origin": "shiboken6/__init__.py",
+          "source_sha256": "a080c29cbae0467f828c73504d35427fd888897a8b290dd42bdb5890ab22d37d",
+          "declared_spdx": [],
+          "matching_optimize_levels": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "archive_code_sha256": "3876b560f65d0a40e88f3cfcadd939b98413a35b00e136113fa67fb5fab4f2a9"
+    }
+  ],
+  "source_modifications": [
+    {
+      "module": "PySide6",
+      "source": "PySide6/__init__.py",
+      "rebuilt_support_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+      "original_source_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+      "modified_source_sha256": "90bdee1521a1c71487bd21c2d2b93bf7e2a6427b71ac93c8d86a60ac6c249978",
+      "marker": "PyNetLab E3C modified PySide6 support"
+    },
+    {
+      "module": "shiboken6",
+      "source": "shiboken6/__init__.py",
+      "rebuilt_support_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+      "original_source_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+      "modified_source_sha256": "a080c29cbae0467f828c73504d35427fd888897a8b290dd42bdb5890ab22d37d",
+      "marker": "PyNetLab E3C modified shiboken6 support"
+    }
+  ],
+  "pyz_entries": 159,
+  "pyz_unresolved": 0,
+  "smoke_labs": {
+    "windows": 76,
+    "offscreen": 76
+  },
+  "failed_phase": "verify-modified-embedded-execution",
+  "error": "Frozen modified module not matched: PySide6",
+  "cause": "Redundant code comparison inherited verifier __future__.annotations flag because compile omitted dont_inherit=True. Existing D1 comparison with dont_inherit=True already matched both modified module hashes.",
+  "marker_execution_verified": false,
+  "public_redistribution": "HOLD",
+  "limitations": "Reconciled retained logs and hashes, not separately verified reconstructed binaries. Marker-execution tests did not run."
+}

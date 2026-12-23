@@ -59,7 +59,12 @@ verification imports the exact extracted application and recipe directories,
 not the repository checkout or a host-installed PyNetLab. Both frozen
 verification passes use that same explicit path setup; their smoke-test
 processes still run with only the system runtime environment.
-The reconstruction builds marked native binaries from the
+Before the native build, the hash-pinned freezer is installed and used
+for a small two-module frozen marker probe. The probe checks exact
+compiled source with independent compiler flags, opt-in marker execution
+and absence of marker files in a non-opt-in run. Probe evidence is retained;
+the probe is not installed or published. This catches verifier regressions
+before the prolonged Qt build. The reconstruction builds marked native binaries from the
 provided native source and recorded recipe, verifies four exports, and
 validates the generated binding support source against the original
 hashes. It appends a small opt-in test marker to each of

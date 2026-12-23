@@ -105,8 +105,13 @@ source-screen comparisons. The separate regression workflow passed
 source/reconstruction completed the native builds and refreeze in the first
 [workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51215439336),
 but its separate verifier failed to import the extracted application source.
-The corrected import bootstrap is submitted for a fresh Windows validation;
-E3C remains pending end-to-end verification.
+The corrected import bootstrap passed on the [second workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51221416368).
+Its original D1-style verification passed, including both 76-lab smoke
+tests, but the redundant E3C embedded-code check inherited the verifier's
+future-annotations compile flag. The [reconciled evidence](license-evidence/rc5-e3c-second-attempt-audit.json)
+confirms both modified source hashes matched embedded code under the
+correct compiler flags. A corrected exact bytecode check and fast frozen
+marker probe are submitted. E3C remains pending actual marker execution.
 See the [recipient candidate and rebuild instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md).
 Durable delivery and E3D qualified review/candidate disposition remain pending. No final notices, source
 delivery or rights disposition has yet been approved.

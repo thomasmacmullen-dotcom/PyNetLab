@@ -9,10 +9,12 @@ import argparse
 import difflib
 import hashlib
 import json
+import marshal
 import os
 from pathlib import Path
 import sys
 import sysconfig
+import subprocess
 import shutil
 
 # Import the original D2 recipes and reviewed E1 replacement helpers from the
@@ -58,6 +60,80 @@ def verification_command(py, script, app_source, *argv):
     return [py, "-I", "-c", VERIFICATION_BOOTSTRAP, script, app_source, *argv]
 
 
+def marker_addition(module, value):
+    return (
+        "\n# PyNetLab E3C recipient test: only active during an explicit frozen smoke test.\n"
+        "import os as _pnl_e3c_os\n"
+        "import sys as _pnl_e3c_sys\n"
+        f"if getattr(_pnl_e3c_sys, 'frozen', False) and _pnl_e3c_os.environ.get({MARKER_ENV!r}):\n"
+        f"    with open(_pnl_e3c_os.path.join(_pnl_e3c_os.environ[{MARKER_ENV!r}], {module + '.marker'!r}), 'w', encoding='utf-8') as _pnl_e3c_f:\n"
+        f"        _pnl_e3c_f.write({value!r})\n"
+    ).encode("ascii")
+
+
+def matching_modified_code(module, source, code):
+    """Match the exact modified source without inheriting verifier future flags."""
+    from audit_rc4_frozen_python import code_key
+    levels = [n for n in (0, 1, 2) if code_key(code) == code_key(
+        compile(source, module, "exec", dont_inherit=True, optimize=n))]
+    if not levels:
+        raise ValueError(f"Frozen modified module not matched: {module}")
+    return {"module": module, "source_sha256": hashlib.sha256(source).hexdigest(),
+            "archive_code_sha256": hashlib.sha256(marshal.dumps(code)).hexdigest(),
+            "matching_optimize_levels": levels}
+
+
+def require_markers(folder, expected):
+    observed = {p.name: p.read_text(encoding="utf-8") for p in folder.iterdir()}
+    if observed != {k + ".marker": v for k,v in expected.items()}:
+        raise ValueError(f"Modified embedded code did not execute: {observed}")
+    return observed
+
+
+PROBE_MARKERS = {"e3c_probe_one":"E3C preflight marker one",
+                 "e3c_probe_two":"E3C preflight marker two"}
+
+
+def build_marker_probe(py, work, app_source, bundle, ev, rec):
+    """Exercise the identical compiler check and opt-in markers before Qt builds."""
+    probe = work / "marker-probe"
+    probe.mkdir()
+    for module, value in PROBE_MARKERS.items():
+        (probe / (module + ".py")).write_bytes(
+            b"def sample(n: int) -> str:\n    return str(n)\n" + marker_addition(module, value))
+    (probe / "probe_app.py").write_text("import e3c_probe_one, e3c_probe_two\n", encoding="utf-8")
+    with system_runtime_only():
+        rec.run("preflight-freeze-marker-probe", [py,"-m","PyInstaller","--noconfirm","--clean",
+                "--onedir","--name","E3CMarkerProbe","--distpath",probe/"dist",
+                "--workpath",probe/"build","--specpath",probe,probe/"probe_app.py"], probe)
+        rec.run("preflight-verify-marker-probe",
+                verification_command(py, __file__, app_source, "--verify-marker-probe",
+                    "--work",work,"--bundle",bundle,"--evidence",ev))
+
+
+def verify_marker_probe(args):
+    from PyInstaller.archive.readers import CArchiveReader
+    probe = args.work / "marker-probe"
+    exe = probe / "dist/E3CMarkerProbe" / ("E3CMarkerProbe.exe" if sys.platform=="win32" else "E3CMarkerProbe")
+    pyz = CArchiveReader(str(exe)).open_embedded_archive("PYZ.pyz")
+    matches = [matching_modified_code(module, (probe/(module+".py")).read_bytes(),
+                   pyz.extract(module)) for module in PROBE_MARKERS]
+    markers = probe / "markers"
+    markers.mkdir()
+    env = os.environ.copy()
+    env.pop(MARKER_ENV, None)
+    subprocess.run([str(exe)], cwd=probe, env=env, check=True, timeout=60)
+    if list(markers.iterdir()):
+        raise ValueError("Probe wrote markers without explicit opt-in")
+    env[MARKER_ENV] = str(markers)
+    subprocess.run([str(exe)], cwd=probe, env=env, check=True, timeout=60)
+    observed = require_markers(markers, PROBE_MARKERS)
+    write_json(args.evidence/"marker-probe-result.json", {"status":"passed",
+               "compiled_source_matches":matches,"markers":observed,
+               "writes_without_opt_in":False})
+    print("Frozen preflight matched and executed both modified source markers")
+
+
 def modify_support(site, baseline_rows, evidence):
     """Append a harmless opt-in import marker to both exact generated sources."""
     matches = verify_support(site.parent.parent, baseline_rows)
@@ -66,16 +142,8 @@ def modify_support(site, baseline_rows, evidence):
         module = row["module"]
         src = site / row["source"]
         before = src.read_bytes()
-        addition = (
-            "\n# PyNetLab E3C recipient test: only active during an explicit frozen smoke test.\n"
-            "import os as _pnl_e3c_os\n"
-            "import sys as _pnl_e3c_sys\n"
-            f"if getattr(_pnl_e3c_sys, 'frozen', False) and _pnl_e3c_os.environ.get({MARKER_ENV!r}):\n"
-            f"    with open(_pnl_e3c_os.path.join(_pnl_e3c_os.environ[{MARKER_ENV!r}], {module + '.marker'!r}), 'w', encoding='utf-8') as _pnl_e3c_f:\n"
-            f"        _pnl_e3c_f.write({MARKERS[module]!r})\n"
-        ).encode("ascii")
-        after = before + addition
-        compile(after, str(src), "exec")
+        after = before + marker_addition(module, MARKERS[module])
+        compile(after, str(src), "exec", dont_inherit=True)
         src.write_bytes(after)
         patch = "".join(difflib.unified_diff(before.decode("utf-8").splitlines(keepends=True),
                       after.decode("utf-8").splitlines(keepends=True),
@@ -91,7 +159,6 @@ def modify_support(site, baseline_rows, evidence):
 def verify_markers(args):
     """Run with the freezer interpreter after normal D1 onedir verification."""
     from PyInstaller.archive.readers import CArchiveReader
-    from audit_rc4_frozen_python import code_key
     from build_distribution import bundle_manifest
 
     ev, work = args.evidence, args.work
@@ -100,13 +167,15 @@ def verify_markers(args):
     exact = read_json(ev / "support-modification.json")
     archive = CArchiveReader(str(app / "PyNetLab.exe"))
     pyz = archive.open_embedded_archive("PYZ.pyz")
+    matches = []
+    if len(exact) != 2 or {r["module"] for r in exact} != set(MARKERS):
+        raise ValueError("Unexpected modified binding set")
     for row in exact:
         path = site / row["source"]
         require_hash(path, row["modified_source_sha256"])
         code = pyz.extract(row["module"])
-        if not any(code_key(code) == code_key(compile(path.read_bytes(), str(path), "exec", optimize=n))
-                   for n in (0,1,2)):
-            raise ValueError(f"Frozen modified module not matched: {row['module']}")
+        matches.append(matching_modified_code(row["module"], path.read_bytes(), code))
+    write_json(ev / "modified-embedded-code-matches.json", matches)
     baseline, _ = load_manifests(args.bundle / "baseline", args.bundle / "baseline")
     result = read_json(ev / "controlled-onedir-result.json")
     current = manifest_map(read_json(ev / "controlled-manifest.json"))
@@ -128,9 +197,7 @@ def verify_markers(args):
             reports[platform] = fresh_smoke(app, smoke, platform)
         finally:
             os.environ.pop(MARKER_ENV, None)
-        observed = {p.name: p.read_text(encoding="utf-8") for p in markers.iterdir()}
-        if observed != {k + ".marker": v for k,v in MARKERS.items()}:
-            raise ValueError(f"Modified embedded code did not execute on {platform}: {observed}")
+        observed = require_markers(markers, MARKERS)
         write_json(ev / f"modified-{platform}-smoke.json", reports[platform])
         write_json(ev / f"modified-{platform}-markers.json", observed)
     if manifest_map({"files":bundle_manifest(app)}) != current:
@@ -163,6 +230,13 @@ def run(args):
                     verification_command(sys.executable, __file__, app_source,
                         "--check-verification-imports", "--work", work,
                         "--bundle", bundle, "--evidence", ev))
+        freezer = work / "freeze"
+        rec.run("freeze-venv", [sys.executable, "-m", "venv", freezer])
+        py = freezer / "Scripts/python.exe"
+        freeze(ROOT/"packaging/rc5-freezer-lock.txt", py, work, rec, "freezer")
+        if read_json(ev/"freezer-wheel-hashes.json") != read_json(source/"freezer-wheel-hashes.json"):
+            raise ValueError("Freezer wheel provenance differs")
+        build_marker_probe(py, work, app_source, bundle, ev, rec)
         prefix, installed = rebuild(source, work, rec, args.jobs)
         verify_support(installed, old_rows)
         original = read_json(ROOT / "docs/license-evidence/rc4-runtime-inventory.json")
@@ -172,12 +246,6 @@ def run(args):
             raise ValueError("Unmodified native RC5 file in replacement build")
         if read_json(ev/"binding-wheel-hashes.json") != read_json(source/"binding-wheel-hashes.json"):
             raise ValueError("Binding wheel provenance differs")
-        freezer = work / "freeze"
-        rec.run("freeze-venv", [sys.executable, "-m", "venv", freezer])
-        py = freezer / "Scripts/python.exe"
-        freeze(ROOT/"packaging/rc5-freezer-lock.txt", py, work, rec, "freezer")
-        if read_json(ev/"freezer-wheel-hashes.json") != read_json(source/"freezer-wheel-hashes.json"):
-            raise ValueError("Freezer wheel provenance differs")
         site = freezer / "Lib/site-packages"
         rec.phase = "stage native outputs and modify exact embedded support source"
         staged = stage_packages(site, installed, selected)
@@ -227,6 +295,7 @@ def main():
         p.add_argument("--"+n, type=Path, required=True)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--verify-markers",action="store_true")
+    p.add_argument("--verify-marker-probe",action="store_true")
     p.add_argument("--check-verification-imports",action="store_true")
     a=p.parse_args()
     for n in ("work","bundle","evidence"):
@@ -240,6 +309,9 @@ def main():
         return
     if sys.platform!="win32" or sys.version_info[:3]!=(3,11,9):
         p.error("Windows CPython 3.11.9 x64 required")
+    if a.verify_marker_probe:
+        verify_marker_probe(a)
+        return
     if a.verify_markers:
         verify_markers(a)
         return

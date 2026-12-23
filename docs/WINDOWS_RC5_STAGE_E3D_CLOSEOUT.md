@@ -2,8 +2,9 @@
 
 **Recorded 2026-12-23 (Eastern).** Maintainer-reported institutional review
 complete; engineering review-form recipient ZIP assembled; exact new
-package confirmation, durable delivery and explicit controlled build
-authorization remain pending. Public Windows binary redistribution HOLD.
+package confirmation, signed-out source retrieval and explicit controlled build
+authorization remain pending. Source-only prerelease published; GitHub asset
+digests match our local copies. Public Windows binary redistribution HOLD.
 
 ## Reported institutional disposition
 
@@ -21,11 +22,11 @@ has been independently confirmed. The exact **new** RC6 ZIP hash and
 delivery layout below did not exist at the time of the previously reported
 review; do not claim it was specifically approved.
 
-## Recipient ZIP prepared (not published)
+## Recipient ZIP prepared and published (source only)
 
 The maintainer selected a dedicated source-only GitHub release as the
-durable host. Proposed version-specific tag:
-`windows-rc6-recipient-source`. Proposed release asset (not yet live):
+durable host. Published version-specific prerelease: [`windows-rc6-recipient-source`](https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/tag/windows-rc6-recipient-source).
+Published recipient asset:
 
 `https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/download/windows-rc6-recipient-source/PyNetLab-RC6-Recipient-Source.zip`
 
@@ -68,8 +69,14 @@ controlled by the qualified reviewer, not by this engineering inventory.
 
 See [preparation evidence and every ZIP-member hash](license-evidence/rc6-preparation-evidence.json).
 A private exact copy, matching checksum and reported-review record have
-been retained for the maintainer. No release, tag, public source asset,
-installer or real approval/request file was created.
+been retained for the maintainer. On 2026-12-23 the maintainer authorized
+source-only publication. The matching ZIP and checksum were published as a
+prerelease at the selected tag, targeting `9cdc8dd813769ca500c0257c8af0e7958fa1d757`.
+Both GitHub-displayed asset digests exactly matched the local files. See the
+[publication receipt](license-evidence/rc6-source-release-receipt.json).
+The repository is public; credential-free retrieval and byte-level readback
+could not be verified in this session. No installer or real approval/request
+file was created.
 
 ## Exact remaining activation steps
 
@@ -78,9 +85,9 @@ installer or real approval/request file was created.
    the exact new ZIP hash and final notice/recipient-source arrangement with
    the reviewer or documented disposition. Do not represent a report about
    E3D as specific review of bytes produced later.
-2. Authorize publication of the **source-only** asset at the selected
-   version-specific location after confirming that exact package. Publish
-   the matching SHA-256, and verify download/byte digest while signed out.
+2. The **source-only** asset and matching SHA-256 have been published at the
+   selected version-specific location; the platform's asset digests match.
+   Confirm the exact package, and verify download/byte digest while signed out.
    Preserve redundant backups and maintain availability under the agreed
    source-access policy. If the package changes, use a new hash and
    version-specific source asset; do not silently overwrite reviewed bytes.

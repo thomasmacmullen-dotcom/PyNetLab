@@ -102,7 +102,7 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Duplicate"):
             gate.strict_json(b'{"status":"HOLD","status":"approved"}')
 
-    def make_bundle(self, *, wrong_member=False, alias=False, missing=False):
+    def make_bundle(self, *, wrong_member=False, alias=False, missing=False, missing_provenance=False, bad_provenance=False):
         # Replace immutable pins only within this synthetic unit test. No
         # actually approved candidate, program or real installer is generated.
         baseline = b"synthetic baseline"
@@ -121,9 +121,15 @@ class GateTests(unittest.TestCase):
             "delivery/SOURCE_DELIVERY.txt": b"Source: "+url,
             "delivery/THIRD_PARTY_NOTICES.md": b"Qt LGPL; RemObjects Pascal Script https://github.com/remobjects/pascalscript",
             notice_path: notice,
+            "additional-source/BUILD_WHEELS.json": b"synthetic wheel record",
+            "additional-source/WHEEL_LOCK.txt": b"synthetic lock",
         }
         if missing:
             del data["delivery/SOURCE_DELIVERY.txt"]
+        if missing_provenance:
+            del data["additional-source/WHEEL_LOCK.txt"]
+        if bad_provenance:
+            data["additional-source/BUILD_WHEELS.json"] = b"changed"
         manifest = {k: digest(v) for k,v in data.items()}
         archive = self.root/"source.zip"
         with zipfile.ZipFile(archive, "w") as z:
@@ -134,13 +140,18 @@ class GateTests(unittest.TestCase):
             z.writestr(gate.MANIFEST, json.dumps(manifest))
         self.a["recipient_source"]["sha256"] = gate.sha(archive)
         return archive, patch.multiple(gate, E3C_SHA=digest(baseline), RECIPE=(recipe,),
-                                       PINNED_NOTICES={notice_path: digest(notice)})
+                                       PINNED_NOTICES={notice_path: digest(notice)},
+                                       PINNED_BUILD_PROVENANCE={
+                                           "additional-source/BUILD_WHEELS.json": digest(b"synthetic wheel record"),
+                                           "additional-source/WHEEL_LOCK.txt": digest(b"synthetic lock")})
 
     def test_reviewed_bundle_readback_and_recipe_binding(self):
         z, pins = self.make_bundle()
         with pins:
             got = gate.verify_bundle(z, self.a, self.root, self.root/"reviewed")
             self.assertEqual(gate.sha(self.root/"reviewed"/gate.BASELINE), got[gate.BASELINE])
+            for n in gate.PINNED_BUILD_PROVENANCE:
+                self.assertEqual(gate.sha(self.root/"reviewed"/n), got[n])
             (self.root/"scripts/test_recipe.py").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "recipe differs"):
                 gate.verify_bundle(z, self.a, self.root)
@@ -160,19 +171,49 @@ class GateTests(unittest.TestCase):
         recipe.write_bytes(b"recipe")
         readme = self.root/"readme.md"
         readme.write_text("Synthetic source instructions", encoding="utf-8")
+        extra = self.root/"additional-source"
+        extra.mkdir()
+        (extra/"BUILD_WHEELS.json").write_bytes(b"synthetic wheel record")
+        (extra/"WHEEL_LOCK.txt").write_bytes(b"synthetic lock")
         target = self.root/"review.zip"
         with patch.multiple(gate, E3C_SHA=gate.sha(baseline), RECIPE=("recipe.py",),
-                            PINNED_NOTICES={"delivery/dependency-notices/LICENSE.txt": digest(b"notice")}):
-            gate.assemble_review_zip(self.root, baseline, delivery, readme, None, url, target)
+                            PINNED_NOTICES={"delivery/dependency-notices/LICENSE.txt": digest(b"notice")},
+                            PINNED_BUILD_PROVENANCE={
+                                "additional-source/BUILD_WHEELS.json": digest(b"synthetic wheel record"),
+                                "additional-source/WHEEL_LOCK.txt": digest(b"synthetic lock")}):
+            gate.assemble_review_zip(self.root, baseline, delivery, readme, extra, url, target)
             self.assertTrue(target.is_file())
             self.assertFalse((self.root/gate.APPROVAL).exists())
             self.assertFalse((self.root/gate.REQUEST).exists())
             (delivery/"SOURCE_DELIVERY.txt").unlink()
             bad = self.root/"bad.zip"
             with self.assertRaises(ValueError):
-                gate.assemble_review_zip(self.root, baseline, delivery, readme, None, url, bad)
+                gate.assemble_review_zip(self.root, baseline, delivery, readme, extra, url, bad)
             self.assertFalse(bad.exists())
             self.assertFalse(bad.with_name("bad.zip.incomplete").exists())
+
+    def test_missing_original_build_provenance_fails(self):
+        z, pins = self.make_bundle(missing_provenance=True)
+        with pins, self.assertRaisesRegex(ValueError, "Missing reviewed notices"):
+            gate.verify_bundle(z, self.a, self.root)
+
+    def test_changed_original_build_provenance_fails(self):
+        z, pins = self.make_bundle(bad_provenance=True)
+        with pins, self.assertRaisesRegex(ValueError, "pinned build provenance"):
+            gate.verify_bundle(z, self.a, self.root)
+
+    def test_stage_original_build_records(self):
+        z, pins = self.make_bundle()
+        with pins:
+            reviewed = self.root/"reviewed"
+            prepared = self.root/"prepared"
+            (prepared/"source").mkdir(parents=True)
+            gate.verify_bundle(z, self.a, self.root, reviewed)
+            gate.stage_build_provenance(reviewed, prepared)
+            for n, expected in gate.PINNED_BUILD_PROVENANCE.items():
+                self.assertEqual(gate.sha(prepared/"source"/Path(n).name), expected)
+            with self.assertRaisesRegex(ValueError, "existing build record"):
+                gate.stage_build_provenance(reviewed, prepared)
 
     def test_wrong_source_archive_sha_fails(self):
         z, pins = self.make_bundle()

@@ -1,10 +1,6 @@
 # Stage E3D review closeout and RC6 package preparation
 
-**Recorded 2026-12-23 (Eastern).** Maintainer-reported institutional review
-complete; engineering review-form recipient ZIP assembled; exact new
-package confirmation, signed-out source retrieval and explicit controlled build
-authorization remain pending. Source-only prerelease published; GitHub asset
-digests match our local copies. Public Windows binary redistribution HOLD.
+**Updated 2026-12-23 (Eastern).** Maintainer-reported institutional review and exact RC6 recipient package confirmation received. Credential-free source retrieval verified. The gated private RC6 controlled evaluation workflow has started and passed the approval gate; public Windows binary redistribution HOLD.
 
 ## Reported institutional disposition
 
@@ -17,10 +13,11 @@ package with no additional required corrections or conditions.
 This is a report by the maintainer, not an independent legal opinion or
 a verified institutional sign-off. Reviewer identity and any written
 correspondence belong in the maintainer's private records, not the public
-repository. Neither the review date nor the reviewer's capacity/reference
-has been independently confirmed. The exact **new** RC6 ZIP hash and
-delivery layout below did not exist at the time of the previously reported
-review; do not claim it was specifically approved.
+repository. The maintainer reports the review date as 2026-12-22 and confirmed on
+2026-12-23 that the exact published RC6 ZIP, notices and GitHub delivery
+arrangement are covered with no outstanding conditions. The exact package
+confirmation is a maintainer report, not independently authenticated
+correspondence or a verified legal determination.
 
 ## Recipient ZIP prepared and published (source only)
 
@@ -74,31 +71,26 @@ source-only publication. The matching ZIP and checksum were published as a
 prerelease at the selected tag, targeting `9cdc8dd813769ca500c0257c8af0e7958fa1d757`.
 Both GitHub-displayed asset digests exactly matched the local files. See the
 [publication receipt](license-evidence/rc6-source-release-receipt.json).
-The repository is public; credential-free retrieval and byte-level readback
-could not be verified in this session. No installer or real approval/request
-file was created.
+A subsequent [credential-free source preflight](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51344108908)
+passed on 2026-12-23: the runner retrieved the exact 110,369,953-byte ZIP,
+verified its SHA-256, all 248 manifest-listed members, and the 26 checked-out
+recipe files. The run did not create an installer. The maintainer confirmed
+retention of the exact source ZIP and checksum with redundant backups for
+the period required by applicable third-party licensing obligations.
 
-## Exact remaining activation steps
+## Controlled RC6 evaluation activation
 
-1. Retain the written IU determination privately and fill in the actual
-   reviewer role/capacity, review date and correspondence reference. Confirm
-   the exact new ZIP hash and final notice/recipient-source arrangement with
-   the reviewer or documented disposition. Do not represent a report about
-   E3D as specific review of bytes produced later.
-2. The **source-only** asset and matching SHA-256 have been published at the
-   selected version-specific location; the platform's asset digests match.
-   Confirm the exact package, and verify download/byte digest while signed out.
-   Preserve redundant backups and maintain availability under the agreed
-   source-access policy. If the package changes, use a new hash and
-   version-specific source asset; do not silently overwrite reviewed bytes.
-3. Set up the restricted private evaluation repository and supply actual
-   approved `APPROVAL.json` there using the documented gate schema.
-   Preserve public redistribution HOLD.
-4. Separately authorize the controlled RC6 build by committing
-   `BUILD_REQUEST.json` bound to that approval record, following the
-   [RC6 workflow instructions](WINDOWS_RC6_GATED_BUILD.md).
-5. Build, verify and manually test the exact RC6 candidate, including
-   replacement/reconstruction validation as specified by E3D, and obtain
-   separate explicit E4 public Windows release authorization.
+1. Maintainer-reported review and exact package confirmation: recorded
+   privately; external correspondence identifier not supplied.
+2. Public source-only delivery: prerelease published, snapshot and matching
+   checksum preserved; credential-free byte/manifest/recipe verification passed.
+3. A separate private full-history evaluation repository was imported;
+   the controlled branch and pinned application source commit were verified.
+4. A private approval record and hash-bound explicit maintainer build request
+   were committed; the private RC6 approval gate passed. No approval/request
+   record or evaluation binary belongs on the public repository.
+5. Remaining: complete the private RC6 build, verify the exact installer,
+   perform RC6-specific manual acceptance and applicable reconstruction
+   validation, and obtain separate E4 public Windows release authorization.
 
 The public source-only v1.0 release and frozen RC5 remain unchanged.

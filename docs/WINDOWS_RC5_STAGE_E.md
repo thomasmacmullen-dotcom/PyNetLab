@@ -147,7 +147,7 @@ Reference official [Qt LGPL guidance](https://www.qt.io/development/open-source-
 The exact version-specific license texts and source archives, not this
 summary, must support each disposition. No pending item implies approval.
 
-## RC6: prepared, deferred (HOLD)
+## RC6: private controlled evaluation in progress (public binary HOLD)
 
 [Stage E3D closeout](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) records that the maintainer
 reports IU review complete, with no additional conditions or ownership claim.
@@ -156,15 +156,19 @@ members and 26 recipe inputs verified. A dedicated [source-only prerelease](http
 was published on 2026-12-23 after the maintainer authorized source publication.
 Both GitHub asset digests match the exact local ZIP/checksum; see the
 [publication receipt](license-evidence/rc6-source-release-receipt.json).
-Exact ZIP review confirmation, credential-free retrieval/byte verification and
-private controlled build request remain pending. No RC6 installer was created.
+The maintainer subsequently confirmed the exact recipient ZIP and delivery
+arrangement; [source preflight run 51344108908](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51344108908)
+verified credential-free retrieval, archive digest, all 248 manifest-listed
+members and the 26 pinned recipe files.
 
 The [RC6 gated workflow and operating instructions](WINDOWS_RC6_GATED_BUILD.md)
 are prepared, including non-activating example approval/request records.
-Seventeen local synthetic tests passed. The new workflow has not been run;
-actual approval, approved recipient-source delivery and explicit authorization
-in a separate private evaluation mirror are still required. No RC6 installer
-or public Windows release has been created. Existing RC5 remains frozen.
+Seventeen local synthetic tests passed. Actual maintainer-confirmed approval
+and hash-bound build authorization were recorded in a separate private
+full-history evaluation mirror on 2026-12-23; the RC6 workflow passed its
+approval gate and entered the Windows controlled evaluation job. The
+installer has not yet been verified. The public Windows release remains on
+HOLD; existing RC5 remains frozen.
 
 ## E4: release gate (HOLD)
 

@@ -152,10 +152,12 @@ summary, must support each disposition. No pending item implies approval.
 [Stage E3D closeout](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) records that the maintainer
 reports IU review complete, with no additional conditions or ownership claim.
 The review-form recipient ZIP has been assembled and its 248 manifest-listed
-members and 26 recipe inputs verified. A dedicated source-only GitHub release
-was selected for future delivery, but the exact ZIP confirmation, source
-publication/access verification and private controlled build request remain
-pending. No installer or public release was created.
+members and 26 recipe inputs verified. A dedicated [source-only prerelease](https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/tag/windows-rc6-recipient-source)
+was published on 2026-12-23 after the maintainer authorized source publication.
+Both GitHub asset digests match the exact local ZIP/checksum; see the
+[publication receipt](license-evidence/rc6-source-release-receipt.json).
+Exact ZIP review confirmation, credential-free retrieval/byte verification and
+private controlled build request remain pending. No RC6 installer was created.
 
 The [RC6 gated workflow and operating instructions](WINDOWS_RC6_GATED_BUILD.md)
 are prepared, including non-activating example approval/request records.

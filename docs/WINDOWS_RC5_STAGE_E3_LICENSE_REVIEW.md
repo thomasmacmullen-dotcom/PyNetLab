@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C reconstruction passed and evidence reviewed; E3D pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C reconstruction passed and evidence reviewed; E3D engineering packet prepared; qualified review pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -219,10 +219,13 @@ verify access from a clean recipient context, and document the maintenance
 policy and contact. The source-delivery mechanism and license terms require
 review; no public source/binary release is made by E3A/B.
 
-## E3D: qualified review and final candidate
+## E3D: engineering review packet prepared; qualified review and final candidate pending
 
-The recovered 22 files demonstrate that the original RC5 notice inventory
-needs correction/review. Recommend preparing a revised, hash-bound final
+The [E3D engineering packet](WINDOWS_RC5_STAGE_E3D_REVIEW_PACKET.md) covers 26
+specific source/license records, 17 hash-verified review files and a proposed
+corrected RC6 notice and acceptance plan. It remains review-only, not approval of
+source completeness or rights. The recovered 22 files demonstrate that the original
+RC5 notice inventory needs correction/review. Recommend preparing a revised, hash-bound final
 evaluation installer only after the applicable notice and source package
 are approved, rather than silently editing the frozen RC5. Retest any
 revised artifact and obtain explicit authorization at E4. Record exactly

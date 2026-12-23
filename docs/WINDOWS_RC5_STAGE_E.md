@@ -93,7 +93,7 @@ installer SHA-256, individual outcome and observations for each test.
 Perform clean Windows 10 and 11 x64 prerequisite/repeat-installer tests
 in disposable VMs. Do not mark unperformed items as passed.
 
-## E3: final source, notices and distribution review (in progress)
+## E3: final source, notices and distribution review (engineering packet ready; qualified review pending)
 
 See the [E3 licensing review dossier](WINDOWS_RC5_STAGE_E3_LICENSE_REVIEW.md).
 E3A/B passed on 2026-12-22 in [workflow run 51200568743](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568743).
@@ -120,8 +120,10 @@ run (76 labs per run). The exact source candidate was downloaded, verified
 and extracted. E3C technical reconstruction validation passed on
 2026-12-22 (local date).
 See the [recipient candidate and rebuild instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md).
-Durable delivery and E3D qualified review/candidate disposition remain pending. No final notices, source
-delivery or rights disposition has yet been approved.
+The [E3D engineering review packet](WINDOWS_RC5_STAGE_E3D_REVIEW_PACKET.md) is prepared,
+including a verified supplemental notice matrix, review-only notice draft, and
+proposed isolated RC6 acceptance plan. Qualified review, final notice/source
+approval and durable delivery remain pending. No RC6 installer was built.
 
 The [installed source and notice review](../packaging/RC5_SOURCE_AND_NOTICE_REVIEW.md)
 is a starting inventory and not a final conclusion. For every applicable

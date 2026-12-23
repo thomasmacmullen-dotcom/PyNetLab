@@ -1,0 +1,447 @@
+{
+  "baseline_python_notice_sha256": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+  "baseline_python_notice_text_screen": {
+    "BLAKE2": [],
+    "Keccak/SHA3": [],
+    "Unicode": [],
+    "XZ/liblzma": [],
+    "bzip2": [
+      "bzip2"
+    ],
+    "dtoa": [],
+    "libmpdec": [],
+    "zlib": []
+  },
+  "e3c_source_zip_sha256": "f2133d6b06fe77cf895e3ca908d6814606e6f9fa136b243bef23015a3d7d487d",
+  "original_installed_notice_candidate_records": 30,
+  "original_installed_notice_sha256": {
+    "dependency-notices/GPL-3.0-only.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "dependency-notices/Inno-Setup-6.7.1-LICENSE.txt": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c",
+    "dependency-notices/LGPL-3.0-only.txt": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "dependency-notices/Python-LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+    "dependency-notices/UPSTREAM_NOTICE_CANDIDATES.zip": "ff1d7e0768bad60f4c58132919742e0541658cda2be4243c0ef237d650499159",
+    "dependency-notices/altgraph/altgraph-0.17.5.dist-info/LICENSE": "6c194d6db0c64d45535d10c95142b9b0cda7b7dcc7f1ddee302b3d536f3dbe46",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "dependency-notices/packaging/packaging-26.4.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+    "dependency-notices/pefile/pefile-2023.2.7.dist-info/LICENSE": "bfd4b5e4f8a99c961fd6f94d708e38396cc146bfe8fbc5d2a86e63aa29fb4208",
+    "dependency-notices/pyinstaller-hooks-contrib/pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE": "91d0baaff00773038e72c0a1fc9d5d2d38706b7a2b9c04f34296608f931b9cd0",
+    "dependency-notices/pyinstaller/pyinstaller-6.16.0.dist-info/licenses/COPYING.txt": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+    "dependency-notices/pywin32-ctypes/pywin32_ctypes-0.2.3.dist-info/LICENSE.txt": "dfa83b3e2709adfcdb838d9ad55823ca674abb780e60563d9dd9544ccbf785e9",
+    "dependency-notices/setuptools/setuptools-84.2.1.dist-info/licenses/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/setuptools/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE": "ade78d04982d69972d444a8e14a94f87a2334dd3855cc80348ea8e240aa0df2d",
+    "dependency-notices/setuptools/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/setuptools/setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE": "458502e12d97bbf64438606a20044aa85eb05fb0a8a807bb35dbec253fd1fc04",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE": "86da0f01aeae46348a3c3d465195dc1ceccde79f79e87769a64b8da04b2a4741",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE": "9755a18519666e5f0f4cae3daad3d7012bcae48a600b31237d75e9fe134e6683",
+    "dependency-notices/setuptools/setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+    "dependency-notices/setuptools/setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE": "09f1c8c9e941af3e584d59641ea9b87d83c0cb0fd007eb5ef391a7e2643c1a46",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "dependency-notices/setuptools/setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+    "dependency-notices/setuptools/setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE": "29e0fd62e929850e86eb28c3fdccf0cefdf4fa94879011cffb3d0d4bed6d4db6",
+    "dependency-notices/setuptools/setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+    "dependency-notices/setuptools/setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt": "30c23618679108f3e8ea1d2a658c7ca417bdfc891c98ef1a89fa4ff0c9828654",
+    "dependency-notices/setuptools/setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE": "5a57cb4db85e2a2dd88c290628908add57e3451449e0a9a71fdfb38776fd759d",
+    "dependency-notices/setuptools/setuptools/config/NOTICE": "2dddf08818297a3b89d43d95ff659d8da85741108c9136dfa3a4d856c0623bd8",
+    "dependency-notices/setuptools/setuptools/config/_validate_pyproject/NOTICE": "09c9bcea95ca086f8bc5bed174e40bc835b297d40fb5f86bbbb570fe0a5581a7"
+  },
+  "public_redistribution": "HOLD",
+  "qt_build_activity_candidates": [
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/double-conversion/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Core.dir/__/3rdparty/double-conversion/"
+      ],
+      "id": "doubleconversion"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/freetype/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledFreetype.lib"
+      ],
+      "id": "freetype"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/harfbuzz-ng/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledHarfbuzz.lib"
+      ],
+      "id": "harfbuzz-ng"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libjpeg/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledLibjpeg.lib",
+        "plugins/imageformats/qjpeg.dll"
+      ],
+      "id": "libjpeg"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/libpng/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledLibpng.lib"
+      ],
+      "id": "libpng"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/md4c/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Gui.dir/__/3rdparty/md4c/md4c.c.obj"
+      ],
+      "id": "md4c"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledPcre2.lib"
+      ],
+      "id": "pcre2"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/pcre2/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "pcre2_jit_compile.c.obj"
+      ],
+      "id": "pcre2-sljit"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/sqlite/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6Sql.dll",
+        "plugins/sqldrivers/qsqlite.dll"
+      ],
+      "id": "sqlite"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/3rdparty/zlib/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Qt6BundledZLIB.lib"
+      ],
+      "id": "zlib"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/mimetypes/3rdparty/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Generating .rcc/qmimeprovider_database.cpp"
+      ],
+      "id": "tika-mimetypes"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/text/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Core.dir/text/qunicodetools.cpp.obj"
+      ],
+      "id": "unicode-character-database"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/corelib/text/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Core.dir/text/qlocale.cpp.obj",
+        "Core.dir/time/qtimezone.cpp.obj"
+      ],
+      "id": "unicode-cldr"
+    },
+    {
+      "descriptor": "qtbase-everywhere-src-6.8.3.tar.xz/qtbase-everywhere-src-6.8.3/src/gui/painting/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Gui.dir/painting/qimagescale.cpp.obj"
+      ],
+      "id": "smooth-scaling-algorithm"
+    },
+    {
+      "descriptor": "qtsvg-everywhere-src-6.8.3.tar.xz/qtsvg-everywhere-src-6.8.3/src/svg/qt_attribution.json",
+      "disposition": "REVIEW REQUIRED; build activity is not proof of final incorporation",
+      "evidence_keys": [
+        "Svg.dir/qsvghandler.cpp.obj"
+      ],
+      "id": "xsvg"
+    }
+  ],
+  "qt_descriptor_count": 65,
+  "qt_expanded_notice_members": 190,
+  "qt_expanded_notice_sha256": "37785c991e522f23024d2638a12bbd5259e4d02c6737b9f6dfbe869196dcb171",
+  "rc5_installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+  "records": [
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/LICENSE",
+      "candidate_sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/LICENSE",
+      "member_sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "role": "notice"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Doc/license.rst",
+      "member_sha256": "2b734ec5975b21b29ae8b9756a00fc3dfe701abe51687cec4c98a21c51005bca",
+      "role": "review-context"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Python/dtoa.c.notice.txt",
+      "candidate_sha256": "45a0b19676f406b6aaeb9ebc04961ba711d38b13003a15b38ff7174b2568b0c4",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Python/dtoa.c",
+      "member_sha256": "54e376bda73ffee5972fc19dc0ad15e8928e7d078ca62e39cb3c5365015ceab4",
+      "role": "header"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Modules/_decimal/libmpdec/mpdecimal.h.notice.txt",
+      "candidate_sha256": "e5217e08225fee5ea0c5b9dbbd0907a4f6bed878c806d1ded65482489f3865ad",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/_decimal/libmpdec/mpdecimal.h",
+      "member_sha256": "ea0b9c6b296c13aed6ecaa50b463e39a9c1bdc059b84f50507fd8247b2e660f9",
+      "role": "header"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Modules/_sha3/LICENSE",
+      "candidate_sha256": "4633fc5859344c6f244939c27700fb941d12c4636215a8eccde17d9a6d1dcb0d",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/_sha3/LICENSE",
+      "member_sha256": "4633fc5859344c6f244939c27700fb941d12c4636215a8eccde17d9a6d1dcb0d",
+      "role": "notice"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Modules/_blake2/blake2module.c.notice.txt",
+      "candidate_sha256": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/_blake2/blake2module.c",
+      "member_sha256": "cf5983919dd091ee4bae81cd9ad5b3f0597e3395567fb97a2571b2ab06c52476",
+      "role": "header"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Modules/_blake2/blake2b_impl.c.notice.txt",
+      "candidate_sha256": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/_blake2/blake2b_impl.c",
+      "member_sha256": "50702ee5dfd2ea8010a6c0cb0fdda261765b7c424e9059c1cfe05714eda49076",
+      "role": "header"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "candidate_path": "supplements/cpython-3.11.9/Modules/_blake2/blake2s_impl.c.notice.txt",
+      "candidate_sha256": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/_blake2/blake2s_impl.c",
+      "member_sha256": "fcae66606dfa183bfcc61adb986898806b70c9a4f381b3235118b95d6f309b41",
+      "role": "header"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/PC/config.c",
+      "member_sha256": "acf49c6c4059b979d81296fabbb4015e4e2cb334055c64492591ff8b2f430183",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/PCbuild/pythoncore.vcxproj",
+      "member_sha256": "d1114827bf6e9cd9340a519b1104cff4189e3f71f3f5cd343cc06706066ff239",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/PCbuild/_decimal.vcxproj",
+      "member_sha256": "b511b115412eb1096c4a0e2a1e1ccc674654eb7786912290c75ca8f21fbd9258",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/PCbuild/_lzma.vcxproj",
+      "member_sha256": "77ea283ed890deb5bafbc94acddfb97a755bf1181c79a962f871d6360926cff0",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/PCbuild/liblzma.vcxproj",
+      "member_sha256": "ab6962d94994a9617fb7afb0ed23597f69721f87f9563a1e7a555f720c4e9d83",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Tools/unicode/makeunicodedata.py",
+      "member_sha256": "4167934e4a2fd3d8208005bd590a679bd7309f6915df77ef0c9631d3c1b9187d",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-3.11.9.tar.gz",
+      "archive_sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-3.11.9/Modules/unicodedata_db.h",
+      "member_sha256": "93e7515143be306af19275a087a68da230561e0d61472fe64dbf363ca9939066",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/cpython-bzip2-1.0.8.tar.gz",
+      "archive_sha256": "b4e8999c8d8482f5e6d0623bc4d3fd3f6b56f40381e93493d8bfb89423104a7c",
+      "candidate_path": "supplements/cpython-bzip2-1.0.8/LICENSE",
+      "candidate_sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-bzip2-1.0.8/LICENSE",
+      "member_sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+      "role": "notice"
+    },
+    {
+      "archive": "external/cpython-zlib-1.3.1.tar.gz",
+      "archive_sha256": "6ff24df4ae987745eb84d156ac27868187e70f8033698b16cb4026e7c4062a06",
+      "candidate_path": "supplements/cpython-zlib-1.3.1/LICENSE",
+      "candidate_sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-zlib-1.3.1/LICENSE",
+      "member_sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+      "role": "notice"
+    },
+    {
+      "archive": "external/cpython-xz-5.2.5.tar.gz",
+      "archive_sha256": "daa95cd299f70a1458fb239859d497c9f8c7499d7ce75fa7cdb794f0405c644c",
+      "candidate_path": "supplements/cpython-xz-5.2.5/COPYING",
+      "candidate_sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+      "disposition": "REVIEW REQUIRED",
+      "member": "cpython-xz-5.2.5/COPYING",
+      "member_sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+      "role": "notice"
+    },
+    {
+      "archive": "external/pyinstaller-6.16.0.tar.gz",
+      "archive_sha256": "315606d4e013f5561f45d970b9f6e75335a9fde72f5aa5025a738a2694000ddf",
+      "candidate_path": "supplements/pyinstaller-6.16.0/COPYING.txt",
+      "candidate_sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+      "disposition": "REVIEW REQUIRED",
+      "member": "pyinstaller-6.16.0/COPYING.txt",
+      "member_sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+      "role": "notice"
+    },
+    {
+      "archive": "external/pyinstaller-6.16.0.tar.gz",
+      "archive_sha256": "315606d4e013f5561f45d970b9f6e75335a9fde72f5aa5025a738a2694000ddf",
+      "candidate_path": "supplements/pyinstaller-6.16.0/bootloader/zlib/LICENSE",
+      "candidate_sha256": "0f854f426019c475697e17f1b0fa638270f6e700bc756d9bfe50d17268bd3281",
+      "disposition": "REVIEW REQUIRED",
+      "member": "pyinstaller-6.16.0/bootloader/zlib/LICENSE",
+      "member_sha256": "0f854f426019c475697e17f1b0fa638270f6e700bc756d9bfe50d17268bd3281",
+      "role": "notice"
+    },
+    {
+      "archive": "external/inno-setup-6.7.1.tar.gz",
+      "archive_sha256": "011937596c8cec788b680eba097a06136e3b960478ed5d8c7eac952f9c4c7a9d",
+      "candidate_path": "supplements/inno-setup-6.7.1/license.txt",
+      "candidate_sha256": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c",
+      "disposition": "REVIEW REQUIRED",
+      "member": "inno-setup-6.7.1/license.txt",
+      "member_sha256": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c",
+      "role": "notice"
+    },
+    {
+      "archive": "external/inno-setup-6.7.1.tar.gz",
+      "archive_sha256": "011937596c8cec788b680eba097a06136e3b960478ed5d8c7eac952f9c4c7a9d",
+      "disposition": "REVIEW REQUIRED",
+      "member": "inno-setup-6.7.1/Projects/Setup.dpr",
+      "member_sha256": "91a90d11d2b3a6f16fe95cf499c4d9fac4505f1a6c9e47561c217133a1ba78a4",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/inno-setup-6.7.1.tar.gz",
+      "archive_sha256": "011937596c8cec788b680eba097a06136e3b960478ed5d8c7eac952f9c4c7a9d",
+      "disposition": "REVIEW REQUIRED",
+      "member": "inno-setup-6.7.1/Projects/SetupLdr.dpr",
+      "member_sha256": "441a51f34d0a84eee68ad9e794881ff0212167f652e612e61d993fc494958f38",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/inno-setup-6.7.1.tar.gz",
+      "archive_sha256": "011937596c8cec788b680eba097a06136e3b960478ed5d8c7eac952f9c4c7a9d",
+      "disposition": "REVIEW REQUIRED",
+      "member": "inno-setup-6.7.1/Projects/Src/Setup.ScriptRunner.pas",
+      "member_sha256": "f67bda36a87a9b5905f7b83284e1be949d8925aa7e80deca07f1ce61ca706e36",
+      "role": "source-anchor"
+    },
+    {
+      "archive": "external/inno-pascalscript.tar.gz",
+      "archive_sha256": "3b7ef65815dabf82ff1147ede680f1554ae319643335f4da5b1cdcd19a3da299",
+      "candidate_path": "supplements/inno-pascalscript/LICENSE.md",
+      "candidate_sha256": "a08799bb2385a3af99a9bbb7c746d0ad9ac7dd07be0fb1473f2f4d1dc3e11bd1",
+      "disposition": "REVIEW REQUIRED",
+      "member": "inno-pascalscript/LICENSE.md",
+      "member_sha256": "a08799bb2385a3af99a9bbb7c746d0ad9ac7dd07be0fb1473f2f4d1dc3e11bd1",
+      "role": "notice"
+    },
+    {
+      "archive": "external/pynetlab-1.0.0-app-source.tar.gz",
+      "archive_sha256": "e0f4f51c4875f475a6bb8c23f59a7fa01ac6ef36dccced4ba2c13202900c6b55",
+      "candidate_path": "supplements/pynetlab-1.0.0-app-source/LICENSE",
+      "candidate_sha256": "c355b0049dab8a38709275afae57cafbd166acae6973ce2a0602c4e9b3f36753",
+      "disposition": "REVIEW REQUIRED",
+      "member": "pynetlab-1.0.0-app-source/LICENSE",
+      "member_sha256": "c355b0049dab8a38709275afae57cafbd166acae6973ce2a0602c4e9b3f36753",
+      "role": "notice"
+    }
+  ],
+  "status": "engineering candidate screening; qualified review pending",
+  "supplement_files": {
+    "baseline/Python-LICENSE.txt": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419",
+    "notices/RC5-Qt-Notice-Candidates-Expanded.zip": "37785c991e522f23024d2638a12bbd5259e4d02c6737b9f6dfbe869196dcb171",
+    "supplements/cpython-3.11.9/LICENSE": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+    "supplements/cpython-3.11.9/Modules/_blake2/blake2b_impl.c.notice.txt": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+    "supplements/cpython-3.11.9/Modules/_blake2/blake2module.c.notice.txt": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+    "supplements/cpython-3.11.9/Modules/_blake2/blake2s_impl.c.notice.txt": "7904661b41dc30471d166b975785e194f70c7bf7d9b43e40b8af4e9a4680333c",
+    "supplements/cpython-3.11.9/Modules/_decimal/libmpdec/mpdecimal.h.notice.txt": "e5217e08225fee5ea0c5b9dbbd0907a4f6bed878c806d1ded65482489f3865ad",
+    "supplements/cpython-3.11.9/Modules/_sha3/LICENSE": "4633fc5859344c6f244939c27700fb941d12c4636215a8eccde17d9a6d1dcb0d",
+    "supplements/cpython-3.11.9/Python/dtoa.c.notice.txt": "45a0b19676f406b6aaeb9ebc04961ba711d38b13003a15b38ff7174b2568b0c4",
+    "supplements/cpython-bzip2-1.0.8/LICENSE": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+    "supplements/cpython-xz-5.2.5/COPYING": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+    "supplements/cpython-zlib-1.3.1/LICENSE": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+    "supplements/inno-pascalscript/LICENSE.md": "a08799bb2385a3af99a9bbb7c746d0ad9ac7dd07be0fb1473f2f4d1dc3e11bd1",
+    "supplements/inno-setup-6.7.1/license.txt": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c",
+    "supplements/pyinstaller-6.16.0/COPYING.txt": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+    "supplements/pyinstaller-6.16.0/bootloader/zlib/LICENSE": "0f854f426019c475697e17f1b0fa638270f6e700bc756d9bfe50d17268bd3281",
+    "supplements/pynetlab-1.0.0-app-source/LICENSE": "c355b0049dab8a38709275afae57cafbd166acae6973ce2a0602c4e9b3f36753"
+  },
+  "unresolved": [
+    "Historical Unicode 14.0.0 and 3.2.0 data and exact applicable terms",
+    "Actual component and per-file license applicability, including all linked/static/generated inputs",
+    "Inno installer-engine source correspondence and third-party terms",
+    "PyInstaller bootloader exact source correspondence and per-file notices",
+    "Qualified LGPL/GPL and source-delivery review; final notices not approved"
+  ],
+  "verified_source_zip_members": 23
+}

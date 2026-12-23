@@ -54,7 +54,12 @@ python C:\pnlc\source\recipe\scripts\reconstruct_rc5_recipient.py --bundle C:\pn
 
 All three directories must be separate; use new work and evidence directories.
 Preparation rechecks every packaged member and the original companion
-manifest. The reconstruction builds marked native binaries from the
+manifest. Before building, an isolated interpreter preflight checks that
+verification imports the exact extracted application and recipe directories,
+not the repository checkout or a host-installed PyNetLab. Both frozen
+verification passes use that same explicit path setup; their smoke-test
+processes still run with only the system runtime environment.
+The reconstruction builds marked native binaries from the
 provided native source and recorded recipe, verifies four exports, and
 validates the generated binding support source against the original
 hashes. It appends a small opt-in test marker to each of

@@ -38,6 +38,26 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+# The original D2 recipes lived beside the application checkout. In the
+# recipient package, recipe and app source are separate. Explicitly bind the
+# verifier interpreter to both extracted directories without PYTHONPATH or
+# importing from the runner checkout. The frozen smoke subprocesses still
+# run with the system-runtime-only environment.
+VERIFICATION_BOOTSTRAP = (
+    "import runpy, sys; from pathlib import Path; "
+    "script = Path(sys.argv[1]).resolve(); source = Path(sys.argv[2]).resolve(); "
+    "sys.path[:0] = [str(script.parent), str(source)]; "
+    "import pynetlab; "
+    "assert Path(pynetlab.__file__).resolve().is_relative_to(source), 'Unexpected PyNetLab import'; "
+    "sys.argv = [str(script), *sys.argv[3:]]; "
+    "runpy.run_path(str(script), run_name='__main__')"
+)
+
+
+def verification_command(py, script, app_source, *argv):
+    return [py, "-I", "-c", VERIFICATION_BOOTSTRAP, script, app_source, *argv]
+
+
 def modify_support(site, baseline_rows, evidence):
     """Append a harmless opt-in import marker to both exact generated sources."""
     matches = verify_support(site.parent.parent, baseline_rows)
@@ -138,6 +158,11 @@ def run(args):
         require_hash(bundle / "baseline/controlled-embedded-bindings.json",
                      PINS["baseline/controlled-embedded-bindings.json"])
         old_rows = read_json(bundle / "baseline/controlled-embedded-bindings.json")
+        with system_runtime_only():
+            rec.run("preflight-extracted-recipe-imports",
+                    verification_command(sys.executable, __file__, app_source,
+                        "--check-verification-imports", "--work", work,
+                        "--bundle", bundle, "--evidence", ev))
         prefix, installed = rebuild(source, work, rec, args.jobs)
         verify_support(installed, old_rows)
         original = read_json(ROOT / "docs/license-evidence/rc4-runtime-inventory.json")
@@ -182,10 +207,12 @@ def run(args):
             os.environ.update(original_env)
         with system_runtime_only():
             os.environ.pop(MARKER_ENV, None)
-            rec.run("verify-reconstructed-onedir", [py,ROOT/"scripts/build_rc5_controlled.py",
-                    "--verify-only","--work",work,"--evidence",ev,"--app-source",app_source])
-            rec.run("verify-modified-embedded-execution", [py,__file__,"--verify-markers",
-                    "--work",work,"--bundle",bundle,"--evidence",ev])
+            rec.run("verify-reconstructed-onedir",
+                    verification_command(py, ROOT/"scripts/build_rc5_controlled.py", app_source,
+                        "--verify-only","--work",work,"--evidence",ev,"--app-source",app_source))
+            rec.run("verify-modified-embedded-execution",
+                    verification_command(py, __file__, app_source, "--verify-markers",
+                        "--work",work,"--bundle",bundle,"--evidence",ev))
         status = read_json(ev/"reconstruction-verification.json")
     except Exception as ex:
         status.update(failed_phase=rec.phase,error=str(ex))
@@ -200,9 +227,17 @@ def main():
         p.add_argument("--"+n, type=Path, required=True)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--verify-markers",action="store_true")
+    p.add_argument("--check-verification-imports",action="store_true")
     a=p.parse_args()
     for n in ("work","bundle","evidence"):
         setattr(a,n,getattr(a,n).resolve())
+    if a.check_verification_imports:
+        from build_distribution import bundle_manifest
+        from pynetlab import __version__, display_version
+        if not callable(bundle_manifest) or __version__ != "1.0.0":
+            raise ValueError("Unexpected extracted application or recipe import")
+        print(f"Extracted recipe imports and application metadata verified: {display_version()}")
+        return
     if sys.platform!="win32" or sys.version_info[:3]!=(3,11,9):
         p.error("Windows CPython 3.11.9 x64 required")
     if a.verify_markers:

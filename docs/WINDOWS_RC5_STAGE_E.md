@@ -102,7 +102,11 @@ verified the two downloaded artifact hashes, all 190 notice members, 65
 descriptor entries, eight pinned source archives and the embedded
 source-screen comparisons. The separate regression workflow passed
 431 tests. Line-ending variants are explicitly recorded. E3C recipient
-source/reconstruction is implemented and submitted for Windows validation.
+source/reconstruction completed the native builds and refreeze in the first
+[workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51215439336),
+but its separate verifier failed to import the extracted application source.
+The corrected import bootstrap is submitted for a fresh Windows validation;
+E3C remains pending end-to-end verification.
 See the [recipient candidate and rebuild instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md).
 Durable delivery and E3D qualified review/candidate disposition remain pending. No final notices, source
 delivery or rights disposition has yet been approved.

@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C workflow submitted; E3D pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C verification retry submitted; E3D pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -117,14 +117,31 @@ text search found no zlib, libmpdec/Krah, Unicode or liblzma/XZ names.
 That is a screening finding, not a determination of unsatisfied license
 terms. Review specific applicable texts before claiming notice completeness.
 
-## E3C: recipient source and replacement/relinking validation (submitted)
+## E3C: recipient source and replacement/relinking validation (retry submitted)
 
 The [recipient reconstruction instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md)
 and new source-only assembly/reconstruction workflow implement the plan below.
 A local preflight verified ZIP generation, hash-checked extraction and
 preparation of the exact native and application source. Three new tests
 passed for unsafe paths, tamper/case-collision rejection and both opt-in
-modified-support markers. The Windows reconstruction must still pass;
+modified-support markers. The first [E3C workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51215439336)
+passed source assembly, rebuilt Qt and both bindings, verified all four
+native marker exports, passed the original app source tests, and refroze
+the modified application. The verifier then stopped before native or
+embedded verification with `ModuleNotFoundError: No module named 'pynetlab'`.
+The unchanged D2 recipe assumed its application package was alongside
+the recipe root, but the E3C package intentionally separates them.
+The failed run's [diagnostic artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51215439336/artifacts/17615992371)
+is retained; its outer ZIP SHA-256 reported by Actions is
+`4052c2c75e6e0a261581485fc56e8162211ae2e9b290f27d6b4cd76514826228`.
+The separate regression run passed all 434 tests.
+
+The retry adds an isolated Python verifier bootstrap explicitly bound to
+the two extracted source paths, validates the imported PyNetLab module
+location, and checks the actual recipe imports before the expensive native
+build. It does not relax any native, source, smoke, or marker checks.
+All four local E3C unit tests and the exact extracted package import
+preflight passed. The retry must still pass the full Windows verification;
 no modified EXE or installer is uploaded by this workflow.
 
 Before E4, assemble one version-specific, hash-manifested recipient source

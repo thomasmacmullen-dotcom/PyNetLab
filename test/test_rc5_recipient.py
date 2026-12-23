@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,7 +11,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from assemble_rc5_recipient import safe_parts, checked_extract, safe_members
-from reconstruct_rc5_recipient import MARKERS, MARKER_ENV, modify_support
+from reconstruct_rc5_recipient import MARKERS, MARKER_ENV, modify_support, verification_command
 
 
 class RecipientVerificationTests(unittest.TestCase):
@@ -32,6 +33,33 @@ class RecipientVerificationTests(unittest.TestCase):
                 z.writestr("file", "A")
             with zipfile.ZipFile(zpath) as z, self.assertRaises(ValueError):
                 checked_extract(z,root/"out",{"file":"0"*64})
+
+    def test_isolated_recipe_verification_imports_extracted_app(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            script_dir = root/"recipe/scripts"
+            script_dir.mkdir(parents=True)
+            app_source = root/"app"
+            package = app_source/"pynetlab"
+            package.mkdir(parents=True)
+            (package/"__init__.py").write_text("VERSION = 'extracted'\n", encoding="utf-8")
+            (script_dir/"build_distribution.py").write_text(
+                "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n"
+                "from pynetlab import VERSION\n", encoding="utf-8")
+            script = script_dir/"validate.py"
+            script.write_text(
+                "import sys\nfrom build_distribution import VERSION\n"
+                "assert sys.flags.isolated\nassert VERSION == 'extracted'\n"
+                "assert sys.argv[1:] == ['--verify-only', 'some value']\nprint('verified')\n",
+                encoding="utf-8")
+            checkout = root/"untrusted-checkout"
+            checkout.mkdir()
+            (checkout/"pynetlab.py").write_text("raise RuntimeError('wrong application source')\n", encoding="utf-8")
+            env = {**os.environ, "PYTHONPATH": str(checkout)}
+            result = subprocess.run(verification_command(sys.executable,script,app_source,
+                                    "--verify-only", "some value"), cwd=checkout, env=env,
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(result.stdout.strip(), "verified")
 
     def test_modified_support_proof_and_opt_in(self):
         with tempfile.TemporaryDirectory() as root:

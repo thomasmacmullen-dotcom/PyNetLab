@@ -1,0 +1,102 @@
+name: RC6 gated Windows controlled evaluation
+on:
+  # A future, explicit request commit in a PRIVATE evaluation mirror is an
+  # activation mechanism even when this workflow is not on the default branch.
+  # Ordinary pushes, including the initial workflow commit, never build RC6.
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths: ['packaging/rc6/BUILD_REQUEST.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rc6-controlled-evaluation
+  cancel-in-progress: false
+jobs:
+  approval-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test fail-closed gate only (no build)
+        run: python3 -m unittest discover -s test -p test_rc6_gate.py -v
+      - name: Require private evaluation destination, qualified approval and explicit build request
+        run: python3 scripts/prepare_rc6_build.py check
+
+  controlled-rc6-installer:
+    needs: approval-gate
+    if: ${{ success() && github.event.repository.private == true && github.repository != 'thomasmacmullen-dotcom/PyNetLab' }}
+    runs-on: windows-2022
+    timeout-minutes: 300
+    steps:
+      - name: Preserve exact reviewed checkout bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - name: Test approval gate on Windows
+        run: python -m unittest discover -s test -p test_rc6_gate.py -v
+      - name: Run existing installer and replacement recipe unit tests
+        shell: pwsh
+        run: |
+          python -m unittest discover -s test -p "test_rc5*.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s test -p "test_qt_*replacement.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Download approved recipient-source ZIP without credentials; verify all files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python scripts/prepare_rc6_build.py prepare --output C:\pnli6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Checkout frozen application commit from private mirror
+        uses: actions/checkout@v4
+        with:
+          ref: eec60b5df6b9e32b2a8880d6cccc90302dec9437
+          path: frozen-source
+          persist-credentials: false
+      - name: Check approved toolchain and rebuild unmodified Qt and application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Visual Studio C++ toolchain missing' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          python scripts/build_rc6_installer.py --check-toolchain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/build_rc5_controlled.py --source-dir C:\pnli6\prepared\source --app-source frozen-source --work C:\pnld6 --evidence "${{ github.workspace }}\rc6-onedir-evidence" --jobs 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Audit exact rebuilt payload; compile, install, smoke test, uninstall RC6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & C:\pnld6\freeze\Scripts\python.exe scripts/build_rc6_installer.py --work C:\pnld6 --inputs C:\pnli6 --app-source frozen-source --d1-evidence rc6-onedir-evidence --evidence rc6-installer-evidence --output rc6-evaluation
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain diagnostics in the designated PRIVATE repository only
+        if: ${{ always() && github.event.repository.private == true && github.repository != 'thomasmacmullen-dotcom/PyNetLab' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-RC6-Controlled-Evaluation-Evidence
+          path: |
+            rc6-onedir-evidence/
+            rc6-installer-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Retain successful unsigned candidate for PRIVATE maintainer acceptance only
+        if: ${{ success() && github.event.repository.private == true && github.repository != 'thomasmacmullen-dotcom/PyNetLab' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyNetLab-Windows-Installer-RC6-Controlled-Evaluation
+          path: |
+            rc6-evaluation/PyNetLab-1.0.0-Windows-x64-Installer-RC6-Controlled-Evaluation.exe
+            rc6-evaluation/PyNetLab-1.0.0-Windows-x64-Installer-RC6-Controlled-Evaluation.exe.sha256
+            rc6-installer-evidence/rc6-result.json
+          if-no-files-found: error
+          retention-days: 30

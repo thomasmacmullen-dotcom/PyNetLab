@@ -147,6 +147,15 @@ Reference official [Qt LGPL guidance](https://www.qt.io/development/open-source-
 The exact version-specific license texts and source archives, not this
 summary, must support each disposition. No pending item implies approval.
 
+## RC6: prepared, deferred (HOLD)
+
+The [RC6 gated workflow and operating instructions](WINDOWS_RC6_GATED_BUILD.md)
+are prepared, including non-activating example approval/request records.
+Seventeen local synthetic tests passed. The new workflow has not been run;
+actual approval, approved recipient-source delivery and explicit authorization
+in a separate private evaluation mirror are still required. No RC6 installer
+or public Windows release has been created. Existing RC5 remains frozen.
+
 ## E4: release gate (HOLD)
 
 Require independently reviewed E1 evidence, a documented manual acceptance

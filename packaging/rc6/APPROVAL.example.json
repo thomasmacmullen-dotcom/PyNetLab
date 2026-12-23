@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "status": "pending",
+  "public_redistribution": "HOLD",
+  "evaluation_repository": null,
+  "rc5_installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+  "application_source_commit": "eec60b5df6b9e32b2a8880d6cccc90302dec9437",
+  "e3c_baseline_sha256": "f2133d6b06fe77cf895e3ca908d6814606e6f9fa136b243bef23015a3d7d487d",
+  "reviewer": null,
+  "reviewer_role": null,
+  "review_reference": null,
+  "review_date": null,
+  "source_availability_policy": null,
+  "recipient_source": {
+    "url": null,
+    "sha256": null
+  },
+  "dispositions": {
+    "ownership_and_mit": {
+      "status": "pending",
+      "reference": null
+    },
+    "qt_pyside_shiboken_and_incorporated_inputs": {
+      "status": "pending",
+      "reference": null
+    },
+    "cpython_and_incorporated_inputs": {
+      "status": "pending",
+      "reference": null
+    },
+    "pyinstaller": {
+      "status": "pending",
+      "reference": null
+    },
+    "inno_and_pascalscript": {
+      "status": "pending",
+      "reference": null
+    },
+    "microsoft_toolchain_and_external_runtime": {
+      "status": "pending",
+      "reference": null
+    },
+    "third_party_notices": {
+      "status": "pending",
+      "reference": null
+    },
+    "corresponding_source_and_reconstruction": {
+      "status": "pending",
+      "reference": null
+    },
+    "durable_recipient_delivery": {
+      "status": "pending",
+      "reference": null
+    }
+  }
+}

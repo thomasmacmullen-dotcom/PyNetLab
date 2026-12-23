@@ -104,6 +104,16 @@ Pascal Script, retain license texts, and provide exact recipient-source
 instructions and stable version-specific delivery URLs. Do not build with
 placeholder legal or source-delivery text.
 
+## RC6 workflow preparation (not activated)
+
+The [gated RC6 build workflow](WINDOWS_RC6_GATED_BUILD.md) is prepared on the
+controlled evaluation branch. It requires a separate private mirror, actual
+qualified-review record, hash-bound approved recipient source and notice
+materials, and a separate exact maintainer build request. Seventeen local
+synthetic gate and source-package tests passed. No real approval record,
+build request, private mirror, Windows execution, installer or release was
+created. All review and public release HOLD gates remain unchanged.
+
 ## New candidate acceptance
 
 After review disposition, run a new isolated controlled workflow: restore and

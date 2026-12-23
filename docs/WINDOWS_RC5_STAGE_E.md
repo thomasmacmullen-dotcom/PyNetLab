@@ -149,6 +149,14 @@ summary, must support each disposition. No pending item implies approval.
 
 ## RC6: prepared, deferred (HOLD)
 
+[Stage E3D closeout](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) records that the maintainer
+reports IU review complete, with no additional conditions or ownership claim.
+The review-form recipient ZIP has been assembled and its 248 manifest-listed
+members and 26 recipe inputs verified. A dedicated source-only GitHub release
+was selected for future delivery, but the exact ZIP confirmation, source
+publication/access verification and private controlled build request remain
+pending. No installer or public release was created.
+
 The [RC6 gated workflow and operating instructions](WINDOWS_RC6_GATED_BUILD.md)
 are prepared, including non-activating example approval/request records.
 Seventeen local synthetic tests passed. The new workflow has not been run;

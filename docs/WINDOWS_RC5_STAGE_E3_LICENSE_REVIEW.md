@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C reconstruction passed and evidence reviewed; E3D engineering packet prepared; qualified review pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C reconstruction passed and evidence reviewed; E3D engineering packet prepared and institutional review reported complete; exact RC6 package confirmation and delivery pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -219,7 +219,13 @@ verify access from a clean recipient context, and document the maintenance
 policy and contact. The source-delivery mechanism and license terms require
 review; no public source/binary release is made by E3A/B.
 
-## E3D: engineering review packet prepared; qualified review and final candidate pending
+## E3D: institutional review reported; final RC6 approval and candidate pending
+
+The [E3D closeout](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) records the maintainer's report
+of completed IU review with no additional conditions and the exact new review-form
+RC6 recipient ZIP. It preserves the distinction between reported review and
+confirmation of the later assembled package, signed-out source delivery, private
+build authorization and public release. The technical screening context follows.
 
 The [E3D engineering packet](WINDOWS_RC5_STAGE_E3D_REVIEW_PACKET.md) covers 26
 specific source/license records, 17 hash-verified review files and a proposed

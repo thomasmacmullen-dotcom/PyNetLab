@@ -1,6 +1,8 @@
 # Stage E3D: engineering review packet and proposed RC6 disposition
 
-**2026-12-22 | Engineering screening completed; qualified review pending; E4 HOLD.**
+**2026-12-23 | Engineering screening complete; institutional review reported complete by maintainer; exact RC6 package confirmation pending; E4 HOLD.**
+
+See the [E3D closeout and RC6 package preparation](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) for the maintainer-reported review disposition, exact prepared ZIP checksum and planned source-only delivery. The new package has not been published or independently approved. Historical review requirements below remain the engineering basis.
 
 This document is not a legal opinion, a distribution authorization or a new
 installer. RC5 remains frozen at SHA-256
@@ -144,13 +146,13 @@ artifacts expire and do not constitute the proposed durable delivery.
 Do not publish a release asset, tag or installer before the final
 candidate's legal and engineering gates and explicit maintainer release approval.
 
-## Reviewer record (not yet signed)
+## Reviewer record (maintainer report received; exact RC6 approval not yet recorded)
 
 | Gate | Status |
 |---|---|
 | Engineering source and notice screening | Completed, candidate only |
-| Exact notices and corresponding source reviewed | Pending |
-| Third-party rights, terms and applicability reviewed | Pending |
+| Stage E3D notices and source review | Maintainer reports IU reviewed without further conditions; exact newly assembled RC6 ZIP confirmation pending |
+| Third-party rights, terms and applicability reviewed | Maintainer reports IU review complete; private written reference and exact new package disposition not verified |
 | Durable source delivery approved and verified | Pending |
 | RC6 build and acceptance | Not started |
 | Explicit public binary release approval | HOLD |

@@ -59,6 +59,12 @@ PINNED_NOTICES = {
     "delivery/dependency-notices/GPL-3.0-only.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "delivery/dependency-notices/RemObjects-Pascal-Script-LICENSE.md": "a08799bb2385a3af99a9bbb7c746d0ad9ac7dd07be0fb1473f2f4d1dc3e11bd1",
 }
+# The retained RC3/RC4 provenance and lock were omitted by the D2 companion.
+# Pin their original bytes independently; do not synthesize the comparison input.
+PINNED_BUILD_PROVENANCE = {
+    "additional-source/BUILD_WHEELS.json": "dffddebc203619c57b759109c7a697186f996ac3b842efb4e8a725848d2f369d",
+    "additional-source/WHEEL_LOCK.txt": "76bd02d9b73626a6e02b0ccb1147640b30400a6f115154fa5573c5555f416be0",
+}
 MAX_BYTES = 3 * 1024**3
 
 
@@ -190,10 +196,13 @@ def verify_bundle(path, approved, root, destination=None):
         require(isinstance(files, dict) and set(names) == set(files) | {MANIFEST}
                 and MANIFEST not in files and all(is_sha(h) and permitted(n) for n, h in files.items()),
                 "Unexpected recipient manifest or member type")
-        required = DELIVERY | {BASELINE, "README.md"} | set(PINNED_NOTICES) | {"recipe/" + p for p in RECIPE}
-        require(required <= set(files), "Missing reviewed notices, baseline or recipe")
+        required = (DELIVERY | {BASELINE, "README.md"} | set(PINNED_NOTICES) |
+                    set(PINNED_BUILD_PROVENANCE) | {"recipe/" + p for p in RECIPE})
+        require(required <= set(files), "Missing reviewed notices, baseline, build provenance or recipe")
         require(files[BASELINE] == E3C_SHA and all(files[n] == h for n, h in PINNED_NOTICES.items()),
                 "Original pinned notice or E3C source hash changed")
+        require(all(files[n] == h for n, h in PINNED_BUILD_PROVENANCE.items()),
+                "Original pinned build provenance hash changed")
         for rel in RECIPE:
             local = root / rel
             require(local.is_file() and not local.is_symlink() and sha(local) == files["recipe/" + rel],
@@ -217,7 +226,7 @@ def verify_bundle(path, approved, root, destination=None):
         if destination is not None:
             destination.mkdir(parents=True, exist_ok=False)
             for n in sorted(files):
-                if n == BASELINE or n.startswith("delivery/"):
+                if n == BASELINE or n.startswith("delivery/") or n in PINNED_BUILD_PROVENANCE:
                     p = destination.joinpath(*n.split("/"))
                     p.parent.mkdir(parents=True, exist_ok=True)
                     with z.open(n) as f, p.open("xb") as out:
@@ -247,6 +256,21 @@ def download(approved, target):
     require(sha(target) == source["sha256"], "Signed-out source download hash mismatch")
 
 
+def stage_build_provenance(reviewed, prepared):
+    """Restore original records omitted by the historical companion, fail closed."""
+    source = prepared / "source"
+    require(source.is_dir() and not source.is_symlink(), "Prepared source directory missing")
+    for name, expected in PINNED_BUILD_PROVENANCE.items():
+        original = reviewed.joinpath(*safe_name(name).split("/"))
+        target = source / PurePosixPath(name).name
+        require(original.is_file() and not original.is_symlink() and sha(original) == expected,
+                f"Original build provenance missing or changed: {name}")
+        require(not target.exists() and not target.is_symlink(), f"Unexpected existing build record: {target.name}")
+        with original.open("rb") as data, target.open("xb") as out:
+            shutil.copyfileobj(data, out)
+        require(sha(target) == expected, f"Staged build provenance changed: {target.name}")
+
+
 def prepare(root, output, approved):
     require(not output.exists(), "RC6 input directory must be fresh")
     output.mkdir(parents=True)
@@ -256,6 +280,7 @@ def prepare(root, output, approved):
     from assemble_rc5_recipient import unpack, prepare as prepare_baseline
     unpack(output / "reviewed" / BASELINE, E3C_SHA, output / "baseline")
     prepare_baseline(output / "baseline", output / "prepared")
+    stage_build_provenance(output / "reviewed", output / "prepared")
     (output / "approved-files.json").write_text(json.dumps(files, indent=2) + "\n", encoding="utf-8")
     print("Approved source and all recipient notice bytes verified; no installer created.")
 

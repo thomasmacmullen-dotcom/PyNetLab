@@ -65,7 +65,11 @@ Do not add either actual record until its prerequisites have been fulfilled.
      in the baseline archive.
 5. Prepare a recipient README explaining the exact reviewed source, toolchain,
    replacement and rebuild instructions. Include all extra corresponding
-   inputs and notices that the reviewer identifies in `additional-source/`.
+   inputs and notices that the reviewer identifies in `additional-source/`. Include the original
+   `BUILD_WHEELS.json` and `WHEEL_LOCK.txt` copied byte-for-byte from the
+   retained RC3/RC4 source candidate, which the original D2 native companion
+   omitted. The gate independently pins and stages both records for the
+   existing RC4 archive/wheel/lock reconciliation. Do not regenerate them.
    Original application code and upstream archives are contained in the
    E3C baseline embedded in the new source ZIP.
 6. From a byte-preserving checkout of this reviewed recipe, create the exact
@@ -82,8 +86,7 @@ Do not add either actual record until its prerequisites have been fulfilled.
      --output PyNetLab-RC6-Recipient-Source.zip
    ```
 
-   Omit `--additional-source` only if the reviewer has found no additional
-   inputs required. The ZIP includes the E3C baseline, exact notice files,
+   `--additional-source` is required for the pinned original wheel records. The ZIP includes the E3C baseline, exact notice files,
    reviewed RC6 workflow and build recipe, README, additional inputs and
    SHA-256 manifest covering every member. Assembly checks for safe paths,
    case collisions, required texts, all member hashes and recipe equality.

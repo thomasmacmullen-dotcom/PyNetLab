@@ -96,11 +96,15 @@ in disposable VMs. Do not mark unperformed items as passed.
 ## E3: final source, notices and distribution review (in progress)
 
 See the [E3 licensing review dossier](WINDOWS_RC5_STAGE_E3_LICENSE_REVIEW.md).
-E3A local technical reconciliation recovered 22 missing descriptor-referenced
-files from the original archives and verified all 30 installed notice records.
-E3A/B workflow independently repeats the audit and collects pinned external
-source candidates. No final notices, source delivery or rights disposition
-has yet been approved.
+E3A/B passed on 2026-12-22 in [workflow run 51200568743](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568743).
+The [independent evidence review](license-evidence/rc5-e3ab-evidence-audit.json)
+verified the two downloaded artifact hashes, all 190 notice members, 65
+descriptor entries, eight pinned source archives and the embedded
+source-screen comparisons. The separate regression workflow passed
+431 tests. Line-ending variants are explicitly recorded. E3C recipient
+source/reconstruction and durable delivery preparation and E3D qualified
+review/candidate disposition remain pending. No final notices, source
+delivery or rights disposition has yet been approved.
 
 The [installed source and notice review](../packaging/RC5_SOURCE_AND_NOTICE_REVIEW.md)
 is a starting inventory and not a final conclusion. For every applicable

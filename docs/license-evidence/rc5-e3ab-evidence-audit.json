@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-22",
+  "run": 51200568743,
+  "commit": "932b4569a243385fc9d27d48fb30bb39a005c9ba",
+  "regression_run": 51200568693,
+  "regression_tests_passed": 431,
+  "artifacts": {
+    "notices": {
+      "id": 17607152513,
+      "sha256": "fafda53093a283bf006226d6c9661a109d23fc99406c182b1ff0a3512ba47a6c"
+    },
+    "external_sources": {
+      "id": 17607104100,
+      "sha256": "ffbcc16d4cb891c101ca1e61db1c2c54ae898083a0f7d31d9e75712eb67bd668"
+    }
+  },
+  "notice_archive_sha256": "37785c991e522f23024d2638a12bbd5259e4d02c6737b9f6dfbe869196dcb171",
+  "notice_member_bytes_match_local_review": 190,
+  "reference_entries_match_local_review": 65,
+  "source_archive_count_verified": 8,
+  "source_anchor_count_verified": 19,
+  "source_anchor_comparison": [
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "LICENSE",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "git_blob_sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "Doc/license.rst",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "2b734ec5975b21b29ae8b9756a00fc3dfe701abe51687cec4c98a21c51005bca",
+      "git_blob_sha256": "2b734ec5975b21b29ae8b9756a00fc3dfe701abe51687cec4c98a21c51005bca"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "PCbuild/get_externals.bat",
+      "disposition": "LF comparison",
+      "archive_member_sha256": "c6ef8ade329a9d7235a92461e0bfa422a7b2dbd136201ab7f32c2cf805883106",
+      "git_blob_sha256": "ef292820118e9f5af37840aecc494bd6c58aa3c5e49776d088d5c5de152c1d79"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "PCbuild/pythoncore.vcxproj",
+      "disposition": "LF comparison",
+      "archive_member_sha256": "d1114827bf6e9cd9340a519b1104cff4189e3f71f3f5cd343cc06706066ff239",
+      "git_blob_sha256": "3ade7aaa3e99d7804f0c4fc0213e57c58e8c5f87630fb8349d34d592ccac95c7"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "PCbuild/_bz2.vcxproj",
+      "disposition": "LF comparison",
+      "archive_member_sha256": "3b281df359c008df1f8249f6f6724f2ae3b36885d34ff9f55cb4797929ca352c",
+      "git_blob_sha256": "ab456d8521a7190edbf25cf862745e64597279ea023140040da239ce13df891c"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "PCbuild/_lzma.vcxproj",
+      "disposition": "LF comparison",
+      "archive_member_sha256": "77ea283ed890deb5bafbc94acddfb97a755bf1181c79a962f871d6360926cff0",
+      "git_blob_sha256": "4c34b4c52b1fe80a73f6e62709762c6d93ff7efcbda31ab46747bf96e2439d0e"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "PCbuild/_decimal.vcxproj",
+      "disposition": "LF comparison",
+      "archive_member_sha256": "b511b115412eb1096c4a0e2a1e1ccc674654eb7786912290c75ca8f21fbd9258",
+      "git_blob_sha256": "bedb955c1b12949f165af121cd8ec7e65a98a0cf34c7edaf54b6601a7cc3bd74"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "Modules/_decimal/libmpdec/mpdecimal.h",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "ea0b9c6b296c13aed6ecaa50b463e39a9c1bdc059b84f50507fd8247b2e660f9",
+      "git_blob_sha256": "ea0b9c6b296c13aed6ecaa50b463e39a9c1bdc059b84f50507fd8247b2e660f9"
+    },
+    {
+      "snapshot": "cpython-3.11.9",
+      "file": "Modules/unicodedata_db.h",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "93e7515143be306af19275a087a68da230561e0d61472fe64dbf363ca9939066",
+      "git_blob_sha256": "93e7515143be306af19275a087a68da230561e0d61472fe64dbf363ca9939066"
+    },
+    {
+      "snapshot": "cpython-bzip2-1.0.8",
+      "file": "LICENSE",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+      "git_blob_sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3"
+    },
+    {
+      "snapshot": "cpython-xz-5.2.5",
+      "file": "COPYING",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c",
+      "git_blob_sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c"
+    },
+    {
+      "snapshot": "cpython-zlib-1.3.1",
+      "file": "LICENSE",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243",
+      "git_blob_sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    {
+      "snapshot": "pyinstaller-6.16.0",
+      "file": "COPYING.txt",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245",
+      "git_blob_sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245"
+    },
+    {
+      "snapshot": "inno-setup-6.7.1",
+      "file": "license.txt",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c",
+      "git_blob_sha256": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c"
+    },
+    {
+      "snapshot": "inno-setup-6.7.1",
+      "file": "README.md",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "7aee395cf1b159a9f64d74a7664eb823371e980e11361d66bc038ecf6c604078",
+      "git_blob_sha256": "7aee395cf1b159a9f64d74a7664eb823371e980e11361d66bc038ecf6c604078"
+    },
+    {
+      "snapshot": "inno-setup-6.7.1",
+      "file": ".gitmodules",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "b27615e2e4801edd7ccc38df4e518739ccd62e3317bb146f2a090996a8d5cb51",
+      "git_blob_sha256": "b27615e2e4801edd7ccc38df4e518739ccd62e3317bb146f2a090996a8d5cb51"
+    },
+    {
+      "snapshot": "inno-setup-6.7.1",
+      "file": "Projects/Src/Shared.Struct.pas",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "a05c3a0c35b67f3ed9eb640d68a3797fe4d6222ca7bef44b70bc852a0bd7465a",
+      "git_blob_sha256": "a05c3a0c35b67f3ed9eb640d68a3797fe4d6222ca7bef44b70bc852a0bd7465a"
+    },
+    {
+      "snapshot": "pynetlab-1.0.0-app-source",
+      "file": "LICENSE",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "c355b0049dab8a38709275afae57cafbd166acae6973ce2a0602c4e9b3f36753",
+      "git_blob_sha256": "c355b0049dab8a38709275afae57cafbd166acae6973ce2a0602c4e9b3f36753"
+    },
+    {
+      "snapshot": "pynetlab-1.0.0-app-source",
+      "file": "run.py",
+      "disposition": "exact source bytes",
+      "archive_member_sha256": "a7c20c977b997843ac56870c5f77481fe96241ea279ce9bb4afd4a7c8051ec12",
+      "git_blob_sha256": "a7c20c977b997843ac56870c5f77481fe96241ea279ce9bb4afd4a7c8051ec12"
+    }
+  ],
+  "source_snapshots": [
+    {
+      "name": "cpython-3.11.9",
+      "commit": "de54cf5be371a6f5e2e9f208c38def5f81d3ef02",
+      "sha256": "d5b106c173e1b927f729dc0ddbee316642dffd084bc0f7409c8ab3a531394018",
+      "bytes": 26951706
+    },
+    {
+      "name": "cpython-bzip2-1.0.8",
+      "commit": "05301997b2f9590f49c672cf3dfd3d3dfa7ad521",
+      "sha256": "b4e8999c8d8482f5e6d0623bc4d3fd3f6b56f40381e93493d8bfb89423104a7c",
+      "bytes": 816740
+    },
+    {
+      "name": "cpython-xz-5.2.5",
+      "commit": "c6bc0c612605622aaef101a33a751f9de2ecc193",
+      "sha256": "daa95cd299f70a1458fb239859d497c9f8c7499d7ce75fa7cdb794f0405c644c",
+      "bytes": 1743595
+    },
+    {
+      "name": "cpython-zlib-1.3.1",
+      "commit": "4dc98e1909830e2bdc2a9cc2236e3c5d5037335b",
+      "sha256": "6ff24df4ae987745eb84d156ac27868187e70f8033698b16cb4026e7c4062a06",
+      "bytes": 1567396
+    },
+    {
+      "name": "pyinstaller-6.16.0",
+      "commit": "7f2ae63f703ae27955722eac4891678b546d513a",
+      "sha256": "315606d4e013f5561f45d970b9f6e75335a9fde72f5aa5025a738a2694000ddf",
+      "bytes": 3549274
+    },
+    {
+      "name": "inno-pascalscript",
+      "commit": "d6e25439080c37e15af23badb48c39760a2b8d4d",
+      "sha256": "3b7ef65815dabf82ff1147ede680f1554ae319643335f4da5b1cdcd19a3da299",
+      "bytes": 763880
+    },
+    {
+      "name": "inno-setup-6.7.1",
+      "commit": "cfdf48923178df4b4f040e038b423aa555a61ffc",
+      "sha256": "011937596c8cec788b680eba097a06136e3b960478ed5d8c7eac952f9c4c7a9d",
+      "bytes": 5217565
+    },
+    {
+      "name": "pynetlab-1.0.0-app-source",
+      "commit": "eec60b5df6b9e32b2a8880d6cccc90302dec9437",
+      "sha256": "e0f4f51c4875f475a6bb8c23f59a7fa01ac6ef36dccced4ba2c13202900c6b55",
+      "bytes": 459552
+    }
+  ],
+  "source_byte_crosscheck": {
+    "cpython-3.11.9": {
+      "CRLF comparison": 262,
+      "exact source bytes": 1,
+      "unresolved": []
+    },
+    "pyinstaller-6.16.0": {
+      "exact source bytes": 9,
+      "unresolved": []
+    },
+    "pynetlab-1.0.0-app-source": {
+      "CRLF comparison": 49,
+      "unresolved": []
+    }
+  },
+  "PyInstaller_embedded_sources_matching": 9,
+  "PyInstaller_installed_COPYING_matches": true,
+  "Inno_installed_license_matches": true,
+  "Inno_pascal_gitlink_matches": true,
+  "public_redistribution": "HOLD",
+  "limitations": "CI evidence, source archive and embedded source byte crosscheck, not reconstruction of exact compiled binary, finished notice curation, embedded relinking, durable delivery or legal clearance."
+}

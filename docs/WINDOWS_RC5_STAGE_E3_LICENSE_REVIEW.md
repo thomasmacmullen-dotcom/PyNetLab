@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: engineering review in progress; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C/D pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -8,7 +8,7 @@ Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0
 E2 desktop and both clean VM checks passed as reported by the maintainer,
 but exact per-machine versions, checksum outputs and logs remain unrecorded.
 
-## E3A: notice-reference audit (local technical result)
+## E3A: notice-reference audit (passed, evidence reviewed)
 
 The [reconciliation](license-evidence/rc5-e3a-notice-audit.json) establishes:
 - 30 installed notice candidate records match the D2 manifest exactly.
@@ -44,7 +44,16 @@ DLL. Absence of a distinct DLL is not proof of absence of statically linked
 code. The historical build lacks final member-level linker maps; do not
 make final inclusions/exclusions from these logs alone.
 
-## E3B: pinned external source acquisition (workflow pending)
+The [E3 workflow run 51200568743](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568743)
+passed both automated jobs on 2026-12-22. The [E3A artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568743/artifacts/17607152513)
+was downloaded and its outer SHA-256 verified:
+`fafda53093a283bf006226d6c9661a109d23fc99406c182b1ff0a3512ba47a6c`.
+All 190 expanded notice member byte identities and all 65 descriptor
+entries matched the local audit. The inner expanded ZIP SHA-256 also
+matched the value above. The [regression workflow](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568693)
+passed all 431 tests. See the [independent E3A/B reconciliation](license-evidence/rc5-e3ab-evidence-audit.json).
+
+## E3B: pinned external source acquisition (passed, evidence reviewed)
 
 The new source-candidate job fetches exact immutable Git commit IDs, archives
 the committed trees, records tree/anchor/blob/archive hashes, compares the
@@ -60,10 +69,29 @@ PascalScript submodule's exact gitlink tree separately. Candidate sources:
 | CPython zlib 1.3.1 | python/cpython-source-deps zlib-1.3.1, 4dc98e1909830e2bdc2a9cc2236e3c5d5037335b |
 | PyInstaller 6.16.0 | pyinstaller/pyinstaller v6.16.0, 7f2ae63f703ae27955722eac4891678b546d513a |
 | Inno Setup 6.7.1 | jrsoftware/issrc is-6_7_1, cfdf48923178df4b4f040e038b423aa555a61ffc |
+| Inno PascalScript | exact Inno gitlink d6e25439080c37e15af23badb48c39760a2b8d4d |
 | PyNetLab application source | original exact D2 source baseline eec60b5df6b9e32b2a8880d6cccc90302dec9437 |
 
+The [E3B artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51200568743/artifacts/17607104100)
+was downloaded and its outer SHA-256 verified:
+`ffbcc16d4cb891c101ca1e61db1c2c54ae898083a0f7d31d9e75712eb67bd668`.
+All eight source archive SHA-256 values, sizes and embedded Git commit IDs
+were verified against the [workflow source record](license-evidence/rc5-e3b-external-source-candidates.json).
+Fourteen of nineteen inspected file anchors exactly match their Git blobs;
+the other five CPython PCbuild recipes match after CRLF-to-LF normalization.
+The D2 embedded source-screen hashes match the archive members for all nine
+PyInstaller source records exactly, and for 263 CPython (one exact, 262
+CRLF variants) and 49 application (CRLF variants) source records, with no
+unresolved discrepancies in this comparison. The installed PyInstaller
+COPYING and Inno license hashes match the archived texts, and the
+PascalScript gitlink was verified. This remains a source-byte crosscheck;
+neither the compiled PyInstaller bootloader nor Inno setup engine was
+reconstructed from source.
+
 These are source candidates, not automatically complete corresponding
-source or a reproducible compiler build. The workflow produces no installer.
+source or a reproducible compiler build. The workflow produced no installer.
+The Actions source/notice artifacts are temporary engineering evidence,
+not a durable recipient delivery mechanism.
 
 ## Component-level disposition register (reviewer action required)
 

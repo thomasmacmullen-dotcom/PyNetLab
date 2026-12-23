@@ -147,7 +147,7 @@ Reference official [Qt LGPL guidance](https://www.qt.io/development/open-source-
 The exact version-specific license texts and source archives, not this
 summary, must support each disposition. No pending item implies approval.
 
-## RC6: private controlled evaluation in progress (public binary HOLD)
+## RC6: initial private build stopped; correction prepared (public binary HOLD)
 
 [Stage E3D closeout](WINDOWS_RC5_STAGE_E3D_CLOSEOUT.md) records that the maintainer
 reports IU review complete, with no additional conditions or ownership claim.
@@ -166,8 +166,16 @@ are prepared, including non-activating example approval/request records.
 Seventeen local synthetic tests passed. Actual maintainer-confirmed approval
 and hash-bound build authorization were recorded in a separate private
 full-history evaluation mirror on 2026-12-23; the RC6 workflow passed its
-approval gate and entered the Windows controlled evaluation job. The
-installer has not yet been verified. The public Windows release remains on
+approval gate and entered the Windows controlled evaluation job. The Windows job passed the signed-out recipient-source verification,
+checkout of the frozen application and exact MSVC/SDK/Inno pins, then stopped
+at the original RC4 input crosscheck because the historical native companion
+omitted `BUILD_WHEELS.json` and `WHEEL_LOCK.txt`. No RC6 installer was built.
+The exact original records were recovered from the retained baseline source
+candidates. A corrected R2 source package and recipe were prepared privately;
+20 local gate tests and the exact original archive/wheel/lock reconciliation
+passed. R2 requires exact-package confirmation, version-specific source-only
+publication, credential-free verification and a new hash-bound private build
+request; the first source release must remain unchanged. The public Windows release remains on
 HOLD; existing RC5 remains frozen.
 
 ## E4: release gate (HOLD)

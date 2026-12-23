@@ -1,6 +1,6 @@
 # Stage E3D review closeout and RC6 package preparation
 
-**Updated 2026-12-23 (Eastern).** Maintainer-reported institutional review and exact RC6 recipient package confirmation received. Credential-free source retrieval verified. The gated private RC6 controlled evaluation workflow has started and passed the approval gate; public Windows binary redistribution HOLD.
+**Updated 2026-12-23 (Eastern).** Maintainer-reported institutional review and exact RC6 recipient package confirmation received. Credential-free source retrieval verified. The initial private RC6 controlled evaluation passed approval, source and toolchain gates but stopped during input reconciliation. A review-form R2 correction is prepared; public Windows binary redistribution HOLD.
 
 ## Reported institutional disposition
 
@@ -89,7 +89,13 @@ the period required by applicable third-party licensing obligations.
 4. A private approval record and hash-bound explicit maintainer build request
    were committed; the private RC6 approval gate passed. No approval/request
    record or evaluation binary belongs on the public repository.
-5. Remaining: complete the private RC6 build, verify the exact installer,
+5. The first build stopped before native compilation because the D2 native
+   companion omitted two exact historical wheel comparison records. Both
+   originals are retained, and the private R2 preparation has restored and
+   tested their byte-exact staging. Do not change or overwrite the R1 source
+   release. R2 requires a new exact package confirmation, public source-only
+   delivery and credential-free verification, and a new private build request.
+6. Remaining: complete the private RC6 build, verify the exact installer,
    perform RC6-specific manual acceptance and applicable reconstruction
    validation, and obtain separate E4 public Windows release authorization.
 

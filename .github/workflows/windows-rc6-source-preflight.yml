@@ -1,0 +1,46 @@
+name: RC6 recipient source public retrieval preflight
+on:
+  push:
+    branches: [windows-rc5-controlled-evaluation]
+    paths: ['.github/workflows/windows-rc6-source-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  verify-recipient-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify frozen application commit exists
+        run: git cat-file -e 'eec60b5df6b9e32b2a8880d6cccc90302dec9437^{commit}'
+      - name: Verify recipient source without credentials; no compiler or build
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import tempfile
+          from pathlib import Path
+          from prepare_rc6_build import download, verify_bundle, RECIPE, sha
+          source = {
+              "url": "https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/download/windows-rc6-recipient-source/PyNetLab-RC6-Recipient-Source.zip",
+              "sha256": "ced1c821ab8c2f550d680f044c367cb00584a8e21c3ae189a2dd9949d6bf3288",
+          }
+          # This mapping specifies byte identity only: no approval or build request is issued.
+          expected = {"recipient_source": source}
+          with tempfile.TemporaryDirectory() as temp:
+              archive = Path(temp) / "recipient.zip"
+              download(expected, archive)
+              assert archive.stat().st_size == 110369953, "Published ZIP size changed"
+              files = verify_bundle(archive, expected, Path.cwd())
+              assert len(files) == 248 and len(RECIPE) == 26
+              print("Verified credential-free download:", source["url"])
+              print("ZIP bytes:", archive.stat().st_size)
+              print("SHA-256:", sha(archive))
+              print("Manifest members verified:", len(files))
+              print("Recipe files verified:", len(RECIPE))
+              print("PASS: source preflight only; no installer or approval generated.")
+          PY

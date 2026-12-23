@@ -1,0 +1,37 @@
+{
+  "record_date_eastern": "2026-12-23",
+  "type": "source-only prerelease publication observation",
+  "repository": "thomasmacmullen-dotcom/PyNetLab",
+  "repository_visibility": "public",
+  "default_branch": "main",
+  "tag": "windows-rc6-recipient-source",
+  "tag_target_commit": "9cdc8dd813769ca500c0257c8af0e7958fa1d757",
+  "release_title": "PyNetLab RC6: Recipient Source Package (Source Only)",
+  "release_url": "https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/tag/windows-rc6-recipient-source",
+  "release_pre_release": true,
+  "assets": [
+    {
+      "name": "PyNetLab-RC6-Recipient-Source.zip",
+      "url": "https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/download/windows-rc6-recipient-source/PyNetLab-RC6-Recipient-Source.zip",
+      "local_size_bytes": 110369953,
+      "local_sha256": "ced1c821ab8c2f550d680f044c367cb00584a8e21c3ae189a2dd9949d6bf3288",
+      "github_displayed_sha256": "ced1c821ab8c2f550d680f044c367cb00584a8e21c3ae189a2dd9949d6bf3288",
+      "github_displayed_size": "105 MB",
+      "digest_match": true
+    },
+    {
+      "name": "PyNetLab-RC6-Recipient-Source.zip.sha256",
+      "url": "https://github.com/thomasmacmullen-dotcom/PyNetLab/releases/download/windows-rc6-recipient-source/PyNetLab-RC6-Recipient-Source.zip.sha256",
+      "local_size_bytes": 100,
+      "local_sha256": "5e640edf9550b1c1808a7e2f4e43dc92b68ee8c44f19a273f90891e61aefcc8a",
+      "github_displayed_sha256": "5e640edf9550b1c1808a7e2f4e43dc92b68ee8c44f19a273f90891e61aefcc8a",
+      "github_displayed_size": "100 Bytes",
+      "digest_match": true
+    }
+  ],
+  "verification": "Local sha256sum -c passed. The release page visibly lists both assets, with matching platform-displayed SHA-256 digests. Public repository visibility independently observed via repository metadata. A separate credential-free web retrieval was unavailable, so signed-out download and byte-level readback remain unverified.",
+  "review": "Maintainer authorized source-only publication; reported prior Stage E3D review, not independent evidence of review of exact newly assembled ZIP. Exact package confirmation and written-record metadata remain pending.",
+  "build_status": "HOLD: no approval/request record created; no RC6 build or Windows binary release; public redistribution HOLD.",
+  "recipe_source_commit": "d6faa119811d1fe847965e1f1132e65e28610979",
+  "notes": "No release asset named as installer. Auto-generated GitHub repository ZIP and tar.gz are not recipient archive. Preserve exact asset and redundant backup. Do not change recipe-bound files. Do not treat this receipt as licensing approval or build authorization."
+}

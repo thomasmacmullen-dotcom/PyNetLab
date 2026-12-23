@@ -111,7 +111,14 @@ tests, but the redundant E3C embedded-code check inherited the verifier's
 future-annotations compile flag. The [reconciled evidence](license-evidence/rc5-e3c-second-attempt-audit.json)
 confirms both modified source hashes matched embedded code under the
 correct compiler flags. A corrected exact bytecode check and fast frozen
-marker probe are submitted. E3C remains pending actual marker execution.
+marker probe passed in the [third workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51225992736).
+The [final evidence reconciliation](license-evidence/rc5-e3c-final-evidence-audit.json)
+confirms all 141 application paths, 17 changed native files, nine unchanged
+CPython binaries, 159 resolved screened PYZ entries, and both modified
+embedded support markers executing in each native and offscreen smoke
+run (76 labs per run). The exact source candidate was downloaded, verified
+and extracted. E3C technical reconstruction validation passed on
+2026-12-22 (local date).
 See the [recipient candidate and rebuild instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md).
 Durable delivery and E3D qualified review/candidate disposition remain pending. No final notices, source
 delivery or rights disposition has yet been approved.
@@ -124,7 +131,7 @@ notice delivery or rights disposition. In particular:
 
 | Review area | Existing evidence | Outstanding disposition |
 | --- | --- | --- |
-| Qt 6.8.3 and PySide/Shiboken | Controlled source archives, locks, local CMake outputs and configurations; passed E1 native functional replacement | Confirm applicable terms, all generated/build inputs, full replacement/relinking materials including embedded support, recipient instructions and durable source delivery |
+| Qt 6.8.3 and PySide/Shiboken | Controlled source archives, locks, local CMake outputs and configurations; passed E1 native functional replacement and E3C modified embedded-source reconstruction | Confirm applicable terms, remaining generated/build inputs, final recipient materials, instructions and durable source delivery |
 | Qt third-party inputs | 65 descriptor candidates and actual configure summaries | Determine which static, linked and generated inputs are present; verify their version-specific notices and source coverage individually |
 | CPython 3.11.9 | Nine native identities, standard library source screen, Python license candidate | Review incorporated zlib, bzip2, libmpdec, XZ/liblzma and Unicode/data licenses against actual bundled files |
 | PyInstaller 6.16.0 | Pinned wheel identity, embedded helper audit and PE-section screen | Review bootloader/runtime hook terms, Apache-2.0 helper notices and exact bootloader source correspondence |

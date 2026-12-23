@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-22",
+  "run": 51225992736,
+  "commit": "5112c4c81dfaa51443f5ce03e5f74fe6675013a5",
+  "regression_run": 51225992833,
+  "regression_tests_passed": 437,
+  "application_source_tests_passed": 380,
+  "artifacts": {
+    "evidence": {
+      "id": 17620321514,
+      "sha256": "5688983f4d35f49eaf81ef6d96ab9deebe7cf84bff798fee2e8219390749d3fd"
+    },
+    "recipient_source": {
+      "id": 17616784668,
+      "sha256": "8eab00a7ccc53bcb7912c62c6b08c25952318a4f7ddcb64836b4fd7ae7e4ddce",
+      "inner_zip_sha256": "f2133d6b06fe77cf895e3ca908d6814606e6f9fa136b243bef23015a3d7d487d",
+      "members": 22,
+      "all_members_verified": true,
+      "prepared_exact_native_and_app_source": true
+    }
+  },
+  "original_exe_sha256": "0a4f8a46142f63edb72ae64de8e2d0cb7cb203bd754697bc5eb66666e4f9710a",
+  "reconstructed_exe_sha256": "f4db5537a7b91aaea1aff8b7c3c3f63ceaf877ce7b24dc9426b10dcb251c5762",
+  "reconstructed_manifest_sha256": "75cb9d29437322e6bcace043fa3a33c734ceaa1637364f952f910763b838cc14",
+  "application_paths": 141,
+  "changed_native_file_count": 17,
+  "unchanged_cpython_files": 9,
+  "observed_native_modules": 19,
+  "pyz_entries": 159,
+  "pyz_unresolved": 0,
+  "binding_and_freezer_wheels_match": true,
+  "source_modifications": [
+    {
+      "module": "PySide6",
+      "source": "PySide6/__init__.py",
+      "rebuilt_support_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+      "original_source_sha256": "28e1a2b734d0591f3f445ce869050662b34fc24d72c7c4d55748b6c89bbd1e8c",
+      "modified_source_sha256": "90bdee1521a1c71487bd21c2d2b93bf7e2a6427b71ac93c8d86a60ac6c249978",
+      "marker": "PyNetLab E3C modified PySide6 support"
+    },
+    {
+      "module": "shiboken6",
+      "source": "shiboken6/__init__.py",
+      "rebuilt_support_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+      "original_source_sha256": "c41c75780c23f1b0f05da0113318c596147cba228b1ead106f310dc32264911d",
+      "modified_source_sha256": "a080c29cbae0467f828c73504d35427fd888897a8b290dd42bdb5890ab22d37d",
+      "marker": "PyNetLab E3C modified shiboken6 support"
+    }
+  ],
+  "modified_code_matches": [
+    {
+      "module": "PySide6",
+      "source_sha256": "90bdee1521a1c71487bd21c2d2b93bf7e2a6427b71ac93c8d86a60ac6c249978",
+      "archive_code_sha256": "1c10db4bf2dc0e66d5234e6b4255aa79adeacd3bc99d37113cb6b0a8861a46db",
+      "matching_optimize_levels": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "module": "shiboken6",
+      "source_sha256": "a080c29cbae0467f828c73504d35427fd888897a8b290dd42bdb5890ab22d37d",
+      "archive_code_sha256": "3876b560f65d0a40e88f3cfcadd939b98413a35b00e136113fa67fb5fab4f2a9",
+      "matching_optimize_levels": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "marker_probe": {
+    "status": "passed",
+    "compiled_source_matches": [
+      {
+        "module": "e3c_probe_one",
+        "source_sha256": "d8bbd0483791c16ee02b828a3b2f2818029c604e0bafc59543b9595c11449fe9",
+        "archive_code_sha256": "092fabd8dab65c720de8ec97c4505b01e9cea0bfe169ff4e9118925fe800c2cd",
+        "matching_optimize_levels": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "module": "e3c_probe_two",
+        "source_sha256": "ff45b8ba03cbe65b9a0db88c5d38b1a6bd13b5665c5547f97698b4b7cca859fc",
+        "archive_code_sha256": "5e2a804a3a11d5103d15338a8d0933131f41f1218939e8a7c10b58a10447b2ef",
+        "matching_optimize_levels": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "markers": {
+      "e3c_probe_one.marker": "E3C preflight marker one",
+      "e3c_probe_two.marker": "E3C preflight marker two"
+    },
+    "writes_without_opt_in": false
+  },
+  "real_marker_execution": {
+    "windows": {
+      "PySide6.marker": "PyNetLab E3C modified PySide6 support",
+      "shiboken6.marker": "PyNetLab E3C modified shiboken6 support"
+    },
+    "offscreen": {
+      "PySide6.marker": "PyNetLab E3C modified PySide6 support",
+      "shiboken6.marker": "PyNetLab E3C modified shiboken6 support"
+    }
+  },
+  "smoke_labs": {
+    "controlled-windows": 76,
+    "controlled-offscreen": 76,
+    "modified-windows": 76,
+    "modified-offscreen": 76
+  },
+  "result": {
+    "status": "passed",
+    "rc5_installer_sha256": "083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521",
+    "original_exe_sha256": "0a4f8a46142f63edb72ae64de8e2d0cb7cb203bd754697bc5eb66666e4f9710a",
+    "new_exe_sha256": "f4db5537a7b91aaea1aff8b7c3c3f63ceaf877ce7b24dc9426b10dcb251c5762",
+    "reconstructed_files": 141,
+    "modified_native_files": 17,
+    "embedded_source_matches": 2,
+    "both_markers_executed_in_each_smoke": true,
+    "modified_smoke_labs": {
+      "offscreen": 76,
+      "windows": 76
+    },
+    "other_native_files_verified": 9,
+    "original_installer_used_or_changed": false,
+    "public_redistribution": "HOLD",
+    "installer_created": false
+  },
+  "public_redistribution": "HOLD",
+  "limitations": "Independently reconciled downloaded source package, retained runner logs and recorded hashes; reconstructed EXE/DLL bytes were not uploaded or rerun locally. Compatible reconstruction, not bit-identical or legally approved final source distribution."
+}

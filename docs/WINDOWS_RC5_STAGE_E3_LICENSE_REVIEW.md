@@ -1,6 +1,6 @@
 # Stage E3: final Windows license/source preparation, RC5
 
-**Status: E3A/B passed and evidence reviewed; E3C final marker verification retry submitted; E3D pending; public binary distribution HOLD.**
+**Status: E3A/B passed and evidence reviewed; E3C reconstruction passed and evidence reviewed; E3D pending; public binary distribution HOLD.**
 No licensing opinion or release authorization is represented by these records.
 
 Exact candidate from D2: `083d3a1b599030390c56abc4fb9532ce44c4cfffb9a8421006cfc0cb3ec54521`
@@ -117,7 +117,7 @@ text search found no zlib, libmpdec/Krah, Unicode or liblzma/XZ names.
 That is a screening finding, not a determination of unsatisfied license
 terms. Review specific applicable texts before claiming notice completeness.
 
-## E3C: recipient source and replacement/relinking validation (marker verification retry)
+## E3C: recipient source and replacement/relinking validation (passed)
 
 The [recipient reconstruction instructions](WINDOWS_RC5_STAGE_E3C_RECIPIENT.md)
 and new source-only assembly/reconstruction workflow implement the plan below.
@@ -158,9 +158,40 @@ uses the exact source comparison with the same compiler flag isolation,
 adds positive and negative regression tests and a small real frozen
 two-module probe before the expensive native build. Six local unit tests
 passed, and the two actual marker patch additions were checked unchanged
-against the second-attempt evidence. The full Windows retry still must
-pass, including both real modified binding markers in both smoke runs.
-No modified EXE or installer is uploaded by this workflow.
+against the second-attempt evidence.
+
+The [third workflow run](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51225992736)
+passed both jobs on 2026-12-22 (local date). The probe independently matched
+and executed both synthetic markers with no marker writes when opt-in
+was absent. Windows source tests passed all 380 tests and the separate
+[regression workflow](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51225992833)
+passed all 437. The unchanged D2 application source was refrozen using
+the rebuilt/modified libraries, then underwent the original D1 audit
+and explicit E3C compiled-code and marker execution checks.
+
+The [final independently reconciled evidence](license-evidence/rc5-e3c-final-evidence-audit.json)
+records all 141 application paths, 17 changed native outputs, nine unchanged
+CPython files; 19 observed startup native modules matched recorded paths
+and hashes, 159 screened PYZ entries had no unresolved source matches,
+and both actual modified binding support sources matched frozen code.
+All four smoke reports passed, 76 labs each, with both modified markers
+observed in each opt-in test. The reconstructed EXE SHA-256 is
+`f4db5537a7b91aaea1aff8b7c3c3f63ceaf877ce7b24dc9426b10dcb251c5762`.
+The native and freezer wheel hashes match D2. No reconstructed EXE or
+installer was uploaded and the verified RC5 installer was not modified.
+
+The [source candidate artifact](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51225992736/artifacts/17616784668)
+and [reconstruction evidence](https://github.com/thomasmacmullen-dotcom/PyNetLab/actions/runs/51225992736/artifacts/17620321514)
+were both downloaded and verified against the reported outer SHA-256
+digests. The inner source ZIP SHA-256 is
+`f2133d6b06fe77cf895e3ca908d6814606e6f9fa136b243bef23015a3d7d487d`.
+All 22 package members were verified and exact native/application sources
+were prepared successfully. These Actions artifacts expire on 2027-01-21
+(local date); the package is not approved durable recipient distribution.
+The downloaded evidence proves the recorded compatible reconstruction
+and test results, not independent examination of the reconstructed
+binary bytes or legal clearance. E3D qualified review and durable
+delivery remain required before a new final candidate and E4.
 
 Before E4, assemble one version-specific, hash-manifested recipient source
 package, separate from the installer, containing:
